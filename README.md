@@ -2,16 +2,17 @@ This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-
 
 ## Getting Started
 
-First, run the development server:
+This project uses [pnpm](https://pnpm.io). The exact version is pinned in the `packageManager` field of `package.json`; enable [Corepack](https://nodejs.org/api/corepack.html) to use it automatically:
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
+corepack enable pnpm
+```
+
+Install dependencies and run the development server:
+
+```bash
+pnpm install
 pnpm dev
-# or
-bun dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
