@@ -16,14 +16,14 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 技術棧：Next.js 16（App Router）、React 19、Tailwind CSS 4、Supabase Postgres + pgvector、Vercel AI SDK、Vitest、部署在 Vercel。
 
-- 資料範圍：先做勞動基準法，之後再擴充其他勞動法規
+- 資料範圍：第一批是勞動基準法 + 勞工請假規則，之後再擴充其他勞動法規
 - 不做：勞動部函釋、判決、法律意見
 
 ## 開發進度
 
-依 PLAN.md §8「進行順序與完成條件」依序進行（目前：第 1 步「取得資料、確認格式」尚未開始），不要跳步驟做後面的功能。完成一個項目就在 PLAN.md 打勾；一步的「完成條件」達成才進下一步。
+依 PLAN.md §8「進行順序與完成條件」依序進行（目前：第 1 步已完成，下一步是第 2 步「切分與同步」），不要跳步驟做後面的功能。完成一個項目就在 PLAN.md 打勾；一步的「完成條件」達成才進下一步。
 
-§9「待決定事項」（embedding 模型、LLM 供應商、中文關鍵字檢索方案…）要先跟使用者確認，不要自己決定後直接寫進程式。
+§9 已決定：供應商用 Google Gemini（LLM 先用 Gemini 3.5 Flash-Lite，embedding 輸出維度 1536）。§9「待決定」裡的事項（中文關鍵字檢索方案、法規擴充範圍…）以及要更換已決定的模型，都要先跟使用者確認，不要自己決定後直接寫進程式。
 
 ## 常用指令
 
@@ -68,6 +68,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - System prompt 必須要求：只根據提供的條文回答、每一句標條號（例如「（勞基法第 32 條）」）；條文沒寫的就回「依現有條文查不到」，不得推測
 - 檢索結果為空或分數全部過低時，直接回覆查不到，**不呼叫 LLM**
 - 引用卡片與原文連結只能由檢索結果產生（透過 AI SDK 的 data/metadata 送到前端），不讓 LLM 產生連結或卡片內容
+- 回答中的條號要經過引用檢查（`lib/citations.ts`）：不在這一輪檢索結果裡的條號標示為「無法驗證」，不做成可點的標籤
+- 勞動部說明連結只能來自人工整理的 `data/official-links.json`；只顯示連結，不把勞動部頁面的內容送進 LLM
 - 頁尾固定顯示資料來源（歐噴資料庫 data.openfun.tw／法務部）與「僅依法條本文，不含勞動部函釋，非法律意見」
 
 ## 評測
