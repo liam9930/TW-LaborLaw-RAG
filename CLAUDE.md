@@ -1,0 +1,84 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+@AGENTS.md
+
+## 溝通語言
+
+一律使用繁體中文回覆使用者。
+
+## 專案概要
+
+台灣勞動法規 RAG 問答：使用者用口語提問，系統從勞動法規條文檢索相關條文，串流產生回答，**每一句都標註條號**，回答下方列出可點擊的引用條文卡片。完整規格見 @PLAN.md。
+
+流程：同步腳本（歐噴 API → 切分 → embedding → Supabase）→ 提問時混合檢索（條號精確比對 + 關鍵字 + 向量，RRF 合併）→ `streamText` 串流回答 → 引用卡片。
+
+技術棧：Next.js 16（App Router）、React 19、Tailwind CSS 4、Supabase Postgres + pgvector、Vercel AI SDK、Vitest、部署在 Vercel。
+
+- 資料範圍：先做勞動基準法，之後再擴充其他勞動法規
+- 不做：勞動部函釋、判決、法律意見
+
+## 開發進度
+
+依 PLAN.md §8「進行順序與完成條件」依序進行（目前：第 1 步「取得資料、確認格式」尚未開始），不要跳步驟做後面的功能。完成一個項目就在 PLAN.md 打勾；一步的「完成條件」達成才進下一步。
+
+§9「待決定事項」（embedding 模型、LLM 供應商、中文關鍵字檢索方案…）要先跟使用者確認，不要自己決定後直接寫進程式。
+
+## 常用指令
+
+一律使用 pnpm（版本固定在 `package.json` 的 `packageManager`）。
+
+- 開發：`pnpm dev`（http://localhost:3000）
+- 建置 / 啟動：`pnpm build` / `pnpm start`
+- Lint：`pnpm lint`（ESLint 9 flat config，`eslint-config-next`）
+- 型別檢查：`pnpm exec tsc --noEmit`
+
+以下是 PLAN 預計加入、目前還沒設定的指令，加上去之後更新這一節：
+
+- 測試：`pnpm test`（Vitest 單元測試，不連資料庫）
+- 檢索評測：`pnpm eval`（連真實資料庫，跟 `pnpm test` 分開）
+- 同步法規：`scripts/sync-laws.ts`
+
+## 架構與約定
+
+- **Next.js 16 有破壞性變更**：寫任何 Next 相關程式前，先讀 `node_modules/next/dist/docs/` 對應的文件，不要憑記憶寫。
+  - `next.config.ts` 開了 `cacheComponents` 與 `partialPrefetching`：快取與動態資料的寫法以 `docs/01-app/01-getting-started/08-caching.md` 為準
+  - Tailwind 透過 `@tailwindcss/turbopack` loader 載入（設定在 `next.config.ts` 的 `turbopack.rules`），入口是 [app/globals.css](app/globals.css)
+- TypeScript strict，禁止 `any`；路徑別名 `@/*` 指向專案根目錄
+- 目錄結構（PLAN §7）：
+  - `app/`：頁面與 Route Handler（`app/api/chat/route.ts`）、元件在 `app/components/`
+  - `lib/`：歐噴 client、切分、embedding、檢索、prompt 組裝、Supabase client
+  - `scripts/`：離線同步腳本；`supabase/migrations/`：schema、index、RPC function
+  - `eval/`：評測集、評測程式與結果；`fixtures/`：歐噴原始資料範例
+- Server / Client 分工：說明頁、熱門問題、頁尾用 Server Component；只有輸入框、對話區與引用卡片的互動是 Client Component（`'use client'`），不要把整頁變成 client
+- 純邏輯（切分、條號解析、RRF 合併、prompt 組裝）放 `lib/`，不依賴 Next、資料庫或網路，每個函式都要有 Vitest 測試；切分邏輯用 `fixtures/` 的真實資料測
+- 資料庫：
+  - schema 變動一律寫 migration（`supabase/migrations/`），不在 dashboard 手動改
+  - 檢索邏輯包成 Postgres function（`match_articles_vector`、`match_articles_keyword`），由 Route Handler 透過 Supabase RPC 呼叫
+  - Postgres 預設的 `to_tsvector` 不會斷中文詞，關鍵字檢索先用 `pg_trgm`
+  - 同步腳本要可重複執行（upsert），條文內容沒變就不重算 embedding；保留原始 JSON
+- 切分：一條一個 chunk；`search_text` 前面加「法規名稱 + 條號 + 章節」；「（刪除）」的條文排除
+- 檢索：條號精確比對（「第 X 條」「第 X-1 條」）的結果永遠排最前面；RRF 的 k 值與取幾條是可調參數，改動要用評測數字佐證
+
+## RAG 硬規則（不可違反）
+
+- System prompt 必須要求：只根據提供的條文回答、每一句標條號（例如「（勞基法第 32 條）」）；條文沒寫的就回「依現有條文查不到」，不得推測
+- 檢索結果為空或分數全部過低時，直接回覆查不到，**不呼叫 LLM**
+- 引用卡片與原文連結只能由檢索結果產生（透過 AI SDK 的 data/metadata 送到前端），不讓 LLM 產生連結或卡片內容
+- 頁尾固定顯示資料來源（歐噴資料庫 data.openfun.tw／法務部）與「僅依法條本文，不含勞動部函釋，非法律意見」
+
+## 評測
+
+- 評測集在 `eval/questions.json`（「問題 → 預期條號」，格式 `"勞動基準法:42"`），題型涵蓋口語、精確條號、專有名詞、刻意查不到的問題
+- 評測直接呼叫檢索函式（不經過 LLM），算 Recall@5、Recall@8、MRR，結果寫入 `eval/results/<日期>-<設定>.json`
+- 改到切分、檢索、RRF 參數或 embedding 模型時，要重跑 `pnpm eval` 並跟前一次結果比較
+
+## 環境變數與機密
+
+- 金鑰（歐噴 token、Supabase、LLM）只放 `.env.local`（已被 `.gitignore` 的 `.env*` 排除），不可 commit、不可寫進程式或 log
+- Supabase service role key 只能在 server 端（Route Handler、scripts）使用，不可加 `NEXT_PUBLIC_` 前綴
+
+## 完成標準
+
+修改後依序跑 `pnpm lint`、`pnpm exec tsc --noEmit`（之後加上 `pnpm test`），全部通過才算完成。
