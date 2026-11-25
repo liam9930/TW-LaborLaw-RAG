@@ -29,10 +29,12 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 一律使用 pnpm（版本固定在 `package.json` 的 `packageManager`）。
 
-- 開發：`pnpm dev`（http://localhost:3000）
-- 建置 / 啟動：`pnpm build` / `pnpm start`
-- Lint：`pnpm lint`（ESLint 9 flat config，`eslint-config-next`）
-- 型別檢查：`pnpm exec tsc --noEmit`
+- 開發：`pnpm dev`（http://localhost:4000）
+- 建置 / 啟動：`pnpm build` / `pnpm start`（http://localhost:4001）
+- Lint：`pnpm lint`（ESLint 9 flat config，`eslint-config-next` + `eslint-config-prettier`）
+- 型別檢查：`pnpm typecheck`（即 `tsc --noEmit`）
+- 格式化：`pnpm format`（寫入）／`pnpm format:check`（只檢查）；Prettier 設定在 `.prettierrc`（單引號、`printWidth` 200、`prettier-plugin-tailwindcss` 排序 class）
+- CSS Lint：`pnpm lint:style`（Stylelint，設定在 `.stylelintrc.json`）
 
 以下是 PLAN 預計加入、目前還沒設定的指令，加上去之後更新這一節：
 
@@ -81,4 +83,12 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 完成標準
 
-修改後依序跑 `pnpm lint`、`pnpm exec tsc --noEmit`（之後加上 `pnpm test`），全部通過才算完成。
+修改後依序跑 `pnpm lint`、`pnpm typecheck`、`pnpm format:check`、`pnpm lint:style`（之後加上 `pnpm test`），全部通過才算完成。這也是 CI（`.github/workflows/ci.yml`）檢查的項目。
+
+## Git 與 commit 規範
+
+- Husky hook：pre-commit 跑 lint-staged（Prettier 格式化 + Stylelint），commit-msg 跑 commitlint；不要用 `--no-verify` 跳過
+- Commit 訊息遵循 `commitlint.config.mjs`（Conventional Commits）：
+  - 格式：`type(scope): subject`，subject 用英文小寫、不加句號、最多 50 字元；header 最多 72 字元，body 每行最多 72 字元
+  - type：`feat`、`fix`、`docs`、`style`、`refactor`、`test`、`chore`
+  - scope：`chat`、`retrieval`、`ingest`、`db`、`prompt`、`ui`、`eval`、`plan`、`deps`、`ci`
