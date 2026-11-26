@@ -4,3 +4,5 @@ pnpm-lock.yaml
 next-env.d.ts
 eval/results
 fixtures
+supabase/config.jsonc
+supabase/.temp

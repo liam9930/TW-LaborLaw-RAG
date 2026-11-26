@@ -71,32 +71,14 @@
 
 ### 4.2 資料表
 
-依 §4.1 的實際格式定案。向量維度固定為 1536（見 §9 Embedding 模型）。
+依 §4.1 的實際格式定案。完整 SQL 以 migration 為準：`supabase/migrations/20261126000000_create_law_articles.sql`。
 
-```sql
-create extension if not exists vector;
-create extension if not exists pg_trgm;
-
-create table law_articles (
-  id            bigserial primary key,
-  law_name      text not null,          -- LawName，例如「勞動基準法」
-  law_code      text not null,          -- LawID（法務部 pcode），例如 "N0030001"
-  article_no    text not null,          -- "42"、"10-1"
-  article_order int  not null,          -- 在原文中的順序，排序用（"10-1" 排在 "10" 和 "11" 之間）
-  chapter       text,                   -- 章名，例如「第 四 章 工作時間、休息、休假」
-  content       text not null,          -- 條文本文（不含「第 X 條」開頭），項之間保留換行
-  content_hash  text not null,          -- 本文雜湊值，內容沒變就不重算 embedding
-  search_text   text not null,          -- 法規名 + 條號 + 章名 + 本文，用於 embedding 與關鍵字檢索
-  source_url    text not null,          -- 單條原文連結（LawSingle.aspx?pcode=...&flno=...）
-  law_modified_at date,                 -- LawModifiedDate（整部法規的最後異動日期）
-  embedding     vector(1536),           -- Gemini embedding，指定輸出維度 1536
-  updated_at    timestamptz default now(),
-  unique (law_code, article_no)
-);
-
-create index on law_articles using hnsw (embedding vector_cosine_ops);
-create index on law_articles using gin (search_text gin_trgm_ops);
-```
+- **欄位**：`law_name`、`law_code`（pcode）、`article_no`（"42"、"10-1"）、`article_order`（排序用，"10-1" 排在 "10" 和 "11" 之間）、`chapter`（章與節，沒有分章為 null）、`content`（不含「第 X 條」開頭，項之間保留換行）、`search_text`、`content_hash`、`source_url`（單條原文連結）、`law_modified_at`、`embedding`、`embedding_model`、`updated_at`；`(law_code, article_no)` 唯一。
+- **向量**：`vector(1536)`（見 §9 Embedding 模型）。
+- **何時重算 embedding**：`content_hash` 是 `search_text` 的雜湊值。只有 `content_hash` 或 `embedding_model` 跟資料庫裡的不同時才重算，所以換 embedding 模型時也會自動全部重算。
+- **索引**：`embedding` 用 HNSW（餘弦相似度），`search_text` 用 GIN trigram。
+- **擴充套件**：`vector`、`pg_trgm` 裝在 Supabase 的 `extensions` schema。
+- **權限**：開啟 RLS 且不建立 policy；只授權 `service_role` 讀寫，`anon`、`authenticated` 沒有任何權限（專案已關閉新資料表的自動授權）。
 
 檢索邏輯包成 Postgres function（`match_articles_vector`、`match_articles_keyword`），由 Route Handler 透過 Supabase RPC 呼叫。
 
@@ -252,7 +234,7 @@ tests/                     # chunk、RRF、條號解析等單元測試
 ### 第 2 步：切分與同步
 
 - [x] 實作 `chunk.ts` 並寫單元測試（用 fixture 測試）：`lib/chunk.ts`、`lib/law-record.ts`，測試在 `tests/`
-- [ ] 撰寫 migration，建立資料表和索引
+- [x] 撰寫 migration，建立資料表和索引（2026-11-26 已用 `supabase db push --remote` 套用）
 - [ ] 實作 `sync-laws.ts`：可重複執行（upsert），內容沒變就不重算 embedding
 - **完成條件**：勞基法和勞工請假規則的全部條文都進了 Supabase（刪除的條文除外），筆數和原始資料一致
 
