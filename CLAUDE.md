@@ -35,10 +35,10 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - 型別檢查：`pnpm typecheck`（即 `tsc --noEmit`）
 - 格式化：`pnpm format`（寫入）／`pnpm format:check`（只檢查）；Prettier 設定在 `.prettierrc`（單引號、`printWidth` 200、`prettier-plugin-tailwindcss` 排序 class）
 - CSS Lint：`pnpm lint:style`（Stylelint，設定在 `.stylelintrc.json`）
+- 測試：`pnpm test`（Vitest 單元測試，不連資料庫；設定在 `vitest.config.mts`，測試檔放 `tests/**/*.test.ts`）／`pnpm test:watch`
 
 以下是 PLAN 預計加入、目前還沒設定的指令，加上去之後更新這一節：
 
-- 測試：`pnpm test`（Vitest 單元測試，不連資料庫）
 - 檢索評測：`pnpm eval`（連真實資料庫，跟 `pnpm test` 分開）
 - 同步法規：`scripts/sync-laws.ts`
 
@@ -80,12 +80,12 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 環境變數與機密
 
-- 金鑰（歐噴 token、Supabase、LLM）只放 `.env.local`（已被 `.gitignore` 的 `.env*` 排除），不可 commit、不可寫進程式或 log
-- Supabase service role key 只能在 server 端（Route Handler、scripts）使用，不可加 `NEXT_PUBLIC_` 前綴
+- 金鑰只放 `.env.local`：`OPENFUN_TOKEN`、`SUPABASE_URL`、`SUPABASE_SECRET_KEY`（新版 `sb_secret_` 開頭，不用舊的 service role key）、`GOOGLE_GENERATIVE_AI_API_KEY`（已被 `.gitignore` 的 `.env*` 排除），不可 commit、不可寫進程式或 log
+- `SUPABASE_SECRET_KEY` 只能在 server 端（Route Handler、scripts）使用，不可加 `NEXT_PUBLIC_` 前綴；瀏覽器不直接連 Supabase，所以不需要 publishable key
 
 ## 完成標準
 
-修改後依序跑 `pnpm lint`、`pnpm typecheck`、`pnpm format:check`、`pnpm lint:style`（之後加上 `pnpm test`），全部通過才算完成。這也是 CI（`.github/workflows/ci.yml`）檢查的項目。
+修改後依序跑 `pnpm lint`、`pnpm typecheck`、`pnpm test`、`pnpm format:check`、`pnpm lint:style`，全部通過才算完成。這也是 CI（`.github/workflows/ci.yml`）檢查的項目。
 
 ## Git 與 commit 規範
 
