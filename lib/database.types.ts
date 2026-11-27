@@ -89,7 +89,18 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
-      [_ in never]: never;
+      match_articles_vector: {
+        Args: { match_count?: number; query_embedding: string };
+        Returns: {
+          article_no: string;
+          chapter: string;
+          content: string;
+          law_code: string;
+          law_name: string;
+          similarity: number;
+          source_url: string;
+        }[];
+      };
     };
     Enums: {
       [_ in never]: never;
