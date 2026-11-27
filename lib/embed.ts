@@ -1,5 +1,5 @@
 import { google, type GoogleEmbeddingModelOptions } from '@ai-sdk/google';
-import { embedMany } from 'ai';
+import { embed, embedMany } from 'ai';
 
 /** 目前使用的 embedding 模型（PLAN.md §9）。改這裡會讓同步腳本重算全部向量。 */
 export const EMBEDDING_MODEL = 'gemini-embedding-2';
@@ -36,6 +36,27 @@ export async function embedDocuments(texts: readonly string[]): Promise<number[]
     }
   }
   return embeddings;
+}
+
+/**
+ * 為使用者的問題產生向量（提問時使用，每次提問呼叫一次）。
+ * 問題與條文用不同的 taskType，Gemini 會針對「查詢 → 文件」的檢索最佳化。
+ */
+export async function embedQuery(text: string): Promise<number[]> {
+  const { embedding } = await embed({
+    model: google.embedding(EMBEDDING_MODEL),
+    value: text,
+    providerOptions: {
+      google: {
+        outputDimensionality: EMBEDDING_DIMENSIONS,
+        taskType: 'RETRIEVAL_QUERY',
+      } satisfies GoogleEmbeddingModelOptions,
+    },
+  });
+  if (embedding.length !== EMBEDDING_DIMENSIONS) {
+    throw new Error(`embedding 維度不符：預期 ${EMBEDDING_DIMENSIONS}，收到 ${embedding.length}`);
+  }
+  return embedding;
 }
 
 /** pgvector 透過 PostgREST 寫入時使用的文字格式，例如 "[0.1,0.2]"。 */

@@ -1,0 +1,55 @@
+import { createUIMessageStream, createUIMessageStreamResponse, streamText, toUIMessageStream } from 'ai';
+import type { ChatUIMessage } from '@/lib/chat-types';
+import { extractQuestion } from '@/lib/chat-request';
+import { CHAT_MODEL, chatModelSettings } from '@/lib/llm';
+import { planAnswer } from '@/lib/rag';
+import { logChatUsage, usageFields } from '@/lib/usage-log';
+
+/** 問答 API：檢索條文 → 串流回答（PLAN.md §5.3）。 */
+export async function POST(request: Request): Promise<Response> {
+  let body: unknown;
+  try {
+    body = await request.json();
+  } catch {
+    return Response.json({ error: '請求格式不符：不是 JSON' }, { status: 400 });
+  }
+  const parsed = extractQuestion(body);
+  if (!parsed.ok) return Response.json({ error: parsed.error }, { status: 400 });
+
+  const startedAt = Date.now();
+  const stream = createUIMessageStream<ChatUIMessage>({
+    execute: async ({ writer }) => {
+      writer.write({ type: 'start' });
+      const plan = await planAnswer(parsed.question);
+
+      // 引用卡片與引用檢查只用檢索結果，先送到前端（不讓 LLM 產生）
+      writer.write({ type: 'data-articles', id: 'articles', data: { articles: plan.articles } });
+
+      if (plan.kind === 'direct') {
+        // 條號直查或查不到：不呼叫 LLM
+        writer.write({ type: 'text-start', id: 'reply' });
+        writer.write({ type: 'text-delta', id: 'reply', delta: plan.reply });
+        writer.write({ type: 'text-end', id: 'reply' });
+        writer.write({ type: 'finish', finishReason: 'stop' });
+        logChatUsage({ kind: 'direct', reason: plan.reason, articleCount: plan.articles.length, durationMs: Date.now() - startedAt });
+        return;
+      }
+
+      const result = streamText({
+        ...chatModelSettings(),
+        system: plan.system,
+        prompt: plan.prompt,
+        onEnd: ({ totalUsage, finishReason }) => {
+          logChatUsage({ kind: 'llm', model: CHAT_MODEL, articleCount: plan.articles.length, ...usageFields(totalUsage), finishReason, durationMs: Date.now() - startedAt });
+        },
+      });
+      writer.merge(toUIMessageStream({ stream: result.stream, sendStart: false, sendReasoning: false }));
+    },
+    onError: (error) => {
+      console.error('chat 失敗：', error instanceof Error ? error.message : error);
+      return '系統暫時無法回答，請稍後再試。';
+    },
+  });
+
+  return createUIMessageStreamResponse({ stream });
+}
