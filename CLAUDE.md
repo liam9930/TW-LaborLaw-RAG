@@ -21,7 +21,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 開發進度
 
-依 PLAN.md §8「進行順序與完成條件」依序進行（目前：第 4 步已完成，下一步是第 5 步「引用卡片、出處標註、部署」），不要跳步驟做後面的功能。完成一個項目就在 PLAN.md 打勾；一步的「完成條件」達成才進下一步。
+依 PLAN.md §8「進行順序與完成條件」依序進行（目前：第 1–5 步都已完成，已部署到 https://tw-labor-law-rag-s7fr.vercel.app ；之後的擴充（例如更多法規）要先跟使用者確認），不要跳步驟做後面的功能。完成一個項目就在 PLAN.md 打勾；一步的「完成條件」達成才進下一步。
 
 §9 已決定：供應商用 Google Gemini（LLM 先用 Gemini 3.5 Flash-Lite，embedding 輸出維度 1536）。§9「待決定」裡的事項（中文關鍵字檢索方案、法規擴充範圍…）以及要更換已決定的模型，都要先跟使用者確認，不要自己決定後直接寫進程式。
 

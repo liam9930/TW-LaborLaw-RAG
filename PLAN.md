@@ -312,9 +312,9 @@ tests/                     # chunk、RRF、條號解析等單元測試
 - [x] 頁尾的資料來源和免責聲明（`app/components/Footer.tsx`，放在 layout）
 - [x] 熱門問題和說明頁（熱門問題的回答預先產生並快取，見 §5.4）：清單在 `lib/popular.ts`，`pnpm popular` 產生 `data/popular-answers.json`，對話的第一題完全相同時直接回覆、不呼叫 LLM。6 題回答經使用者審閱；「老闆要我加班可以拒絕嗎？」用 Flash-Lite 只答了第 42 條，改用 3.8 Flash 重新產生（補上第 5、32 條）。說明頁 `app/about/page.tsx`
 - [x] 多輪對話只保留最近 N 輪（§5.4）：N = 3，每則歷史訊息最多 600 字（`lib/chat-request.ts`）。條文只放這一輪檢索到的；system prompt 加上「先前的對話只用來理解問題」。追問（例如「那休息日呢」）單獨檢索查不到時，合併上一題再檢索一次
-- [ ] 部署到 Vercel，在環境變數中設定 Supabase 和 LLM 的金鑰
-  - 上線前在 Vercel Firewall 設定每個 IP 的請求上限（2026-11-27 使用者決定）：只限 `/api/chat`，建議每 IP 每 60 秒 10 次，超過回 429；另在 Google AI Studio 設定花費上限
-- **完成條件**：線上網址可以使用，README 附上架構說明和評測結果
+- [x] 部署到 Vercel，在環境變數中設定 Supabase 和 LLM 的金鑰（2026-11-27：https://tw-labor-law-rag-s7fr.vercel.app ，環境變數只設 Production）
+  - Vercel Firewall 每個 IP 的請求上限（2026-11-27 使用者決定並設定）：只限 `/api/chat`，Fixed Window 每 IP 每 60 秒 10 次，超過回 429。已實測：連續請求超過 10 次後回 429，首頁不受影響。另建議在 Google AI Studio 設定花費上限
+- **完成條件**：線上網址可以使用，README 附上架構說明和評測結果 ✅（2026-11-27 線上實測：首頁、說明頁、熱門問題、條號直查、一般提問都正常）
 
 ## 9. 決定與待決定事項
 
