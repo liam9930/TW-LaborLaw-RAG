@@ -21,7 +21,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 開發進度
 
-依 PLAN.md §8「進行順序與完成條件」依序進行（目前：第 3 步已完成，下一步是第 4 步「混合檢索與評測」），不要跳步驟做後面的功能。完成一個項目就在 PLAN.md 打勾；一步的「完成條件」達成才進下一步。
+依 PLAN.md §8「進行順序與完成條件」依序進行（目前：第 4 步已完成，下一步是第 5 步「引用卡片、出處標註、部署」），不要跳步驟做後面的功能。完成一個項目就在 PLAN.md 打勾；一步的「完成條件」達成才進下一步。
 
 §9 已決定：供應商用 Google Gemini（LLM 先用 Gemini 3.5 Flash-Lite，embedding 輸出維度 1536）。§9「待決定」裡的事項（中文關鍵字檢索方案、法規擴充範圍…）以及要更換已決定的模型，都要先跟使用者確認，不要自己決定後直接寫進程式。
 
@@ -38,7 +38,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - 同步法規：`pnpm sync`（`scripts/sync-laws.ts`，用 tsx 執行，會讀 `.env.local`）／`pnpm sync --dry-run`（只比對，不呼叫 embedding、不寫資料庫）。會寫入遠端資料庫並花 Gemini 額度，正式執行前先跟使用者確認
 - 資料庫型別：`pnpm exec supabase gen types typescript --remote > lib/database.types.ts`（每次套用 migration 後重新產生）
 - 測試：`pnpm test`（Vitest 單元測試，不連資料庫；設定在 `vitest.config.mts`，測試檔放 `tests/**/*.test.ts`）／`pnpm test:watch`
-- 評測：`pnpm eval`（`vitest.eval.config.mts`，跑 `eval/**/*.eval.ts`；連真實資料庫、會呼叫 Gemini 花額度，跟 `pnpm test` 分開）／`pnpm eval answers` 只跑回答評測，`EVAL_MODELS=<模型>` 只跑指定模型。執行前先跟使用者確認
+- 評測：`pnpm eval`（`vitest.eval.config.mts`，跑 `eval/**/*.eval.ts`；連真實資料庫、會呼叫 Gemini 花額度，跟 `pnpm test` 分開）／`pnpm eval answers` 只跑回答評測，`EVAL_MODELS=<模型>` 只跑指定模型，`EVAL_LABEL=<名稱>` 讓檢索評測的結果檔名加上這次改動的名稱。執行前先跟使用者確認
+- 評測題目：`pnpm eval:questions`（從勞動部常見問答重新產生 `eval/questions.json` 的勞動部題目，頁面快取在 `eval/.cache/`；`--offline` 只用快取，不連網）
 
 - Supabase CLI（專案開發套件，用 `pnpm exec supabase` 執行，已 link 到遠端專案；沒有本機 Docker stack，所以指令都要加 `--remote`）：
   - 新增 migration：`pnpm exec supabase migration new <name>`
@@ -63,7 +64,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   - 檢索邏輯包成 Postgres function（`match_articles_vector`、`match_articles_keyword`），由 Route Handler 透過 Supabase RPC 呼叫
   - Postgres 預設的 `to_tsvector` 不會斷中文詞，關鍵字檢索先用 `pg_trgm`
   - 同步腳本要可重複執行（upsert），條文內容沒變就不重算 embedding；保留原始 JSON
-- 切分：一條一個 chunk；`search_text` 前面加「法規名稱 + 條號 + 章節」；「（刪除）」的條文排除
+- 切分：一條一個 chunk；`search_text` 前面加「法規名稱 + 條號 + 章節」；「（刪除）」的條文排除。例外：列在 `lib/chunk.ts` 的 `SPLIT_BY_CLAUSE` 的條文（目前只有勞基法第 2 條）依款切分，`content` 仍存整條、條號不變，新增項目要有評測數字佐證
 - 檢索：條號精確比對（「第 X 條」「第 X-1 條」）的結果永遠排最前面；RRF 的 k 值與取幾條是可調參數，改動要用評測數字佐證
 
 ## RAG 硬規則（不可違反）
@@ -78,6 +79,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## 評測
 
 - 評測集在 `eval/questions.json`（「問題 → 預期條號」，格式 `"勞動基準法:42"`），題型涵蓋口語、精確條號、專有名詞、刻意查不到的問題
+- 出題要有根據（PLAN §6.2）：勞動部常見問答的預期條號取自勞動部答案引用的條號，每題記錄來源網址；自擬題標 `source: self`
 - 評測直接呼叫檢索函式（不經過 LLM），算 Recall@5、Recall@8、MRR，結果寫入 `eval/results/<日期>-<設定>.json`
 - 改到切分、檢索、RRF 參數或 embedding 模型時，要重跑 `pnpm eval` 並跟前一次結果比較
 
