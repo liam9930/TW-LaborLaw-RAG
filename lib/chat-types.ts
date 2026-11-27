@@ -1,4 +1,5 @@
 import type { UIMessage } from 'ai';
+import type { OfficialLink } from '@/lib/official-links';
 
 /**
  * 這一輪檢索到、實際送進 prompt（或直接回覆）的條文。
@@ -15,5 +16,11 @@ export interface RetrievedArticle {
   similarity: number | null;
 }
 
-/** 前後端共用的訊息型別：檢索結果透過 data-articles part 送到前端。 */
-export type ChatUIMessage = UIMessage<never, { articles: { articles: RetrievedArticle[] } }>;
+/** 前後端共用的訊息型別：檢索結果與勞動部連結透過 data-articles part 送到前端。 */
+export interface ArticlesData {
+  articles: RetrievedArticle[];
+  /** 條號鍵（例如「勞工請假規則:9-1」）→ 勞動部說明連結，來自 data/official-links.json */
+  officialLinks: Record<string, OfficialLink[]>;
+}
+
+export type ChatUIMessage = UIMessage<never, { articles: ArticlesData }>;

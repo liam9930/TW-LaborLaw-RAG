@@ -2,9 +2,13 @@
 
 import { useChat } from '@ai-sdk/react';
 import { useState, type FormEvent } from 'react';
-import type { ChatUIMessage, RetrievedArticle } from '@/lib/chat-types';
+import { articleKey } from '@/lib/article-ref';
+import { arrangeCards } from '@/lib/cards';
+import type { ArticlesData, ChatUIMessage } from '@/lib/chat-types';
 import { MAX_QUESTION_LENGTH } from '@/lib/chat-request';
+import { findCitations } from '@/lib/citations';
 import { AnswerText } from './AnswerText';
+import { CitationCard } from './CitationCard';
 
 function messageText(message: ChatUIMessage): string {
   return message.parts
@@ -13,11 +17,40 @@ function messageText(message: ChatUIMessage): string {
     .join('');
 }
 
-function messageArticles(message: ChatUIMessage): RetrievedArticle[] {
-  return message.parts.find((part) => part.type === 'data-articles')?.data.articles ?? [];
+function messageArticles(message: ChatUIMessage): ArticlesData {
+  return message.parts.find((part) => part.type === 'data-articles')?.data ?? { articles: [], officialLinks: {} };
 }
 
-/** 輸入框 + 對話區（第 3 步的最簡版本；引用卡片在第 5 步）。 */
+/** 一則回答：本文（條號標籤經過引用檢查）+ 引用卡片。 */
+function AssistantMessage({ message }: { message: ChatUIMessage }) {
+  const text = messageText(message);
+  const { articles, officialLinks } = messageArticles(message);
+  const citations = findCitations(text, new Set(articles.map((article) => articleKey(article.lawName, article.articleNo))));
+  const { cited, others } = arrangeCards(articles, citations);
+  const card = (article: (typeof articles)[number]) => (
+    <CitationCard key={articleKey(article.lawName, article.articleNo)} messageId={message.id} article={article} officialLinks={officialLinks[articleKey(article.lawName, article.articleNo)] ?? []} />
+  );
+
+  return (
+    <li className="flex flex-col gap-3 rounded-2xl border border-zinc-200 px-4 py-3 dark:border-zinc-800">
+      <AnswerText messageId={message.id} text={text} citations={citations} articles={articles} />
+      {cited.length > 0 && (
+        <section aria-label="引用條文" className="flex flex-col gap-2">
+          <h2 className="text-sm font-medium text-zinc-500 dark:text-zinc-400">引用條文</h2>
+          {cited.map(card)}
+        </section>
+      )}
+      {others.length > 0 && (
+        <details className="text-sm">
+          <summary className="cursor-pointer text-zinc-500 dark:text-zinc-400">其他檢索到、但回答沒有引用的條文（{others.length} 條）</summary>
+          <div className="mt-2 flex flex-col gap-2">{others.map(card)}</div>
+        </details>
+      )}
+    </li>
+  );
+}
+
+/** 輸入框 + 對話區。 */
 export function Chat() {
   const [input, setInput] = useState('');
   const { messages, sendMessage, status, error } = useChat<ChatUIMessage>();
@@ -35,26 +68,14 @@ export function Chat() {
     <section className="flex flex-1 flex-col gap-6">
       <ol className="flex flex-col gap-6" aria-live="polite">
         {messages.map((message) => {
-          const text = messageText(message);
           if (message.role === 'user') {
             return (
               <li key={message.id} className="self-end rounded-2xl bg-zinc-900 px-4 py-2 whitespace-pre-wrap text-white dark:bg-zinc-100 dark:text-zinc-900">
-                {text}
+                {messageText(message)}
               </li>
             );
           }
-          const articles = messageArticles(message);
-          return (
-            <li key={message.id} className="flex flex-col gap-3 rounded-2xl border border-zinc-200 px-4 py-3 dark:border-zinc-800">
-              <AnswerText text={text} articles={articles} />
-              {articles.length > 0 && (
-                <p className="text-sm text-zinc-500 dark:text-zinc-400">
-                  參考條文：
-                  {articles.map((article) => `${article.lawName}第 ${article.articleNo} 條`).join('、')}
-                </p>
-              )}
-            </li>
-          );
+          return <AssistantMessage key={message.id} message={message} />;
         })}
         {status === 'submitted' && <li className="text-sm text-zinc-500">查詢條文中…</li>}
       </ol>

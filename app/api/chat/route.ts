@@ -1,7 +1,10 @@
 import { createUIMessageStream, createUIMessageStreamResponse, streamText, toUIMessageStream } from 'ai';
 import type { ChatUIMessage } from '@/lib/chat-types';
 import { extractQuestion } from '@/lib/chat-request';
+import { articleKey } from '@/lib/article-ref';
 import { CHAT_MODEL, chatModelSettings } from '@/lib/llm';
+import { linksForKeys } from '@/lib/official-links';
+import { OFFICIAL_LINKS } from '@/lib/official-links-data';
 import { planAnswer } from '@/lib/rag';
 import { logChatUsage, usageFields } from '@/lib/usage-log';
 
@@ -22,8 +25,12 @@ export async function POST(request: Request): Promise<Response> {
       writer.write({ type: 'start' });
       const plan = await planAnswer(parsed.question);
 
-      // 引用卡片與引用檢查只用檢索結果，先送到前端（不讓 LLM 產生）
-      writer.write({ type: 'data-articles', id: 'articles', data: { articles: plan.articles } });
+      // 引用卡片、引用檢查與勞動部連結只用檢索結果和人工對照表，先送到前端（不讓 LLM 產生）
+      const officialLinks = linksForKeys(
+        OFFICIAL_LINKS,
+        plan.articles.map((article) => articleKey(article.lawName, article.articleNo)),
+      );
+      writer.write({ type: 'data-articles', id: 'articles', data: { articles: plan.articles, officialLinks } });
 
       if (plan.kind === 'direct') {
         // 條號直查或查不到：不呼叫 LLM
