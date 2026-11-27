@@ -235,8 +235,8 @@ tests/                     # chunk、RRF、條號解析等單元測試
 
 - [x] 實作 `chunk.ts` 並寫單元測試（用 fixture 測試）：`lib/chunk.ts`、`lib/law-record.ts`，測試在 `tests/`
 - [x] 撰寫 migration，建立資料表和索引（2026-11-26 已用 `supabase db push --remote` 套用）
-- [ ] 實作 `sync-laws.ts`：可重複執行（upsert），內容沒變就不重算 embedding
-- **完成條件**：勞基法和勞工請假規則的全部條文都進了 Supabase（刪除的條文除外），筆數和原始資料一致
+- [x] 實作 `sync-laws.ts`：可重複執行（upsert），內容沒變就不重算 embedding（`pnpm sync`，比對邏輯在 `lib/sync-plan.ts`）
+- **完成條件**：勞基法和勞工請假規則的全部條文都進了 Supabase（刪除的條文除外），筆數和原始資料一致 ✅（2026-11-26：勞基法 98 條、勞工請假規則 13 條，都有 `gemini-embedding-2` 向量；重跑時 111 條全部判定為沒變）
 
 ### 第 3 步：純向量檢索，打通端到端
 
@@ -281,7 +281,7 @@ tests/                     # chunk、RRF、條號解析等單元測試
 
 ### 上線前要確認
 
-- 免費額度的速率限制（官方 rate limits 頁），以及免費方案是否會用送出的內容改善產品（官方 billing 頁與條款）。如果會，上線時改用付費方案。
+- 免費額度的速率限制（官方 rate limits 頁）。已實測：embedding 每分鐘 100 次，批次中每一條都算一次，所以同步腳本每批 80 條、批與批之間等 61 秒；線上每次提問只算一次問題向量，影響不大，以及免費方案是否會用送出的內容改善產品（官方 billing 頁與條款）。如果會，上線時改用付費方案。
 
 ### 待決定
 

@@ -13,9 +13,13 @@
     "lint:style": "stylelint \"**/*.css\"",
     "prepare": "husky",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "sync": "tsx scripts/sync-laws.ts"
   },
   "dependencies": {
+    "@ai-sdk/google": "^4.0.128",
+    "@supabase/supabase-js": "^2.119.2",
+    "ai": "^7.0.183",
     "next": "16.4.6",
     "react": "19.3.0",
     "react-dom": "19.3.0"
@@ -38,6 +42,7 @@
     "stylelint-config-standard": "^41.1.0",
     "supabase": "^3.4.0",
     "tailwindcss": "4.3.3",
+    "tsx": "^4.23.15",
     "typescript": "^5",
     "vitest": "^5.1.2"
   },

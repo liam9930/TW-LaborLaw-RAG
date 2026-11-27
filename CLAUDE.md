@@ -21,7 +21,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 開發進度
 
-依 PLAN.md §8「進行順序與完成條件」依序進行（目前：第 1 步已完成，下一步是第 2 步「切分與同步」），不要跳步驟做後面的功能。完成一個項目就在 PLAN.md 打勾；一步的「完成條件」達成才進下一步。
+依 PLAN.md §8「進行順序與完成條件」依序進行（目前：第 2 步已完成，下一步是第 3 步「純向量檢索，打通端到端」），不要跳步驟做後面的功能。完成一個項目就在 PLAN.md 打勾；一步的「完成條件」達成才進下一步。
 
 §9 已決定：供應商用 Google Gemini（LLM 先用 Gemini 3.5 Flash-Lite，embedding 輸出維度 1536）。§9「待決定」裡的事項（中文關鍵字檢索方案、法規擴充範圍…）以及要更換已決定的模型，都要先跟使用者確認，不要自己決定後直接寫進程式。
 
@@ -35,6 +35,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - 型別檢查：`pnpm typecheck`（即 `tsc --noEmit`）
 - 格式化：`pnpm format`（寫入）／`pnpm format:check`（只檢查）；Prettier 設定在 `.prettierrc`（單引號、`printWidth` 200、`prettier-plugin-tailwindcss` 排序 class）
 - CSS Lint：`pnpm lint:style`（Stylelint，設定在 `.stylelintrc.json`）
+- 同步法規：`pnpm sync`（`scripts/sync-laws.ts`，用 tsx 執行，會讀 `.env.local`）／`pnpm sync --dry-run`（只比對，不呼叫 embedding、不寫資料庫）。會寫入遠端資料庫並花 Gemini 額度，正式執行前先跟使用者確認
+- 資料庫型別：`pnpm exec supabase gen types typescript --remote > lib/database.types.ts`（每次套用 migration 後重新產生）
 - 測試：`pnpm test`（Vitest 單元測試，不連資料庫；設定在 `vitest.config.mts`，測試檔放 `tests/**/*.test.ts`）／`pnpm test:watch`
 
 - Supabase CLI（專案開發套件，用 `pnpm exec supabase` 執行，已 link 到遠端專案；沒有本機 Docker stack，所以指令都要加 `--remote`）：
@@ -45,7 +47,6 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 以下是 PLAN 預計加入、目前還沒設定的指令，加上去之後更新這一節：
 
 - 檢索評測：`pnpm eval`（連真實資料庫，跟 `pnpm test` 分開）
-- 同步法規：`scripts/sync-laws.ts`
 
 ## 架構與約定
 
