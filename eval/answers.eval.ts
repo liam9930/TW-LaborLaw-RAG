@@ -13,12 +13,15 @@ import { expect, it } from 'vitest';
 import { scoreAnswer, summarizeAnswers, type AnswerSample } from '@/lib/answer-metrics';
 import { articleKey } from '@/lib/article-ref';
 import { CANDIDATE_MODELS, chatModelSettings, type ChatModelId } from '@/lib/llm';
-import { planAnswer, RETRIEVAL_SETTINGS, type AnswerPlan } from '@/lib/rag';
+import { planAnswer, type AnswerPlan } from '@/lib/rag';
+import { RETRIEVAL_SETTINGS } from '@/lib/retrieval-settings';
 
 interface EvalQuestion {
   q: string;
   expected: string[];
   type: string;
+  /** 列入回答評測（PLAN.md §6.1 的 10–15 題） */
+  answerEval?: boolean;
 }
 
 /** 免費額度有每分鐘請求數上限，每次呼叫 LLM 之間稍等。 */
@@ -56,7 +59,7 @@ const average = (values: readonly (number | undefined)[]) => {
 const percent = (value: number | null) => (value === null ? '—' : `${(value * 100).toFixed(0)}%`);
 
 it('回答品質：引用正確率、拒答正確率', async () => {
-  const questions = JSON.parse(await readFile('eval/questions.json', 'utf8')) as EvalQuestion[];
+  const questions = (JSON.parse(await readFile('eval/questions.json', 'utf8')) as EvalQuestion[]).filter((question) => question.answerEval);
   const models = selectedModels();
 
   // 1. 每題檢索一次
@@ -102,7 +105,7 @@ it('回答品質：引用正確率、拒答正確率', async () => {
       avgReasoningTokens: average(llmRuns.map((run) => run.reasoningTokens)),
       answers: runs.map((run) => ({ ...run, score: scoreAnswer(run) })),
     });
-    await writeFile(file, `${JSON.stringify({ date, retrieval: { method: 'vector', ...RETRIEVAL_SETTINGS }, models: report }, null, 2)}\n`, 'utf8');
+    await writeFile(file, `${JSON.stringify({ date, retrieval: { ...RETRIEVAL_SETTINGS }, models: report }, null, 2)}\n`, 'utf8');
     if (error) console.error(`${model}：${error}`);
   }
 

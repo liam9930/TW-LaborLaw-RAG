@@ -1,18 +1,2260 @@
 [
-  { "q": "老闆要我加班可以拒絕嗎", "expected": ["勞動基準法:32", "勞動基準法:42"], "type": "colloquial" },
-  { "q": "特休有幾天", "expected": ["勞動基準法:38"], "type": "term" },
-  { "q": "第 42 條", "expected": ["勞動基準法:42"], "type": "article" },
-  { "q": "公司說我病假請太多要影響考績，這樣合法嗎", "expected": ["勞工請假規則:9-1"], "type": "colloquial" },
-  { "q": "請病假會被扣全勤獎金嗎", "expected": ["勞工請假規則:9"], "type": "colloquial" },
-  { "q": "加班費怎麼算", "expected": ["勞動基準法:24"], "type": "colloquial" },
-  { "q": "被資遣可以拿多少資遣費", "expected": ["勞動基準法:17"], "type": "term" },
-  { "q": "公司要資遣我要提前多久通知", "expected": ["勞動基準法:16"], "type": "term" },
-  { "q": "一天最多可以上班幾小時", "expected": ["勞動基準法:30"], "type": "colloquial" },
-  { "q": "例假和休息日有什麼不同", "expected": ["勞動基準法:36"], "type": "term" },
-  { "q": "結婚可以請幾天婚假", "expected": ["勞工請假規則:2"], "type": "term" },
-  { "q": "離職後公司要我簽競業禁止，有什麼限制", "expected": ["勞動基準法:9-1"], "type": "term" },
-  { "q": "公司可以扣我薪水當作賠償嗎", "expected": ["勞動基準法:26"], "type": "colloquial" },
-  { "q": "勞保老年給付可以領多少錢", "expected": [], "type": "unanswerable" },
-  { "q": "失業給付要怎麼申請", "expected": [], "type": "unanswerable" },
-  { "q": "勞動部函釋對於加班費有什麼解釋", "expected": [], "type": "unanswerable" }
+  {
+    "q": "老闆要我加班可以拒絕嗎",
+    "expected": ["勞動基準法:32", "勞動基準法:42"],
+    "type": "colloquial",
+    "answerEval": true,
+    "source": "self"
+  },
+  {
+    "q": "特休有幾天",
+    "expected": ["勞動基準法:38"],
+    "type": "term",
+    "answerEval": true,
+    "source": "self"
+  },
+  {
+    "q": "第 42 條",
+    "expected": ["勞動基準法:42"],
+    "type": "article",
+    "answerEval": true,
+    "source": "self"
+  },
+  {
+    "q": "公司說我病假請太多要影響考績，這樣合法嗎",
+    "expected": ["勞工請假規則:9-1"],
+    "type": "colloquial",
+    "answerEval": true,
+    "source": "self"
+  },
+  {
+    "q": "請病假會被扣全勤獎金嗎",
+    "expected": ["勞工請假規則:9"],
+    "type": "colloquial",
+    "answerEval": true,
+    "source": "self"
+  },
+  {
+    "q": "加班費怎麼算",
+    "expected": ["勞動基準法:24"],
+    "type": "colloquial",
+    "answerEval": true,
+    "source": "self"
+  },
+  {
+    "q": "被資遣可以拿多少資遣費",
+    "expected": ["勞動基準法:17"],
+    "type": "term",
+    "answerEval": true,
+    "source": "self"
+  },
+  {
+    "q": "公司要資遣我要提前多久通知",
+    "expected": ["勞動基準法:16"],
+    "type": "term",
+    "answerEval": true,
+    "source": "self"
+  },
+  {
+    "q": "一天最多可以上班幾小時",
+    "expected": ["勞動基準法:30"],
+    "type": "colloquial",
+    "answerEval": true,
+    "source": "self"
+  },
+  {
+    "q": "例假和休息日有什麼不同",
+    "expected": ["勞動基準法:36"],
+    "type": "term",
+    "answerEval": true,
+    "source": "self"
+  },
+  {
+    "q": "結婚可以請幾天婚假",
+    "expected": ["勞工請假規則:2"],
+    "type": "term",
+    "answerEval": true,
+    "source": "self"
+  },
+  {
+    "q": "離職後公司要我簽競業禁止，有什麼限制",
+    "expected": ["勞動基準法:9-1"],
+    "type": "term",
+    "answerEval": true,
+    "source": "self"
+  },
+  {
+    "q": "公司可以扣我薪水當作賠償嗎",
+    "expected": ["勞動基準法:26"],
+    "type": "colloquial",
+    "answerEval": true,
+    "source": "self"
+  },
+  {
+    "q": "勞保老年給付可以領多少錢",
+    "expected": [],
+    "type": "unanswerable",
+    "answerEval": true,
+    "source": "self"
+  },
+  {
+    "q": "失業給付要怎麼申請",
+    "expected": [],
+    "type": "unanswerable",
+    "answerEval": true,
+    "source": "self"
+  },
+  {
+    "q": "勞動部函釋對於加班費有什麼解釋",
+    "expected": [],
+    "type": "unanswerable",
+    "answerEval": true,
+    "source": "self"
+  },
+  {
+    "q": "勞基法第 38 條特休沒休完怎麼辦",
+    "expected": ["勞動基準法:38"],
+    "type": "article",
+    "source": "self"
+  },
+  {
+    "q": "勞工請假規則第 9-1 條在講什麼",
+    "expected": ["勞工請假規則:9-1"],
+    "type": "article",
+    "source": "self"
+  },
+  {
+    "q": "第三十二條之一",
+    "expected": ["勞動基準法:32-1"],
+    "type": "article",
+    "source": "self"
+  },
+  {
+    "q": "勞基法 24",
+    "expected": ["勞動基準法:24"],
+    "type": "article",
+    "source": "self"
+  },
+  {
+    "q": "公司突然叫我明天不用來了，沒有任何理由",
+    "expected": ["勞動基準法:11", "勞動基準法:12"],
+    "type": "colloquial",
+    "source": "self"
+  },
+  {
+    "q": "老闆一直拖欠薪水，我可以馬上離職嗎",
+    "expected": ["勞動基準法:14"],
+    "type": "colloquial",
+    "source": "self"
+  },
+  {
+    "q": "薪水最低不能低於多少",
+    "expected": ["勞動基準法:21"],
+    "type": "colloquial",
+    "source": "self"
+  },
+  {
+    "q": "公司可以用商品代替薪水嗎",
+    "expected": ["勞動基準法:22"],
+    "type": "colloquial",
+    "source": "self"
+  },
+  {
+    "q": "薪水一個月至少要發幾次",
+    "expected": ["勞動基準法:23"],
+    "type": "colloquial",
+    "source": "self"
+  },
+  {
+    "q": "男女同工不同酬合法嗎",
+    "expected": ["勞動基準法:25"],
+    "type": "colloquial",
+    "source": "self"
+  },
+  {
+    "q": "公司倒閉了積欠的薪水怎麼辦",
+    "expected": ["勞動基準法:28"],
+    "type": "colloquial",
+    "source": "self"
+  },
+  {
+    "q": "公司有賺錢一定要發年終獎金嗎",
+    "expected": ["勞動基準法:29"],
+    "type": "colloquial",
+    "source": "self"
+  },
+  {
+    "q": "上班四個小時一定要有休息時間嗎",
+    "expected": ["勞動基準法:35"],
+    "type": "colloquial",
+    "source": "self"
+  },
+  {
+    "q": "輪班換班中間要隔多久",
+    "expected": ["勞動基準法:34"],
+    "type": "term",
+    "source": "self"
+  },
+  {
+    "q": "國定假日上班有加倍薪水嗎",
+    "expected": ["勞動基準法:37", "勞動基準法:39"],
+    "type": "colloquial",
+    "source": "self"
+  },
+  {
+    "q": "颱風天公司可以叫我上班嗎",
+    "expected": ["勞動基準法:40"],
+    "type": "colloquial",
+    "source": "self"
+  },
+  {
+    "q": "加班時數可以換成補休嗎",
+    "expected": ["勞動基準法:32-1"],
+    "type": "term",
+    "source": "self"
+  },
+  {
+    "q": "公司可以把我調到很遠的分公司嗎",
+    "expected": ["勞動基準法:10-1"],
+    "type": "colloquial",
+    "source": "self"
+  },
+  {
+    "q": "公司要我簽最低服務年限，沒做滿要賠錢嗎",
+    "expected": ["勞動基準法:15-1"],
+    "type": "term",
+    "source": "self"
+  },
+  {
+    "q": "離職的時候可以要求公司開服務證明嗎",
+    "expected": ["勞動基準法:19"],
+    "type": "colloquial",
+    "source": "self"
+  },
+  {
+    "q": "幾歲可以自請退休",
+    "expected": ["勞動基準法:53"],
+    "type": "term",
+    "source": "self"
+  },
+  {
+    "q": "公司可以強迫我退休嗎",
+    "expected": ["勞動基準法:54"],
+    "type": "colloquial",
+    "source": "self"
+  },
+  {
+    "q": "上班途中受傷公司要賠嗎",
+    "expected": ["勞動基準法:59"],
+    "type": "colloquial",
+    "source": "self"
+  },
+  {
+    "q": "懷孕了可以申請調比較輕鬆的工作嗎",
+    "expected": ["勞動基準法:51"],
+    "type": "colloquial",
+    "source": "self"
+  },
+  {
+    "q": "生小孩有幾週產假",
+    "expected": ["勞動基準法:50"],
+    "type": "term",
+    "source": "self"
+  },
+  {
+    "q": "餵母奶可以有哺乳時間嗎",
+    "expected": ["勞動基準法:52"],
+    "type": "colloquial",
+    "source": "self"
+  },
+  {
+    "q": "女生可以上大夜班嗎",
+    "expected": ["勞動基準法:49"],
+    "type": "colloquial",
+    "source": "self"
+  },
+  {
+    "q": "未滿十六歲可以打工嗎",
+    "expected": ["勞動基準法:44", "勞動基準法:45"],
+    "type": "colloquial",
+    "source": "self"
+  },
+  {
+    "q": "家人過世可以請幾天喪假",
+    "expected": ["勞工請假規則:3"],
+    "type": "term",
+    "source": "self"
+  },
+  {
+    "q": "病假一年最多可以請幾天",
+    "expected": ["勞工請假規則:4"],
+    "type": "term",
+    "source": "self"
+  },
+  {
+    "q": "事假有薪水嗎",
+    "expected": ["勞工請假規則:7"],
+    "type": "term",
+    "source": "self"
+  },
+  {
+    "q": "請假一定要事先申請嗎",
+    "expected": ["勞工請假規則:10"],
+    "type": "colloquial",
+    "source": "self"
+  },
+  {
+    "q": "檢舉公司違法會不會被報復",
+    "expected": ["勞動基準法:74"],
+    "type": "colloquial",
+    "source": "self"
+  },
+  {
+    "q": "外籍移工可以轉換雇主嗎",
+    "expected": [],
+    "type": "unanswerable",
+    "source": "self"
+  },
+  {
+    "q": "勞退新制自提 6% 怎麼申請",
+    "expected": [],
+    "type": "unanswerable",
+    "source": "self"
+  },
+  {
+    "q": "推薦好吃的拉麵",
+    "expected": [],
+    "type": "unanswerable",
+    "source": "self"
+  },
+  {
+    "q": "事業單位應否適用勞動基準法之判定標準為何？其主要經濟活動之產值及員工人數應如何歸類認定？",
+    "expected": ["勞動基準法:3"],
+    "type": "official",
+    "source": "mol",
+    "molId": "7079",
+    "molCategory": "勞動基準法適用",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2286/7079/post",
+    "molUpdated": "2026-04-15"
+  },
+  {
+    "q": "我們公司做很多種生意，要怎麼判斷算哪一行、有沒有適用勞基法？",
+    "expected": ["勞動基準法:3"],
+    "type": "colloquial",
+    "source": "mol",
+    "molId": "7079",
+    "molCategory": "勞動基準法適用",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2286/7079/post",
+    "molUpdated": "2026-04-15"
+  },
+  {
+    "q": "監察人與公司之間屬委任關係或僱傭關係?",
+    "expected": [],
+    "type": "unanswerable",
+    "source": "mol",
+    "molId": "7083",
+    "molCategory": "勞動基準法適用",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2286/7083/post",
+    "molUpdated": "2026-04-15"
+  },
+  {
+    "q": "事業單位適用勞動基準法之認定原則為何?",
+    "expected": ["勞動基準法:3"],
+    "type": "official",
+    "source": "mol",
+    "molId": "7085",
+    "molCategory": "勞動基準法適用",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2286/7085/post",
+    "molUpdated": "2021-10-20"
+  },
+  {
+    "q": "怎麼知道我的公司有沒有適用勞基法？",
+    "expected": ["勞動基準法:3"],
+    "type": "colloquial",
+    "source": "mol",
+    "molId": "7085",
+    "molCategory": "勞動基準法適用",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2286/7085/post",
+    "molUpdated": "2021-10-20"
+  },
+  {
+    "q": "公司股東兼任員工或依公司法委任之（總）經理，是否具勞動基準法所稱之勞工身分而有該法之適用？",
+    "expected": ["勞動基準法:2"],
+    "type": "official",
+    "source": "mol",
+    "molId": "7088",
+    "molCategory": "勞動基準法適用",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2286/7088/post",
+    "molUpdated": "2026-04-15"
+  },
+  {
+    "q": "我是公司股東也在公司上班，或是被公司委任當總經理，這樣算勞工嗎？",
+    "expected": ["勞動基準法:2"],
+    "type": "colloquial",
+    "source": "mol",
+    "molId": "7088",
+    "molCategory": "勞動基準法適用",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2286/7088/post",
+    "molUpdated": "2026-04-15"
+  },
+  {
+    "q": "「月平均工資」及其期日應如何計算?",
+    "expected": ["勞動基準法:2"],
+    "type": "official",
+    "source": "mol",
+    "molId": "7111",
+    "molCategory": "工資",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2290/7111/post",
+    "molUpdated": "2026-04-21"
+  },
+  {
+    "q": "平均工資是怎麼算的？要算哪幾個月？",
+    "expected": ["勞動基準法:2"],
+    "type": "colloquial",
+    "source": "mol",
+    "molId": "7111",
+    "molCategory": "工資",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2290/7111/post",
+    "molUpdated": "2026-04-21"
+  },
+  {
+    "q": "何謂最低工資？最低工資實施為何未發布日薪？勞資雙方原約定之工資是否應調整？",
+    "expected": [],
+    "type": "unanswerable",
+    "source": "mol",
+    "molId": "7121",
+    "molCategory": "工資",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2290/7121/post",
+    "molUpdated": "2026-04-21"
+  },
+  {
+    "q": "哪些工資項目或獎金(津貼)可以納入最低工資計算？",
+    "expected": ["勞動基準法:2"],
+    "type": "official",
+    "source": "mol",
+    "molId": "7123",
+    "molCategory": "工資",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2290/7123/post",
+    "molUpdated": "2026-04-21"
+  },
+  {
+    "q": "全勤獎金、加班費可以算進最低工資裡面嗎？",
+    "expected": ["勞動基準法:2"],
+    "type": "colloquial",
+    "source": "mol",
+    "molId": "7123",
+    "molCategory": "工資",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2290/7123/post",
+    "molUpdated": "2026-04-21"
+  },
+  {
+    "q": "勞工每月工資為29,500元（含全勤獎金），如勞工請事假可否扣薪？如因請假被扣全勤獎金，致當月所得低於最低工資是否違法?",
+    "expected": [],
+    "type": "unanswerable",
+    "source": "mol",
+    "molId": "7124",
+    "molCategory": "工資",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2290/7124/post",
+    "molUpdated": "2026-04-21"
+  },
+  {
+    "q": "有那些行業的工作者適用最低工資之規定？",
+    "expected": ["勞動基準法:3"],
+    "type": "official",
+    "source": "mol",
+    "molId": "7127",
+    "molCategory": "工資",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2290/7127/post",
+    "molUpdated": "2026-04-21"
+  },
+  {
+    "q": "哪些行業的人有最低工資的保障？",
+    "expected": ["勞動基準法:3"],
+    "type": "colloquial",
+    "source": "mol",
+    "molId": "7127",
+    "molCategory": "工資",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2290/7127/post",
+    "molUpdated": "2026-04-21"
+  },
+  {
+    "q": "工資如何認定?雇主發放之全勤獎金、績效獎金、依工作地點遠近支給之交通補助費、夜點費及誤餐費等項目是否為工資?",
+    "expected": ["勞動基準法:2"],
+    "type": "official",
+    "source": "mol",
+    "molId": "7144",
+    "molCategory": "工資",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2290/7144/post",
+    "molUpdated": "2026-04-21"
+  },
+  {
+    "q": "全勤獎金、績效獎金、交通補助、夜點費、誤餐費算不算薪水？",
+    "expected": ["勞動基準法:2"],
+    "type": "colloquial",
+    "source": "mol",
+    "molId": "7144",
+    "molCategory": "工資",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2290/7144/post",
+    "molUpdated": "2026-04-21"
+  },
+  {
+    "q": "事業單位以品質扣款、盤損等名目扣發績效獎金作為賠償之用，是否違反勞動基準法第26條規定?",
+    "expected": ["勞動基準法:22", "勞動基準法:26"],
+    "type": "official",
+    "source": "mol",
+    "molId": "7146",
+    "molCategory": "工資",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2290/7146/post",
+    "molUpdated": "2026-04-21"
+  },
+  {
+    "q": "公司因為品質不良或盤點短少，就扣我的績效獎金當賠償，這樣可以嗎？",
+    "expected": ["勞動基準法:22", "勞動基準法:26"],
+    "type": "colloquial",
+    "source": "mol",
+    "molId": "7146",
+    "molCategory": "工資",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2290/7146/post",
+    "molUpdated": "2026-04-21"
+  },
+  {
+    "q": "公營事業單位員工之加班費如何計算?",
+    "expected": ["勞動基準法:24", "勞動基準法:2", "勞動基準法:84"],
+    "type": "official",
+    "source": "mol",
+    "molId": "7153",
+    "molCategory": "工資",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2290/7153/post",
+    "molUpdated": "2026-04-21"
+  },
+  {
+    "q": "在公營事業上班，加班費要怎麼算？",
+    "expected": ["勞動基準法:24", "勞動基準法:2", "勞動基準法:84"],
+    "type": "colloquial",
+    "source": "mol",
+    "molId": "7153",
+    "molCategory": "工資",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2290/7153/post",
+    "molUpdated": "2026-04-21"
+  },
+  {
+    "q": "勞工於休假日工作，工資應如何發給?是否可以將加倍之工資換成補休?",
+    "expected": ["勞動基準法:37", "勞動基準法:32", "勞動基準法:24"],
+    "type": "official",
+    "source": "mol",
+    "molId": "7154",
+    "molCategory": "工資",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2290/7154/post",
+    "molUpdated": "2026-04-21"
+  },
+  {
+    "q": "國定假日去上班薪水怎麼算？可以不給加倍薪水改成補休嗎？",
+    "expected": ["勞動基準法:37", "勞動基準法:32", "勞動基準法:24"],
+    "type": "colloquial",
+    "source": "mol",
+    "molId": "7154",
+    "molCategory": "工資",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2290/7154/post",
+    "molUpdated": "2026-04-21"
+  },
+  {
+    "q": "雇主在支付工資時，應注意勞動基準法之規定為何？",
+    "expected": ["勞動基準法:21", "勞動基準法:22", "勞動基準法:23", "勞動基準法:25"],
+    "type": "official",
+    "source": "mol",
+    "molId": "7155",
+    "molCategory": "工資",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2290/7155/post",
+    "molUpdated": "2026-04-21"
+  },
+  {
+    "q": "公司發薪水的時候要注意哪些規定？",
+    "expected": ["勞動基準法:21", "勞動基準法:22", "勞動基準法:23", "勞動基準法:25"],
+    "type": "colloquial",
+    "source": "mol",
+    "molId": "7155",
+    "molCategory": "工資",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2290/7155/post",
+    "molUpdated": "2026-04-21"
+  },
+  {
+    "q": "雇主依「天然災害發生事業單位勞工出勤管理及工資給付要點」對於出勤勞工加給之工資，應否列入「平日每小時工資額」計算延時工資（加班費）？",
+    "expected": ["勞動基準法:24", "勞動基準法:2"],
+    "type": "official",
+    "source": "mol",
+    "molId": "7156",
+    "molCategory": "工資",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2290/7156/post",
+    "molUpdated": "2026-04-21"
+  },
+  {
+    "q": "颱風天出勤公司多給的錢，要不要算進加班費的時薪基礎？",
+    "expected": ["勞動基準法:24", "勞動基準法:2"],
+    "type": "colloquial",
+    "source": "mol",
+    "molId": "7156",
+    "molCategory": "工資",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2290/7156/post",
+    "molUpdated": "2026-04-21"
+  },
+  {
+    "q": "依性別平等工作法規定請家庭照顧假、生理假、產假期間之工資及日數是否列入平均工資之計算？",
+    "expected": ["勞動基準法:2"],
+    "type": "official",
+    "source": "mol",
+    "molId": "7157",
+    "molCategory": "工資",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2290/7157/post",
+    "molUpdated": "2026-04-21"
+  },
+  {
+    "q": "請家庭照顧假、生理假、產假的那幾天，要不要算進平均工資？",
+    "expected": ["勞動基準法:2"],
+    "type": "colloquial",
+    "source": "mol",
+    "molId": "7157",
+    "molCategory": "工資",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2290/7157/post",
+    "molUpdated": "2026-04-21"
+  },
+  {
+    "q": "事業單位特別休假以半日為單位，嗣後要求勞工於該時段出勤工作，工資如何給付？",
+    "expected": ["勞動基準法:38", "勞動基準法:39"],
+    "type": "official",
+    "source": "mol",
+    "molId": "7159",
+    "molCategory": "工資",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2290/7159/post",
+    "molUpdated": "2021-10-20"
+  },
+  {
+    "q": "我已經請了半天特休，公司又叫我那段時間回來上班，薪水怎麼給？",
+    "expected": ["勞動基準法:38", "勞動基準法:39"],
+    "type": "colloquial",
+    "source": "mol",
+    "molId": "7159",
+    "molCategory": "工資",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2290/7159/post",
+    "molUpdated": "2021-10-20"
+  },
+  {
+    "q": "適用勞動基準法第84條之1工作者（如社會福利服務機構之監護工、事業單位自行僱用之警衛人員、保全業之保全人員…等，得適用勞動基準法第84條之1規定之工作者詳見本部網站：https://www.mol.gov.tw/1607/28162/28166/28218/28222/30375/post），有關該等工作者之工資計算標準",
+    "expected": ["勞動基準法:84-1", "勞動基準法:39", "勞動基準法:37", "勞動基準法:38"],
+    "type": "official",
+    "source": "mol",
+    "molId": "7160",
+    "molCategory": "工資",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2290/7160/post",
+    "molUpdated": "2026-04-21"
+  },
+  {
+    "q": "我是警衛（保全），適用責任制，例假、國定假日和特休要怎麼算？",
+    "expected": ["勞動基準法:84-1", "勞動基準法:39", "勞動基準法:37", "勞動基準法:38"],
+    "type": "colloquial",
+    "source": "mol",
+    "molId": "7160",
+    "molCategory": "工資",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2290/7160/post",
+    "molUpdated": "2026-04-21"
+  },
+  {
+    "q": "雇主是否要給勞工「工資明細」（薪資單）？「各項目」應該要包括哪些項目？雇主要如何提供？",
+    "expected": ["勞動基準法:23"],
+    "type": "official",
+    "source": "mol",
+    "molId": "7168",
+    "molCategory": "工資",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2290/7168/post",
+    "molUpdated": "2026-04-21"
+  },
+  {
+    "q": "公司一定要給我薪資單嗎？上面要寫哪些項目？",
+    "expected": ["勞動基準法:23"],
+    "type": "colloquial",
+    "source": "mol",
+    "molId": "7168",
+    "molCategory": "工資",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2290/7168/post",
+    "molUpdated": "2026-04-21"
+  },
+  {
+    "q": "休息日當天，雇主是否應該要照給薪水？",
+    "expected": ["勞動基準法:39"],
+    "type": "official",
+    "source": "mol",
+    "molId": "7169",
+    "molCategory": "工資",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2290/7169/post",
+    "molUpdated": "2021-10-20"
+  },
+  {
+    "q": "休息日沒上班，公司要照付薪水嗎？",
+    "expected": ["勞動基準法:39"],
+    "type": "colloquial",
+    "source": "mol",
+    "molId": "7169",
+    "molCategory": "工資",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2290/7169/post",
+    "molUpdated": "2021-10-20"
+  },
+  {
+    "q": "按時計酬（或按日計酬）之部分工時勞工，如例假及休息日未出勤，是否還要給「例假」、「休息日」工資？延時工資、休假日工資如何計算？",
+    "expected": ["勞動基準法:39", "勞動基準法:24"],
+    "type": "official",
+    "source": "mol",
+    "molId": "7170",
+    "molCategory": "工資",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2290/7170/post",
+    "molUpdated": "2026-04-21"
+  },
+  {
+    "q": "我是時薪的兼職人員，例假和休息日沒上班也有薪水嗎？加班費怎麼算？",
+    "expected": ["勞動基準法:39", "勞動基準法:24"],
+    "type": "colloquial",
+    "source": "mol",
+    "molId": "7170",
+    "molCategory": "工資",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2290/7170/post",
+    "molUpdated": "2026-04-21"
+  },
+  {
+    "q": "勞工之特別休假，因年度終結或契約終止而未休之日數，雇主應發給工資，此工資應該要怎麼計算？",
+    "expected": ["勞動基準法:2"],
+    "type": "official",
+    "source": "mol",
+    "molId": "7171",
+    "molCategory": "工資",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2290/7171/post",
+    "molUpdated": "2026-04-21"
+  },
+  {
+    "q": "離職時特休沒休完，公司要折算多少錢給我？",
+    "expected": ["勞動基準法:2"],
+    "type": "colloquial",
+    "source": "mol",
+    "molId": "7171",
+    "molCategory": "工資",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2290/7171/post",
+    "molUpdated": "2026-04-21"
+  },
+  {
+    "q": "每月的加班費應該要在什麼時候給付？",
+    "expected": ["勞動基準法:24", "勞動基準法:39"],
+    "type": "official",
+    "source": "mol",
+    "molId": "7174",
+    "molCategory": "工資",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2290/7174/post",
+    "molUpdated": "2021-10-20"
+  },
+  {
+    "q": "加班費應該什麼時候發？",
+    "expected": ["勞動基準法:24", "勞動基準法:39"],
+    "type": "colloquial",
+    "source": "mol",
+    "molId": "7174",
+    "molCategory": "工資",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2290/7174/post",
+    "molUpdated": "2021-10-20"
+  },
+  {
+    "q": "勞雇雙方合意因景氣因素協商實施「減班休息」，每月給付之工資可否低於最低工資？雇主如有使勞工於已排定免出勤之日出勤，是否得以補休取代工資之給付？「減班休息」適逢產假，應如何給薪？",
+    "expected": ["勞動基準法:22", "勞動基準法:24"],
+    "type": "official",
+    "source": "mol",
+    "molId": "7178",
+    "molCategory": "工時(休息、休假、請假)",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2292/7178/post",
+    "molUpdated": "2026-04-23"
+  },
+  {
+    "q": "公司說景氣不好要放無薪假，薪水可以低於最低工資嗎？叫我在放假的日子回來上班，可以用補休代替加班費嗎？",
+    "expected": ["勞動基準法:22", "勞動基準法:24"],
+    "type": "colloquial",
+    "source": "mol",
+    "molId": "7178",
+    "molCategory": "工時(休息、休假、請假)",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2292/7178/post",
+    "molUpdated": "2026-04-23"
+  },
+  {
+    "q": "天然災害發生時（後），勞工執行職務或上下班途中發生災害，應如何處置？勞工如有親屬因天然災害不幸罹難，如何請假？",
+    "expected": ["勞動基準法:59", "勞工請假規則:3"],
+    "type": "official",
+    "source": "mol",
+    "molId": "7187",
+    "molCategory": "工時(休息、休假、請假)",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2292/7187/post",
+    "molUpdated": "2026-04-23"
+  },
+  {
+    "q": "颱風天上下班途中受傷怎麼辦？家人因為天災過世可以請什麼假？",
+    "expected": ["勞動基準法:59", "勞工請假規則:3"],
+    "type": "colloquial",
+    "source": "mol",
+    "molId": "7187",
+    "molCategory": "工時(休息、休假、請假)",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2292/7187/post",
+    "molUpdated": "2026-04-23"
+  },
+  {
+    "q": "為何不將天然災害（例如：颱風）發生經宣布停止上班之日，訂為「颱風假」？",
+    "expected": ["勞動基準法:37"],
+    "type": "official",
+    "source": "mol",
+    "molId": "7188",
+    "molCategory": "工時(休息、休假、請假)",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2292/7188/post",
+    "molUpdated": "2021-10-20"
+  },
+  {
+    "q": "為什麼颱風停班的那天不算颱風假？",
+    "expected": ["勞動基準法:37"],
+    "type": "colloquial",
+    "source": "mol",
+    "molId": "7188",
+    "molCategory": "工時(休息、休假、請假)",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2292/7188/post",
+    "molUpdated": "2021-10-20"
+  },
+  {
+    "q": "公務員兼具勞工身分者，是否適用公務人員請假規則有關釋令或補充規定？另技工、工友及駕駛適用勞動基準法後，有關請假及休假事項，可否依事務管理規則辦理？",
+    "expected": ["勞動基準法:84"],
+    "type": "official",
+    "source": "mol",
+    "molId": "7197",
+    "molCategory": "工時(休息、休假、請假)",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2292/7197/post",
+    "molUpdated": "2026-04-23"
+  },
+  {
+    "q": "我是公家機關的技工或工友，請假要照公務員的規定還是勞基法？",
+    "expected": ["勞動基準法:84"],
+    "type": "colloquial",
+    "source": "mol",
+    "molId": "7197",
+    "molCategory": "工時(休息、休假、請假)",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2292/7197/post",
+    "molUpdated": "2026-04-23"
+  },
+  {
+    "q": "事業單位實施五天工作制時，如何計給喪假、事假及產假？",
+    "expected": ["勞動基準法:30"],
+    "type": "official",
+    "source": "mol",
+    "molId": "7199",
+    "molCategory": "工時(休息、休假、請假)",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2292/7199/post",
+    "molUpdated": "2024-10-15"
+  },
+  {
+    "q": "公司一週上五天班，喪假、事假、產假要怎麼算天數？",
+    "expected": ["勞動基準法:30"],
+    "type": "colloquial",
+    "source": "mol",
+    "molId": "7199",
+    "molCategory": "工時(休息、休假、請假)",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2292/7199/post",
+    "molUpdated": "2024-10-15"
+  },
+  {
+    "q": "勞工事假期間遇法定放假日工資應如何發給？",
+    "expected": ["勞動基準法:39", "勞動基準法:36"],
+    "type": "official",
+    "source": "mol",
+    "molId": "7204",
+    "molCategory": "工時(休息、休假、請假)",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2292/7204/post",
+    "molUpdated": "2021-10-20"
+  },
+  {
+    "q": "請事假的期間遇到國定假日，那天有薪水嗎？",
+    "expected": ["勞動基準法:39", "勞動基準法:36"],
+    "type": "colloquial",
+    "source": "mol",
+    "molId": "7204",
+    "molCategory": "工時(休息、休假、請假)",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2292/7204/post",
+    "molUpdated": "2021-10-20"
+  },
+  {
+    "q": "勞工請假規則第4條所稱病假日數為何？第1項第2款所稱「2年」之涵義為何？第3款所稱「1年」之涵義為何？",
+    "expected": ["勞工請假規則:4"],
+    "type": "official",
+    "source": "mol",
+    "molId": "7205",
+    "molCategory": "工時(休息、休假、請假)",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2292/7205/post",
+    "molUpdated": "2026-04-23"
+  },
+  {
+    "q": "病假到底可以請幾天？住院的「2年」和「1年」是怎麼算的？",
+    "expected": ["勞工請假規則:4"],
+    "type": "colloquial",
+    "source": "mol",
+    "molId": "7205",
+    "molCategory": "工時(休息、休假、請假)",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2292/7205/post",
+    "molUpdated": "2026-04-23"
+  },
+  {
+    "q": "勞工之父母同日身亡，喪假如何計給？勞工養父母喪亡，喪假如何計給？勞工外祖父母喪亡可否請喪假？勞工為人收養之子女死亡時，勞工及該子女之養父母是否均可請喪假？勞工母親為人收養，勞工母親之養母或本生母親喪亡時，可否請喪假？",
+    "expected": ["勞工請假規則:3"],
+    "type": "official",
+    "source": "mol",
+    "molId": "7207",
+    "molCategory": "工時(休息、休假、請假)",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2292/7207/post",
+    "molUpdated": "2026-04-23"
+  },
+  {
+    "q": "爸媽同一天過世，喪假怎麼算？養父母或外公外婆過世可以請喪假嗎？",
+    "expected": ["勞工請假規則:3"],
+    "type": "colloquial",
+    "source": "mol",
+    "molId": "7207",
+    "molCategory": "工時(休息、休假、請假)",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2292/7207/post",
+    "molUpdated": "2026-04-23"
+  },
+  {
+    "q": "勞工之配偶死亡或離婚後，其前配偶之父母或祖父母死亡時，勞工可否請喪假？另勞工生產時嬰兒因臍帶繞頸死亡，醫生開具死產證明書，勞工可否請喪假？",
+    "expected": ["勞工請假規則:3"],
+    "type": "official",
+    "source": "mol",
+    "molId": "7209",
+    "molCategory": "工時(休息、休假、請假)",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2292/7209/post",
+    "molUpdated": "2026-04-23"
+  },
+  {
+    "q": "離婚後前岳父母過世可以請喪假嗎？小孩出生就過世可以請喪假嗎？",
+    "expected": ["勞工請假規則:3"],
+    "type": "colloquial",
+    "source": "mol",
+    "molId": "7209",
+    "molCategory": "工時(休息、休假、請假)",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2292/7209/post",
+    "molUpdated": "2026-04-23"
+  },
+  {
+    "q": "事業單位依勞基法第30條第2項或第30條之1規定變更工作時間，應如何計給勞工特別休假？",
+    "expected": ["勞動基準法:38", "勞動基準法:30", "勞動基準法:30-1"],
+    "type": "official",
+    "source": "mol",
+    "molId": "7215",
+    "molCategory": "工時(休息、休假、請假)",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2292/7215/post",
+    "molUpdated": "2021-10-20"
+  },
+  {
+    "q": "公司有做變形工時，特休要怎麼給？",
+    "expected": ["勞動基準法:38", "勞動基準法:30", "勞動基準法:30-1"],
+    "type": "colloquial",
+    "source": "mol",
+    "molId": "7215",
+    "molCategory": "工時(休息、休假、請假)",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2292/7215/post",
+    "molUpdated": "2021-10-20"
+  },
+  {
+    "q": "勞工參加公職人員選舉投票或公民投票，雇主應如何給假？可否調移至其他工作日放假？",
+    "expected": ["勞動基準法:37"],
+    "type": "official",
+    "source": "mol",
+    "molId": "7219",
+    "molCategory": "工時(休息、休假、請假)",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2292/7219/post",
+    "molUpdated": "2021-11-24"
+  },
+  {
+    "q": "選舉投票那天公司要放假嗎？可以挪到別天放嗎？",
+    "expected": ["勞動基準法:37"],
+    "type": "colloquial",
+    "source": "mol",
+    "molId": "7219",
+    "molCategory": "工時(休息、休假、請假)",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2292/7219/post",
+    "molUpdated": "2021-11-24"
+  },
+  {
+    "q": "勞工已同意於休假日工作，工作時數是否包括在每月延長工時總額內？屆時未到工，雇主可如何處理？",
+    "expected": ["勞動基準法:37", "勞動基準法:38", "勞動基準法:32", "勞動基準法:39"],
+    "type": "official",
+    "source": "mol",
+    "molId": "7221",
+    "molCategory": "工時(休息、休假、請假)",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2292/7221/post",
+    "molUpdated": "2026-04-23"
+  },
+  {
+    "q": "我答應國定假日來上班，這些時數要算進每個月加班上限嗎？當天沒來會怎樣？",
+    "expected": ["勞動基準法:37", "勞動基準法:38", "勞動基準法:32", "勞動基準法:39"],
+    "type": "colloquial",
+    "source": "mol",
+    "molId": "7221",
+    "molCategory": "工時(休息、休假、請假)",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2292/7221/post",
+    "molUpdated": "2026-04-23"
+  },
+  {
+    "q": "勞工於配合調移後之國定假日當日出勤工作，雇主是否應加倍發給工資？",
+    "expected": ["勞動基準法:37"],
+    "type": "official",
+    "source": "mol",
+    "molId": "7223",
+    "molCategory": "工時(休息、休假、請假)",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2292/7223/post",
+    "molUpdated": "2021-10-20"
+  },
+  {
+    "q": "國定假日跟別天對調之後，我在調過去的那天上班，要給雙倍薪水嗎？",
+    "expected": ["勞動基準法:37"],
+    "type": "colloquial",
+    "source": "mol",
+    "molId": "7223",
+    "molCategory": "工時(休息、休假、請假)",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2292/7223/post",
+    "molUpdated": "2021-10-20"
+  },
+  {
+    "q": "雇主可否以徵得勞工同意為由，使勞工在例假日出勤？",
+    "expected": ["勞動基準法:36", "勞動基準法:40"],
+    "type": "official",
+    "source": "mol",
+    "molId": "7224",
+    "molCategory": "工時(休息、休假、請假)",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2292/7224/post",
+    "molUpdated": "2021-10-20"
+  },
+  {
+    "q": "老闆說我同意就可以叫我在例假日上班，這樣合法嗎？",
+    "expected": ["勞動基準法:36", "勞動基準法:40"],
+    "type": "colloquial",
+    "source": "mol",
+    "molId": "7224",
+    "molCategory": "工時(休息、休假、請假)",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2292/7224/post",
+    "molUpdated": "2021-10-20"
+  },
+  {
+    "q": "勞動基準法第84條之1規定為何?雇主如違反該條處罰為何？另該條內容所稱「主管機關」為何？",
+    "expected": ["勞動基準法:84-1", "勞動基準法:30", "勞動基準法:32", "勞動基準法:36", "勞動基準法:37"],
+    "type": "official",
+    "source": "mol",
+    "molId": "7228",
+    "molCategory": "工時(休息、休假、請假)",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2292/7228/post",
+    "molUpdated": "2026-04-23"
+  },
+  {
+    "q": "什麼是責任制？公司違反的話會怎麼罰？",
+    "expected": ["勞動基準法:84-1", "勞動基準法:30", "勞動基準法:32", "勞動基準法:36", "勞動基準法:37"],
+    "type": "colloquial",
+    "source": "mol",
+    "molId": "7228",
+    "molCategory": "工時(休息、休假、請假)",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2292/7228/post",
+    "molUpdated": "2026-04-23"
+  },
+  {
+    "q": "依勞動基準法第30條第2項規定得採行2週彈性工時制度的行業有哪些？依勞動基準法第30條第3項規定得採行8週彈性工時制度的行業有哪些？",
+    "expected": ["勞動基準法:30", "勞動基準法:30-1"],
+    "type": "official",
+    "source": "mol",
+    "molId": "7229",
+    "molCategory": "工時(休息、休假、請假)",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2292/7229/post",
+    "molUpdated": "2026-04-23"
+  },
+  {
+    "q": "哪些行業可以用兩週或八週的變形工時？",
+    "expected": ["勞動基準法:30", "勞動基準法:30-1"],
+    "type": "colloquial",
+    "source": "mol",
+    "molId": "7229",
+    "molCategory": "工時(休息、休假、請假)",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2292/7229/post",
+    "molUpdated": "2026-04-23"
+  },
+  {
+    "q": "依勞動基準法第30條之1規定得採行4週彈性工時制度的行業有哪些？",
+    "expected": ["勞動基準法:30-1"],
+    "type": "official",
+    "source": "mol",
+    "molId": "7231",
+    "molCategory": "工時(休息、休假、請假)",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2292/7231/post",
+    "molUpdated": "2021-11-30"
+  },
+  {
+    "q": "哪些行業可以用四週變形工時？",
+    "expected": ["勞動基準法:30-1"],
+    "type": "colloquial",
+    "source": "mol",
+    "molId": "7231",
+    "molCategory": "工時(休息、休假、請假)",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2292/7231/post",
+    "molUpdated": "2021-11-30"
+  },
+  {
+    "q": "雇主已於工作規則規定上、下班不打卡，是否仍應記載勞工的出勤紀錄？",
+    "expected": ["勞動基準法:30"],
+    "type": "official",
+    "source": "mol",
+    "molId": "7233",
+    "molCategory": "工時(休息、休假、請假)",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2292/7233/post",
+    "molUpdated": "2021-10-20"
+  },
+  {
+    "q": "公司規定上下班不用打卡，那還要有出勤紀錄嗎？",
+    "expected": ["勞動基準法:30"],
+    "type": "colloquial",
+    "source": "mol",
+    "molId": "7233",
+    "molCategory": "工時(休息、休假、請假)",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2292/7233/post",
+    "molUpdated": "2021-10-20"
+  },
+  {
+    "q": "國定假日一年有幾天?國定假日遇到例假或休息日，是否可以補假?雇主可否將國定假日、休息日與工作日調移？勞工於配合調移後之國定假日當日出勤工作，雇主是否應加倍發給工資？",
+    "expected": ["勞動基準法:37", "勞動基準法:39", "勞動基準法:24"],
+    "type": "official",
+    "source": "mol",
+    "molId": "7239",
+    "molCategory": "工時(休息、休假、請假)",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2292/7239/post",
+    "molUpdated": "2026-04-23"
+  },
+  {
+    "q": "國定假日一年有幾天？碰到週末可以補假嗎？公司可以把國定假日跟上班日對調嗎？",
+    "expected": ["勞動基準法:37", "勞動基準法:39", "勞動基準法:24"],
+    "type": "colloquial",
+    "source": "mol",
+    "molId": "7239",
+    "molCategory": "工時(休息、休假、請假)",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2292/7239/post",
+    "molUpdated": "2026-04-23"
+  },
+  {
+    "q": "例假日及休息日是否為完整1日？",
+    "expected": ["勞動基準法:36"],
+    "type": "official",
+    "source": "mol",
+    "molId": "7241",
+    "molCategory": "工時(休息、休假、請假)",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2292/7241/post",
+    "molUpdated": "2021-10-20"
+  },
+  {
+    "q": "例假和休息日一定要是一整天嗎？",
+    "expected": ["勞動基準法:36"],
+    "type": "colloquial",
+    "source": "mol",
+    "molId": "7241",
+    "molCategory": "工時(休息、休假、請假)",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2292/7241/post",
+    "molUpdated": "2021-10-20"
+  },
+  {
+    "q": "勞動基準法第36條所定之例假、休息日，如何與一般正常工時或彈性工時配套執行？",
+    "expected": ["勞動基準法:36"],
+    "type": "official",
+    "source": "mol",
+    "molId": "7248",
+    "molCategory": "工時(休息、休假、請假)",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2292/7248/post",
+    "molUpdated": "2026-04-23"
+  },
+  {
+    "q": "例假、休息日要怎麼跟一般工時或變形工時一起安排？",
+    "expected": ["勞動基準法:36"],
+    "type": "colloquial",
+    "source": "mol",
+    "molId": "7248",
+    "molCategory": "工時(休息、休假、請假)",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2292/7248/post",
+    "molUpdated": "2026-04-23"
+  },
+  {
+    "q": "例假與休息日之差別為何？",
+    "expected": ["勞動基準法:40", "勞動基準法:24", "勞動基準法:32", "勞動基準法:36"],
+    "type": "official",
+    "source": "mol",
+    "molId": "7255",
+    "molCategory": "工時(休息、休假、請假)",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2292/7255/post",
+    "molUpdated": "2026-04-23"
+  },
+  {
+    "q": "例假跟休息日差在哪裡？",
+    "expected": ["勞動基準法:40", "勞動基準法:24", "勞動基準法:32", "勞動基準法:36"],
+    "type": "colloquial",
+    "source": "mol",
+    "molId": "7255",
+    "molCategory": "工時(休息、休假、請假)",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2292/7255/post",
+    "molUpdated": "2026-04-23"
+  },
+  {
+    "q": "休息日出勤是否需符合勞動基準法第32條第1項所定程序(工會或勞資會議同意)？休息日經過調移後，是否就不會產生休息日出勤工資的問題？",
+    "expected": ["勞動基準法:32"],
+    "type": "official",
+    "source": "mol",
+    "molId": "7256",
+    "molCategory": "工時(休息、休假、請假)",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2292/7256/post",
+    "molUpdated": "2026-04-23"
+  },
+  {
+    "q": "休息日叫員工上班也要經過工會或勞資會議同意嗎？",
+    "expected": ["勞動基準法:32"],
+    "type": "colloquial",
+    "source": "mol",
+    "molId": "7256",
+    "molCategory": "工時(休息、休假、請假)",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2292/7256/post",
+    "molUpdated": "2026-04-23"
+  },
+  {
+    "q": "欲使未滿15歲之人提供勞務是否應申請許可?",
+    "expected": ["勞動基準法:45"],
+    "type": "official",
+    "source": "mol",
+    "molId": "7260",
+    "molCategory": "童工、母性保護、技術生",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2294/7260/post",
+    "molUpdated": "2026-04-21"
+  },
+  {
+    "q": "要請未滿15歲的小孩來打工，需要申請許可嗎？",
+    "expected": ["勞動基準法:45"],
+    "type": "colloquial",
+    "source": "mol",
+    "molId": "7260",
+    "molCategory": "童工、母性保護、技術生",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2294/7260/post",
+    "molUpdated": "2026-04-21"
+  },
+  {
+    "q": "適用勞動基準法第84條之1之女性勞工妊娠或哺乳期間可否夜間工作?",
+    "expected": ["勞動基準法:49", "勞動基準法:84-1", "勞動基準法:30-1"],
+    "type": "official",
+    "source": "mol",
+    "molId": "7262",
+    "molCategory": "童工、母性保護、技術生",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2294/7262/post",
+    "molUpdated": "2026-04-21"
+  },
+  {
+    "q": "責任制的女生在懷孕或哺乳期間可以上夜班嗎？",
+    "expected": ["勞動基準法:49", "勞動基準法:84-1", "勞動基準法:30-1"],
+    "type": "colloquial",
+    "source": "mol",
+    "molId": "7262",
+    "molCategory": "童工、母性保護、技術生",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2294/7262/post",
+    "molUpdated": "2026-04-21"
+  },
+  {
+    "q": "女工可否於產前4週請產假?",
+    "expected": ["勞動基準法:50"],
+    "type": "official",
+    "source": "mol",
+    "molId": "7263",
+    "molCategory": "童工、母性保護、技術生",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2294/7263/post",
+    "molUpdated": "2026-04-21"
+  },
+  {
+    "q": "產假可以在生產前四週就開始請嗎？",
+    "expected": ["勞動基準法:50"],
+    "type": "colloquial",
+    "source": "mol",
+    "molId": "7263",
+    "molCategory": "童工、母性保護、技術生",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2294/7263/post",
+    "molUpdated": "2026-04-21"
+  },
+  {
+    "q": "妊娠12週以上流產，或因優生保健之需要施以減胎手術，可以請產假嗎?",
+    "expected": ["勞動基準法:50"],
+    "type": "official",
+    "source": "mol",
+    "molId": "7264",
+    "molCategory": "童工、母性保護、技術生",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2294/7264/post",
+    "molUpdated": "2026-04-21"
+  },
+  {
+    "q": "懷孕12週以上流產，或做減胎手術，可以請產假嗎？",
+    "expected": ["勞動基準法:50"],
+    "type": "colloquial",
+    "source": "mol",
+    "molId": "7264",
+    "molCategory": "童工、母性保護、技術生",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2294/7264/post",
+    "molUpdated": "2026-04-21"
+  },
+  {
+    "q": "有關未親自哺乳之勞工，可否夜間工作?",
+    "expected": ["勞動基準法:49", "勞動基準法:30-1"],
+    "type": "official",
+    "source": "mol",
+    "molId": "7266",
+    "molCategory": "童工、母性保護、技術生",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2294/7266/post",
+    "molUpdated": "2026-04-21"
+  },
+  {
+    "q": "沒有親自餵奶的媽媽可以上夜班嗎？",
+    "expected": ["勞動基準法:49", "勞動基準法:30-1"],
+    "type": "colloquial",
+    "source": "mol",
+    "molId": "7266",
+    "molCategory": "童工、母性保護、技術生",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2294/7266/post",
+    "molUpdated": "2026-04-21"
+  },
+  {
+    "q": "有關勞動基準法第52條哺乳時間，是否限於餵哺母乳?",
+    "expected": ["勞動基準法:52"],
+    "type": "official",
+    "source": "mol",
+    "molId": "7267",
+    "molCategory": "童工、母性保護、技術生",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2294/7267/post",
+    "molUpdated": "2026-04-21"
+  },
+  {
+    "q": "哺乳時間只能用在餵母奶嗎？擠奶也可以嗎？",
+    "expected": ["勞動基準法:52"],
+    "type": "colloquial",
+    "source": "mol",
+    "molId": "7267",
+    "molCategory": "童工、母性保護、技術生",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2294/7267/post",
+    "molUpdated": "2026-04-21"
+  },
+  {
+    "q": "實施變形工時制度之事業單位所僱用之童工每日工作時間為何?",
+    "expected": ["勞動基準法:47"],
+    "type": "official",
+    "source": "mol",
+    "molId": "7268",
+    "molCategory": "童工、母性保護、技術生",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2294/7268/post",
+    "molUpdated": "2026-04-21"
+  },
+  {
+    "q": "公司用變形工時，未成年的童工一天可以上班幾小時？",
+    "expected": ["勞動基準法:47"],
+    "type": "colloquial",
+    "source": "mol",
+    "molId": "7268",
+    "molCategory": "童工、母性保護、技術生",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2294/7268/post",
+    "molUpdated": "2026-04-21"
+  },
+  {
+    "q": "產假工資應如何計算?",
+    "expected": ["勞動基準法:50"],
+    "type": "official",
+    "source": "mol",
+    "molId": "7269",
+    "molCategory": "童工、母性保護、技術生",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2294/7269/post",
+    "molUpdated": "2026-04-21"
+  },
+  {
+    "q": "請產假的期間有薪水嗎？怎麼算？",
+    "expected": ["勞動基準法:50"],
+    "type": "colloquial",
+    "source": "mol",
+    "molId": "7269",
+    "molCategory": "童工、母性保護、技術生",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2294/7269/post",
+    "molUpdated": "2026-04-21"
+  },
+  {
+    "q": "女工產假期間是否照發全勤獎金?",
+    "expected": ["勞動基準法:50"],
+    "type": "official",
+    "source": "mol",
+    "molId": "7270",
+    "molCategory": "童工、母性保護、技術生",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2294/7270/post",
+    "molUpdated": "2026-04-21"
+  },
+  {
+    "q": "請產假會被扣全勤獎金嗎？",
+    "expected": ["勞動基準法:50"],
+    "type": "colloquial",
+    "source": "mol",
+    "molId": "7270",
+    "molCategory": "童工、母性保護、技術生",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2294/7270/post",
+    "molUpdated": "2026-04-21"
+  },
+  {
+    "q": "職業災害補償時效?嗣後契約終止，因同一事故復發需繼續醫療，雇主是否應予醫療補償?",
+    "expected": ["勞動基準法:59", "勞動基準法:13", "勞動基準法:54", "勞動基準法:55", "勞動基準法:61"],
+    "type": "official",
+    "source": "mol",
+    "molId": "7271",
+    "molCategory": "職業災害補償",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2296/7271/post",
+    "molUpdated": "2026-04-21"
+  },
+  {
+    "q": "職災補償可以請求多久？離職之後舊傷復發，公司還要負責醫療費嗎？",
+    "expected": ["勞動基準法:59", "勞動基準法:13", "勞動基準法:54", "勞動基準法:55", "勞動基準法:61"],
+    "type": "colloquial",
+    "source": "mol",
+    "molId": "7271",
+    "molCategory": "職業災害補償",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2296/7271/post",
+    "molUpdated": "2026-04-21"
+  },
+  {
+    "q": "勞動基準法第59條所稱「原領工資」數額V.S.勞工職業災害保險及保護法之「原有薪資」?",
+    "expected": ["勞動基準法:59"],
+    "type": "official",
+    "source": "mol",
+    "molId": "7272",
+    "molCategory": "職業災害補償",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2296/7272/post",
+    "molUpdated": "2023-10-27"
+  },
+  {
+    "q": "職災補償說的「原領工資」是怎麼算的？",
+    "expected": ["勞動基準法:59"],
+    "type": "colloquial",
+    "source": "mol",
+    "molId": "7272",
+    "molCategory": "職業災害補償",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2296/7272/post",
+    "molUpdated": "2023-10-27"
+  },
+  {
+    "q": "勞工遭遇職業災害後，在復健期間或醫療終止復職時，無法勝任原有工作，公司將其轉調職務疑義?",
+    "expected": ["勞動基準法:10-1"],
+    "type": "official",
+    "source": "mol",
+    "molId": "7273",
+    "molCategory": "職業災害補償",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2296/7273/post",
+    "molUpdated": "2026-04-21"
+  },
+  {
+    "q": "職災復健後回去上班，做不了原本的工作，公司可以把我調職嗎？",
+    "expected": ["勞動基準法:10-1"],
+    "type": "colloquial",
+    "source": "mol",
+    "molId": "7273",
+    "molCategory": "職業災害補償",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2296/7273/post",
+    "molUpdated": "2026-04-21"
+  },
+  {
+    "q": "事業單位事業招人承攬，承攬人或再承攬人所僱用之勞工發生職業災害時，其連帶補償責任歸屬?",
+    "expected": ["勞動基準法:63"],
+    "type": "official",
+    "source": "mol",
+    "molId": "7274",
+    "molCategory": "職業災害補償",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2296/7274/post",
+    "molUpdated": "2023-10-27"
+  },
+  {
+    "q": "承包商的員工在工地出事受傷，誰要負責賠償？",
+    "expected": ["勞動基準法:63"],
+    "type": "colloquial",
+    "source": "mol",
+    "molId": "7274",
+    "molCategory": "職業災害補償",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2296/7274/post",
+    "molUpdated": "2023-10-27"
+  },
+  {
+    "q": "因公受傷復健期間是否應給予公傷病假?",
+    "expected": ["勞工請假規則:6", "勞工請假規則:10"],
+    "type": "official",
+    "source": "mol",
+    "molId": "7275",
+    "molCategory": "職業災害補償",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2296/7275/post",
+    "molUpdated": "2026-04-21"
+  },
+  {
+    "q": "因為工作受傷在做復健，可以請公傷病假嗎？",
+    "expected": ["勞工請假規則:6", "勞工請假規則:10"],
+    "type": "colloquial",
+    "source": "mol",
+    "molId": "7275",
+    "molCategory": "職業災害補償",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2296/7275/post",
+    "molUpdated": "2026-04-21"
+  },
+  {
+    "q": "雇主有何「職業災害補償責任」?",
+    "expected": ["勞工請假規則:6", "勞動基準法:59"],
+    "type": "official",
+    "source": "mol",
+    "molId": "7286",
+    "molCategory": "職業災害補償",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2296/7286/post",
+    "molUpdated": "2026-04-21"
+  },
+  {
+    "q": "員工因為工作受傷，老闆要負哪些責任？",
+    "expected": ["勞工請假規則:6", "勞動基準法:59"],
+    "type": "colloquial",
+    "source": "mol",
+    "molId": "7286",
+    "molCategory": "職業災害補償",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2296/7286/post",
+    "molUpdated": "2026-04-21"
+  },
+  {
+    "q": "事業單位可否工作規則訂定「勞工未經預告終止契約，屬違約行為」?",
+    "expected": ["勞動基準法:15", "勞動基準法:16"],
+    "type": "official",
+    "source": "mol",
+    "molId": "7289",
+    "molCategory": "工作規則",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2298/7289/post",
+    "molUpdated": "2021-10-20"
+  },
+  {
+    "q": "公司可以在工作規則寫「沒提前說就離職算違約」嗎？",
+    "expected": ["勞動基準法:15", "勞動基準法:16"],
+    "type": "colloquial",
+    "source": "mol",
+    "molId": "7289",
+    "molCategory": "工作規則",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2298/7289/post",
+    "molUpdated": "2021-10-20"
+  },
+  {
+    "q": "事業單位可否於工作規則訂定處分條文?",
+    "expected": ["勞動基準法:70"],
+    "type": "official",
+    "source": "mol",
+    "molId": "7290",
+    "molCategory": "工作規則",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2298/7290/post",
+    "molUpdated": "2021-10-20"
+  },
+  {
+    "q": "公司可以在工作規則訂懲處的規定嗎？",
+    "expected": ["勞動基準法:70"],
+    "type": "colloquial",
+    "source": "mol",
+    "molId": "7290",
+    "molCategory": "工作規則",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2298/7290/post",
+    "molUpdated": "2021-10-20"
+  },
+  {
+    "q": "事業單位可否於工作規則明訂「未經公司許可而在本公司以外從事同類之業務者」列為解僱要件?或於工作規則中訂定「誣告或毀謗他人者已開除論處」?",
+    "expected": ["勞動基準法:12"],
+    "type": "official",
+    "source": "mol",
+    "molId": "7292",
+    "molCategory": "工作規則",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2298/7292/post",
+    "molUpdated": "2026-04-15"
+  },
+  {
+    "q": "公司可以規定員工私下接同類型的案子就開除嗎？",
+    "expected": ["勞動基準法:12"],
+    "type": "colloquial",
+    "source": "mol",
+    "molId": "7292",
+    "molCategory": "工作規則",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2298/7292/post",
+    "molUpdated": "2026-04-15"
+  },
+  {
+    "q": "事業單位訂立工作規則之撫卹事項疑義?",
+    "expected": ["勞動基準法:70"],
+    "type": "official",
+    "source": "mol",
+    "molId": "7294",
+    "molCategory": "工作規則",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2298/7294/post",
+    "molUpdated": "2021-10-20"
+  },
+  {
+    "q": "公司工作規則可以寫員工過世的撫卹規定嗎？",
+    "expected": ["勞動基準法:70"],
+    "type": "colloquial",
+    "source": "mol",
+    "molId": "7294",
+    "molCategory": "工作規則",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2298/7294/post",
+    "molUpdated": "2021-10-20"
+  },
+  {
+    "q": "事業單位得否於工作規則中明定勞工過失或汽車駕駛肇事之損害賠償責任？",
+    "expected": [],
+    "type": "unanswerable",
+    "source": "mol",
+    "molId": "7296",
+    "molCategory": "工作規則",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2298/7296/post",
+    "molUpdated": "2026-04-15"
+  },
+  {
+    "q": "事業單位對於勞工所擔任之工作確不能勝任之各項條件，可否由勞資協議明訂於工作規則中?",
+    "expected": ["勞動基準法:11"],
+    "type": "official",
+    "source": "mol",
+    "molId": "7297",
+    "molCategory": "工作規則",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2298/7297/post",
+    "molUpdated": "2021-10-20"
+  },
+  {
+    "q": "什麼情況算是不能勝任工作？可以寫進工作規則嗎？",
+    "expected": ["勞動基準法:11"],
+    "type": "colloquial",
+    "source": "mol",
+    "molId": "7297",
+    "molCategory": "工作規則",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2298/7297/post",
+    "molUpdated": "2021-10-20"
+  },
+  {
+    "q": "關於工作規則、勞動契約與團體協約之異同，以及事業單位工作規則是否應公開揭示，若其內容違反法令強制或禁止規定，或有違該事業適用之團體協約時，其效力為何？",
+    "expected": ["勞動基準法:2", "勞動基準法:70", "勞動基準法:71"],
+    "type": "official",
+    "source": "mol",
+    "molId": "7304",
+    "molCategory": "工作規則",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2298/7304/post",
+    "molUpdated": "2026-04-15"
+  },
+  {
+    "q": "工作規則、勞動契約、團體協約有什麼不同？工作規則一定要公開嗎？",
+    "expected": ["勞動基準法:2", "勞動基準法:70", "勞動基準法:71"],
+    "type": "colloquial",
+    "source": "mol",
+    "molId": "7304",
+    "molCategory": "工作規則",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2298/7304/post",
+    "molUpdated": "2026-04-15"
+  },
+  {
+    "q": "事業單位訂定工作規則時，哪些事項應經工會或勞資會議同意?",
+    "expected": ["勞動基準法:30", "勞動基準法:30-1", "勞動基準法:32", "勞動基準法:34", "勞動基準法:36"],
+    "type": "official",
+    "source": "mol",
+    "molId": "7306",
+    "molCategory": "工作規則",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2298/7306/post",
+    "molUpdated": "2022-05-03"
+  },
+  {
+    "q": "公司訂工作規則時，哪些事情要先經過工會或勞資會議同意？",
+    "expected": ["勞動基準法:30", "勞動基準法:30-1", "勞動基準法:32", "勞動基準法:34", "勞動基準法:36"],
+    "type": "colloquial",
+    "source": "mol",
+    "molId": "7306",
+    "molCategory": "工作規則",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2298/7306/post",
+    "molUpdated": "2022-05-03"
+  },
+  {
+    "q": "何謂工作規則?工作規則應包含哪些內容?為什麼事業單位要訂工作規則?一定要訂嗎?",
+    "expected": ["勞動基準法:70", "勞動基準法:79", "勞動基準法:80-1"],
+    "type": "official",
+    "source": "mol",
+    "molId": "7312",
+    "molCategory": "工作規則",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2298/7312/post",
+    "molUpdated": "2026-04-15"
+  },
+  {
+    "q": "什麼是工作規則？一定要訂嗎？要寫哪些內容？",
+    "expected": ["勞動基準法:70", "勞動基準法:79", "勞動基準法:80-1"],
+    "type": "colloquial",
+    "source": "mol",
+    "molId": "7312",
+    "molCategory": "工作規則",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2298/7312/post",
+    "molUpdated": "2026-04-15"
+  },
+  {
+    "q": "公司於何種情形下須依法訂定工作規則？其法定報備流程與生效要件為何？",
+    "expected": ["勞動基準法:70"],
+    "type": "official",
+    "source": "mol",
+    "molId": "7313",
+    "molCategory": "工作規則",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2298/7313/post",
+    "molUpdated": "2026-04-15"
+  },
+  {
+    "q": "公司多少人以上一定要訂工作規則？要怎麼報備才算生效？",
+    "expected": ["勞動基準法:70"],
+    "type": "colloquial",
+    "source": "mol",
+    "molId": "7313",
+    "molCategory": "工作規則",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2298/7313/post",
+    "molUpdated": "2026-04-15"
+  },
+  {
+    "q": "如有申訴時，究應向各地方之就業歧視評議委員會提出或是性別平等工作會提出？",
+    "expected": [],
+    "type": "unanswerable",
+    "source": "mol",
+    "molId": "7362",
+    "molCategory": "性別平等工作",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2320/7362/post",
+    "molUpdated": "2023-08-31"
+  },
+  {
+    "q": "雇主違反性別平等工作規定時，受僱者及求職者應如何申訴？",
+    "expected": [],
+    "type": "unanswerable",
+    "source": "mol",
+    "molId": "7363",
+    "molCategory": "性別平等工作",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2320/7363/post",
+    "molUpdated": "2026-04-14"
+  },
+  {
+    "q": "雇主若不依性別平等工作法給假，勞工是否不受保障？",
+    "expected": [],
+    "type": "unanswerable",
+    "source": "mol",
+    "molId": "7364",
+    "molCategory": "性別平等工作",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2320/7364/post",
+    "molUpdated": "2023-08-31"
+  },
+  {
+    "q": "性別平等工作法有關雇主設置托兒設施或提供適當之托兒措施之規定為何？",
+    "expected": [],
+    "type": "unanswerable",
+    "source": "mol",
+    "molId": "7365",
+    "molCategory": "性別平等工作",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2320/7365/post",
+    "molUpdated": "2026-04-15"
+  },
+  {
+    "q": "性別平等工作法有關家庭照顧假之規定為何？",
+    "expected": [],
+    "type": "unanswerable",
+    "source": "mol",
+    "molId": "7366",
+    "molCategory": "性別平等工作",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2320/7366/post",
+    "molUpdated": "2026-07-30"
+  },
+  {
+    "q": "有關育兒減少工時或調整工作時間之規定為何？",
+    "expected": [],
+    "type": "unanswerable",
+    "source": "mol",
+    "molId": "7367",
+    "molCategory": "性別平等工作",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2320/7367/post",
+    "molUpdated": "2023-08-31"
+  },
+  {
+    "q": "性別平等工作法有關哺乳時間之規定為何？",
+    "expected": [],
+    "type": "unanswerable",
+    "source": "mol",
+    "molId": "7368",
+    "molCategory": "性別平等工作",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2320/7368/post",
+    "molUpdated": "2023-08-31"
+  },
+  {
+    "q": "育嬰留職停薪期間，雇主僱用之替代人力是否可定定期契約?",
+    "expected": [],
+    "type": "unanswerable",
+    "source": "mol",
+    "molId": "7369",
+    "molCategory": "性別平等工作",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2320/7369/post",
+    "molUpdated": "2021-10-20"
+  },
+  {
+    "q": "育嬰留職停薪期間投保勞、健、公、軍保等社會保險之規定為何？",
+    "expected": [],
+    "type": "unanswerable",
+    "source": "mol",
+    "molId": "7370",
+    "molCategory": "性別平等工作",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2320/7370/post",
+    "molUpdated": "2023-08-31"
+  },
+  {
+    "q": "申請性別平等工作法育嬰留職停薪之要件及期間為何？",
+    "expected": [],
+    "type": "unanswerable",
+    "source": "mol",
+    "molId": "7371",
+    "molCategory": "性別平等工作",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2320/7371/post",
+    "molUpdated": "2026-04-14"
+  },
+  {
+    "q": "性別平等工作法所定「陪產檢及陪產假」之規定為何？",
+    "expected": [],
+    "type": "unanswerable",
+    "source": "mol",
+    "molId": "7372",
+    "molCategory": "性別平等工作",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2320/7372/post",
+    "molUpdated": "2023-08-31"
+  },
+  {
+    "q": "性別平等工作法有關產假之規定為何？",
+    "expected": ["勞工請假規則:4"],
+    "type": "official",
+    "source": "mol",
+    "molId": "7373",
+    "molCategory": "性別平等工作",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2320/7373/post",
+    "molUpdated": "2023-08-31"
+  },
+  {
+    "q": "產假的規定是什麼？可以請幾天？",
+    "expected": ["勞工請假規則:4"],
+    "type": "colloquial",
+    "source": "mol",
+    "molId": "7373",
+    "molCategory": "性別平等工作",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2320/7373/post",
+    "molUpdated": "2023-08-31"
+  },
+  {
+    "q": "雇主可否因受僱者有結婚、懷孕、分娩或育兒之情事，而終止勞動契約？",
+    "expected": [],
+    "type": "unanswerable",
+    "source": "mol",
+    "molId": "7374",
+    "molCategory": "性別平等工作",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2320/7374/post",
+    "molUpdated": "2023-08-31"
+  },
+  {
+    "q": "性別平等工作法規定哪些情形雇主不得因性別或性傾向而有差別待遇？",
+    "expected": [],
+    "type": "unanswerable",
+    "source": "mol",
+    "molId": "7375",
+    "molCategory": "性別平等工作",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2320/7375/post",
+    "molUpdated": "2023-08-31"
+  },
+  {
+    "q": "性別平等工作法是否適用軍公教人員?",
+    "expected": [],
+    "type": "unanswerable",
+    "source": "mol",
+    "molId": "7376",
+    "molCategory": "性別平等工作",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2320/7376/post",
+    "molUpdated": "2023-08-31"
+  },
+  {
+    "q": "性別平等工作法之適用範圍為何？",
+    "expected": [],
+    "type": "unanswerable",
+    "source": "mol",
+    "molId": "7377",
+    "molCategory": "性別平等工作",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2320/7377/post",
+    "molUpdated": "2023-08-31"
+  },
+  {
+    "q": "為什麼要制訂性別平等工作法？",
+    "expected": [],
+    "type": "unanswerable",
+    "source": "mol",
+    "molId": "7378",
+    "molCategory": "性別平等工作",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2320/7378/post",
+    "molUpdated": "2023-08-31"
+  },
+  {
+    "q": "事業單位採四班二輪制，其夜班受僱者之工作時間為晚上8時至翌日上午6時止，其中女性受僱者因生理日致工作有困難欲請生理假一日，應如何計算及請休?",
+    "expected": [],
+    "type": "unanswerable",
+    "source": "mol",
+    "molId": "7379",
+    "molCategory": "性別平等工作",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2320/7379/post",
+    "molUpdated": "2021-10-20"
+  },
+  {
+    "q": "受僱者於安胎休養請假期間內結婚、產前檢查需求或遭遇親屬身亡，是否可改請婚假、產檢假或喪假？薪資該如何給付？",
+    "expected": ["勞工請假規則:2", "勞工請假規則:3"],
+    "type": "official",
+    "source": "mol",
+    "molId": "7380",
+    "molCategory": "性別平等工作",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2320/7380/post",
+    "molUpdated": "2026-10-01"
+  },
+  {
+    "q": "安胎請假期間剛好要結婚或家人過世，可以改請婚假或喪假嗎？",
+    "expected": ["勞工請假規則:2", "勞工請假規則:3"],
+    "type": "colloquial",
+    "source": "mol",
+    "molId": "7380",
+    "molCategory": "性別平等工作",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2320/7380/post",
+    "molUpdated": "2026-10-01"
+  },
+  {
+    "q": "雇主是否只要同意申請育嬰留職停薪，即使任職在沒有到六個月的情況下，社會保險還可以繼續參加?原有的保險費也可以遞延繳納呢？",
+    "expected": [],
+    "type": "unanswerable",
+    "source": "mol",
+    "molId": "7381",
+    "molCategory": "性別平等工作",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2320/7381/post",
+    "molUpdated": "2023-08-31"
+  },
+  {
+    "q": "如果三節獎金發放係以「在職與否」做為發放依據，是否違反性別平等工作法呢？",
+    "expected": [],
+    "type": "unanswerable",
+    "source": "mol",
+    "molId": "7382",
+    "molCategory": "性別平等工作",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2320/7382/post",
+    "molUpdated": "2023-08-31"
+  },
+  {
+    "q": "請問7日「陪產檢及陪產假」，該如何請假？",
+    "expected": [],
+    "type": "unanswerable",
+    "source": "mol",
+    "molId": "7383",
+    "molCategory": "性別平等工作",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2320/7383/post",
+    "molUpdated": "2022-01-18"
+  },
+  {
+    "q": "請問家庭照顧假之「家庭成員」範疇為何?",
+    "expected": [],
+    "type": "unanswerable",
+    "source": "mol",
+    "molId": "7385",
+    "molCategory": "性別平等工作",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2320/7385/post",
+    "molUpdated": "2022-09-23"
+  },
+  {
+    "q": "雇主可不可以因為員工申請育嬰留職停薪而不發給三節獎金呢?",
+    "expected": [],
+    "type": "unanswerable",
+    "source": "mol",
+    "molId": "7386",
+    "molCategory": "性別平等工作",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2320/7386/post",
+    "molUpdated": "2021-10-20"
+  },
+  {
+    "q": "受僱者或求職者提出性騷擾之申訴時，雇主應如何處理？",
+    "expected": [],
+    "type": "unanswerable",
+    "source": "mol",
+    "molId": "7387",
+    "molCategory": "性騷擾防治",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2322/7387/post",
+    "molUpdated": "2026-07-29"
+  },
+  {
+    "q": "為防治工作場所性騷擾，雇主應做哪些事？",
+    "expected": [],
+    "type": "unanswerable",
+    "source": "mol",
+    "molId": "7388",
+    "molCategory": "性騷擾防治",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2322/7388/post",
+    "molUpdated": "2024-03-08"
+  },
+  {
+    "q": "工作場所性騷擾事件如何認定？",
+    "expected": [],
+    "type": "unanswerable",
+    "source": "mol",
+    "molId": "7389",
+    "molCategory": "性騷擾防治",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2322/7389/post",
+    "molUpdated": "2026-02-05"
+  },
+  {
+    "q": "性別平等工作法所稱之性騷擾所指情形為何？",
+    "expected": [],
+    "type": "unanswerable",
+    "source": "mol",
+    "molId": "7390",
+    "molCategory": "性騷擾防治",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2322/7390/post",
+    "molUpdated": "2026-02-05"
+  },
+  {
+    "q": "於網路平台刊登限制年齡之徵才訊息究否違反就業服務法第5條第1項規定?",
+    "expected": [],
+    "type": "unanswerable",
+    "source": "mol",
+    "molId": "7391",
+    "molCategory": "就業歧視",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2324/7391/post",
+    "molUpdated": "2021-10-20"
+  },
+  {
+    "q": "禁止就業歧視適用範圍的保護對象為何?",
+    "expected": [],
+    "type": "unanswerable",
+    "source": "mol",
+    "molId": "7392",
+    "molCategory": "就業歧視",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2324/7392/post",
+    "molUpdated": "2021-10-20"
+  },
+  {
+    "q": "就業年齡歧視究竟有哪些態樣?事業單位可否於工作規則中訂立以年齡為限制招募勞工之規定?",
+    "expected": [],
+    "type": "unanswerable",
+    "source": "mol",
+    "molId": "7393",
+    "molCategory": "就業歧視",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2324/7393/post",
+    "molUpdated": "2026-04-15"
+  },
+  {
+    "q": "什麼是就業歧視？",
+    "expected": [],
+    "type": "unanswerable",
+    "source": "mol",
+    "molId": "7394",
+    "molCategory": "就業歧視",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2324/7394/post",
+    "molUpdated": "2021-10-20"
+  },
+  {
+    "q": "公司特別休假採曆年制(即每年1月1日至12月31日)，該如何計算給假的天數?勞工之特別休假於年度終結仍未休畢，是否可經勞雇雙方協商遞延至次一年度實施?勞工離職時要用週年制來計算剩餘天數嗎?",
+    "expected": ["勞動基準法:38"],
+    "type": "official",
+    "source": "mol",
+    "molId": "81173",
+    "molCategory": "工時(休息、休假、請假)",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2292/81173/post",
+    "molUpdated": "2026-04-23"
+  },
+  {
+    "q": "公司特休用曆年制算，天數怎麼給？年底沒休完可以延到明年嗎？",
+    "expected": ["勞動基準法:38"],
+    "type": "colloquial",
+    "source": "mol",
+    "molId": "81173",
+    "molCategory": "工時(休息、休假、請假)",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2292/81173/post",
+    "molUpdated": "2026-04-23"
+  },
+  {
+    "q": "勞工離職當年畸零月數是否須依比例計給特別休假，又留職停薪應如何計算?另如滿一年有7天特別休假是否包含滿半年的3天?",
+    "expected": ["勞動基準法:38"],
+    "type": "official",
+    "source": "mol",
+    "molId": "81182",
+    "molCategory": "工時(休息、休假、請假)",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2292/81182/post",
+    "molUpdated": "2026-04-23"
+  },
+  {
+    "q": "離職那一年不滿一年的月份，特休要照比例給嗎？留職停薪的期間怎麼算？",
+    "expected": ["勞動基準法:38"],
+    "type": "colloquial",
+    "source": "mol",
+    "molId": "81182",
+    "molCategory": "工時(休息、休假、請假)",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2292/81182/post",
+    "molUpdated": "2026-04-23"
+  },
+  {
+    "q": "雇主是否可以規定特別休假要事先提出不能臨時請、要求預排全年特休，或未經同意將事（病）假改為特別休假？",
+    "expected": ["勞動基準法:38"],
+    "type": "official",
+    "source": "mol",
+    "molId": "81186",
+    "molCategory": "工時(休息、休假、請假)",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2292/81186/post",
+    "molUpdated": "2026-04-23"
+  },
+  {
+    "q": "公司可以規定特休要提早請、不能臨時請，或是自己把我的病假改成特休嗎？",
+    "expected": ["勞動基準法:38"],
+    "type": "colloquial",
+    "source": "mol",
+    "molId": "81186",
+    "molCategory": "工時(休息、休假、請假)",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2292/81186/post",
+    "molUpdated": "2026-04-23"
+  },
+  {
+    "q": "部分工時勞工應如何計給特別休假?",
+    "expected": ["勞動基準法:38"],
+    "type": "official",
+    "source": "mol",
+    "molId": "81202",
+    "molCategory": "工時(休息、休假、請假)",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2292/81202/post",
+    "molUpdated": "2025-09-01"
+  },
+  {
+    "q": "兼職人員也有特休嗎？要怎麼算？",
+    "expected": ["勞動基準法:38"],
+    "type": "colloquial",
+    "source": "mol",
+    "molId": "81202",
+    "molCategory": "工時(休息、休假、請假)",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2292/81202/post",
+    "molUpdated": "2025-09-01"
+  },
+  {
+    "q": "執行職務時遭遇同一公司員工性騷擾怎麼辦？",
+    "expected": [],
+    "type": "unanswerable",
+    "source": "mol",
+    "molId": "87989",
+    "molCategory": "性騷擾防治",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2322/87989/post",
+    "molUpdated": "2026-03-05"
+  },
+  {
+    "q": "執行職務時遭遇具共同作業或業務往來關係的不同公司員工性騷擾怎麼辦？",
+    "expected": [],
+    "type": "unanswerable",
+    "source": "mol",
+    "molId": "87992",
+    "molCategory": "性騷擾防治",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2322/87992/post",
+    "molUpdated": "2026-03-05"
+  },
+  {
+    "q": "遭遇老闆性騷擾怎麼辦？",
+    "expected": [],
+    "type": "unanswerable",
+    "source": "mol",
+    "molId": "87995",
+    "molCategory": "性騷擾防治",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2322/87995/post",
+    "molUpdated": "2026-02-05"
+  },
+  {
+    "q": "執行職務時遭遇不特定人性騷擾怎麼辦？",
+    "expected": [],
+    "type": "unanswerable",
+    "source": "mol",
+    "molId": "87998",
+    "molCategory": "性騷擾防治",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2322/87998/post",
+    "molUpdated": "2026-03-24"
+  },
+  {
+    "q": "職場性騷擾被害人可以主張的民、刑事責任為何？",
+    "expected": [],
+    "type": "unanswerable",
+    "source": "mol",
+    "molId": "88001",
+    "molCategory": "性騷擾防治",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2322/88001/post",
+    "molUpdated": "2026-02-05"
+  },
+  {
+    "q": "職場性騷擾申訴流程為何？",
+    "expected": [],
+    "type": "unanswerable",
+    "source": "mol",
+    "molId": "88005",
+    "molCategory": "性騷擾防治",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2322/88005/post",
+    "molUpdated": "2026-02-05"
+  },
+  {
+    "q": "雇主知悉性騷擾情形，但被害人沒有提出申訴，雇主應如何處理？",
+    "expected": [],
+    "type": "unanswerable",
+    "source": "mol",
+    "molId": "88008",
+    "molCategory": "性騷擾防治",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2322/88008/post",
+    "molUpdated": "2026-07-29"
+  },
+  {
+    "q": "雇主未盡職場性騷擾防治義務罰則為何？",
+    "expected": [],
+    "type": "unanswerable",
+    "source": "mol",
+    "molId": "88013",
+    "molCategory": "性騷擾防治",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2322/88013/post",
+    "molUpdated": "2026-02-05"
+  },
+  {
+    "q": "職場性騷擾被害人出席調解，可以請公假嗎？",
+    "expected": [],
+    "type": "unanswerable",
+    "source": "mol",
+    "molId": "88336",
+    "molCategory": "性騷擾防治",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2322/88336/post",
+    "molUpdated": "2026-03-05"
+  },
+  {
+    "q": "性別平等工作法中的「僱用人」定義為何？和「雇主」一樣嗎？工作場所性騷擾事件被申訴人「最高負責人」是否包含「實際負責人」?",
+    "expected": [],
+    "type": "unanswerable",
+    "source": "mol",
+    "molId": "88520",
+    "molCategory": "性騷擾防治",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2322/88520/post",
+    "molUpdated": "2026-04-15"
+  },
+  {
+    "q": "有關職場性騷擾之申訴處理單位，如何組成？",
+    "expected": [],
+    "type": "unanswerable",
+    "source": "mol",
+    "molId": "88523",
+    "molCategory": "性騷擾防治",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2322/88523/post",
+    "molUpdated": "2026-03-24"
+  },
+  {
+    "q": "實習生被老闆兼實習指導人員性騷擾了，應該向誰申訴？",
+    "expected": [],
+    "type": "unanswerable",
+    "source": "mol",
+    "molId": "88526",
+    "molCategory": "性騷擾防治",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2322/88526/post",
+    "molUpdated": "2026-03-24"
+  },
+  {
+    "q": "公司內的董監事有兼任其他公司董監事，並已經接受性騷擾防治教育訓練，公司仍需要求董監事參加內部教育訓練嗎？",
+    "expected": [],
+    "type": "unanswerable",
+    "source": "mol",
+    "molId": "88529",
+    "molCategory": "性騷擾防治",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2322/88529/post",
+    "molUpdated": "2026-03-24"
+  }
 ]
