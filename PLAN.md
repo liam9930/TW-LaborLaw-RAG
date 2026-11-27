@@ -240,12 +240,12 @@ tests/                     # chunk、RRF、條號解析等單元測試
 
 ### 第 3 步：純向量檢索，打通端到端
 
-- [ ] 建立向量檢索 RPC
-- [ ] 實作 `/api/chat` 和 `streamText`，套用 system prompt 的兩條規則
-- [ ] 完成最簡單的對話 UI
-- [ ] 記錄每次呼叫的 input / output token 數（§5.4）
-- [ ] 只輸入條號時直接回傳條文，不呼叫 LLM（§5.4）
-- [ ] 實作引用檢查 `lib/citations.ts` 和測試（§5.3）
+- [x] 建立向量檢索 RPC（`match_articles_vector`，2026-11-27 已套用）
+- [x] 實作 `/api/chat` 和 `streamText`，套用 system prompt 的兩條規則（流程在 `lib/rag.ts`，prompt 在 `lib/prompt.ts`）。分數門檻先暫定 0.62：實測相關問題第一名約 0.73–0.83、無關問題最高約 0.56，第 4 步再用評測調整
+- [x] 完成最簡單的對話 UI（`app/components/Chat.tsx`）
+- [x] 記錄每次呼叫的 input / output token 數（§5.4）：server log 的 `chat_usage` 一行 JSON。第一筆實測：送 5 條條文，輸入 1,268、輸出 36 tokens，思考 0
+- [x] 只輸入條號時直接回傳條文，不呼叫 LLM（§5.4）
+- [x] 實作引用檢查 `lib/citations.ts` 和測試（§5.3）
 - [ ] 建立回答品質評測，比較 Gemini 3.5 Flash-Lite 和 3.8 Flash（§6.1）
 - **完成條件**：本機提問能收到串流回答，而且回答中有標註條號；log 能看到每次的 token 用量；回答評測有第一版數字
 

@@ -38,15 +38,12 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - 同步法規：`pnpm sync`（`scripts/sync-laws.ts`，用 tsx 執行，會讀 `.env.local`）／`pnpm sync --dry-run`（只比對，不呼叫 embedding、不寫資料庫）。會寫入遠端資料庫並花 Gemini 額度，正式執行前先跟使用者確認
 - 資料庫型別：`pnpm exec supabase gen types typescript --remote > lib/database.types.ts`（每次套用 migration 後重新產生）
 - 測試：`pnpm test`（Vitest 單元測試，不連資料庫；設定在 `vitest.config.mts`，測試檔放 `tests/**/*.test.ts`）／`pnpm test:watch`
+- 評測：`pnpm eval`（`vitest.eval.config.mts`，跑 `eval/**/*.eval.ts`；連真實資料庫、會呼叫 Gemini 花額度，跟 `pnpm test` 分開）／`pnpm eval answers` 只跑回答評測，`EVAL_MODELS=<模型>` 只跑指定模型。執行前先跟使用者確認
 
 - Supabase CLI（專案開發套件，用 `pnpm exec supabase` 執行，已 link 到遠端專案；沒有本機 Docker stack，所以指令都要加 `--remote`）：
   - 新增 migration：`pnpm exec supabase migration new <name>`
   - 預覽 / 套用：`pnpm exec supabase db push --remote --dry-run` → 跟使用者確認後再 `pnpm exec supabase db push --remote --yes`
   - 查看狀態：`pnpm exec supabase migration list --remote`
-
-以下是 PLAN 預計加入、目前還沒設定的指令，加上去之後更新這一節：
-
-- 檢索評測：`pnpm eval`（連真實資料庫，跟 `pnpm test` 分開）
 
 ## 架構與約定
 
