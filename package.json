@@ -14,10 +14,12 @@
     "prepare": "husky",
     "test": "vitest run",
     "test:watch": "vitest",
-    "sync": "tsx scripts/sync-laws.ts"
+    "sync": "tsx scripts/sync-laws.ts",
+    "eval": "vitest run --config vitest.eval.config.mts"
   },
   "dependencies": {
     "@ai-sdk/google": "^4.0.128",
+    "@ai-sdk/react": "^4.0.188",
     "@supabase/supabase-js": "^2.119.2",
     "ai": "^7.0.183",
     "next": "16.4.6",
