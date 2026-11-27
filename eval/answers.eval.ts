@@ -114,6 +114,7 @@ it('回答品質：引用正確率、拒答正確率', async () => {
       引用正確率: percent(summary.citationAccuracy),
       拒答正確率: percent(summary.refusalAccuracy),
       誤拒率: percent(summary.falseRefusalRate),
+      部分查不到: percent(summary.partialRefusalRate),
       引用到預期條號: percent(summary.expectedCitationRate),
       平均輸入: avgInputTokens,
       平均輸出: avgOutputTokens,

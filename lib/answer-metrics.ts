@@ -14,8 +14,10 @@ export interface AnswerSample {
 export interface AnswerScore {
   citationCount: number;
   verifiedCitationCount: number;
-  /** 回答裡有「依現有條文查不到」 */
+  /** 整題拒答：回答以「依現有條文查不到」開頭 */
   refused: boolean;
+  /** 部分查不到：先回答條文有寫的部分，再對沒寫到的部分說「依現有條文查不到」（system prompt 規則 3 要求的行為） */
+  partlyRefused: boolean;
   /** 回答至少引用了一條預期條號 */
   citedExpected: boolean;
 }
@@ -26,7 +28,8 @@ export function scoreAnswer(sample: AnswerSample): AnswerScore {
   return {
     citationCount: citations.length,
     verifiedCitationCount: citations.filter((citation) => citation.verified).length,
-    refused: sample.answer.includes(NOT_FOUND_PHRASE),
+    refused: sample.answer.trim().startsWith(NOT_FOUND_PHRASE),
+    partlyRefused: !sample.answer.trim().startsWith(NOT_FOUND_PHRASE) && sample.answer.includes(NOT_FOUND_PHRASE),
     citedExpected: sample.expected.some((key) => citedKeys.has(key)),
   };
 }
@@ -35,10 +38,12 @@ export interface AnswerSummary {
   questionCount: number;
   /** 引用正確率：所有回答中，通過檢查的條號 / 全部條號；沒有任何條號時為 null */
   citationAccuracy: number | null;
-  /** 拒答正確率：刻意查不到的題目中，回答「依現有條文查不到」的比例 */
+  /** 拒答正確率：刻意查不到的題目中，整題回答「依現有條文查不到」的比例 */
   refusalAccuracy: number | null;
-  /** 誤拒率：應該答得出來的題目卻回查不到的比例 */
+  /** 誤拒率：應該答得出來的題目卻整題回查不到的比例 */
   falseRefusalRate: number | null;
+  /** 應答題目中，回答裡有部分說查不到的比例（不算錯，用來觀察回答是否過度保守） */
+  partialRefusalRate: number | null;
   /** 應答題目中，回答引用到至少一條預期條號的比例 */
   expectedCitationRate: number | null;
 }
@@ -57,6 +62,7 @@ export function summarizeAnswers(samples: readonly AnswerSample[]): AnswerSummar
     citationAccuracy: ratio(verifiedCitations, totalCitations),
     refusalAccuracy: ratio(unanswerable.filter(({ score }) => score.refused).length, unanswerable.length),
     falseRefusalRate: ratio(answerable.filter(({ score }) => score.refused).length, answerable.length),
+    partialRefusalRate: ratio(answerable.filter(({ score }) => score.partlyRefused).length, answerable.length),
     expectedCitationRate: ratio(answerable.filter(({ score }) => score.citedExpected).length, answerable.length),
   };
 }
