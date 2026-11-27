@@ -1,0 +1,18 @@
+[
+  { "q": "老闆要我加班可以拒絕嗎", "expected": ["勞動基準法:32", "勞動基準法:42"], "type": "colloquial" },
+  { "q": "特休有幾天", "expected": ["勞動基準法:38"], "type": "term" },
+  { "q": "第 42 條", "expected": ["勞動基準法:42"], "type": "article" },
+  { "q": "公司說我病假請太多要影響考績，這樣合法嗎", "expected": ["勞工請假規則:9-1"], "type": "colloquial" },
+  { "q": "請病假會被扣全勤獎金嗎", "expected": ["勞工請假規則:9"], "type": "colloquial" },
+  { "q": "加班費怎麼算", "expected": ["勞動基準法:24"], "type": "colloquial" },
+  { "q": "被資遣可以拿多少資遣費", "expected": ["勞動基準法:17"], "type": "term" },
+  { "q": "公司要資遣我要提前多久通知", "expected": ["勞動基準法:16"], "type": "term" },
+  { "q": "一天最多可以上班幾小時", "expected": ["勞動基準法:30"], "type": "colloquial" },
+  { "q": "例假和休息日有什麼不同", "expected": ["勞動基準法:36"], "type": "term" },
+  { "q": "結婚可以請幾天婚假", "expected": ["勞工請假規則:2"], "type": "term" },
+  { "q": "離職後公司要我簽競業禁止，有什麼限制", "expected": ["勞動基準法:9-1"], "type": "term" },
+  { "q": "公司可以扣我薪水當作賠償嗎", "expected": ["勞動基準法:26"], "type": "colloquial" },
+  { "q": "勞保老年給付可以領多少錢", "expected": [], "type": "unanswerable" },
+  { "q": "失業給付要怎麼申請", "expected": [], "type": "unanswerable" },
+  { "q": "勞動部函釋對於加班費有什麼解釋", "expected": [], "type": "unanswerable" }
+]
