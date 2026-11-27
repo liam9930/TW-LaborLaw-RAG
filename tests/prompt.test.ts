@@ -14,6 +14,10 @@ describe('buildSystemPrompt', () => {
     expect(prompt).toContain(NOT_FOUND_PHRASE);
   });
 
+  it('先前的對話只用來理解問題，不能當作回答依據', () => {
+    expect(prompt).toContain('先前的對話只用來理解這一輪的問題');
+  });
+
   it('列出每部法規引用時的簡稱', () => {
     expect(prompt).toContain('勞動基準法：寫成「勞基法」');
     expect(prompt).toContain('勞工請假規則：寫成「勞工請假規則」');

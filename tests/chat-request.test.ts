@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { extractQuestion, MAX_QUESTION_LENGTH } from '@/lib/chat-request';
+import { extractHistory, extractQuestion, MAX_HISTORY_MESSAGE_LENGTH, MAX_QUESTION_LENGTH } from '@/lib/chat-request';
 
 const userMessage = (...texts: string[]) => ({ id: 'u1', role: 'user', parts: texts.map((text) => ({ type: 'text', text })) });
 
@@ -35,5 +35,41 @@ describe('extractQuestion', () => {
     const result = extractQuestion(body);
     expect(result.ok).toBe(false);
     if (!result.ok) expect(result.error).toContain(error);
+  });
+});
+
+const assistantMessage = (text: string) => ({
+  id: 'a',
+  role: 'assistant',
+  parts: [
+    { type: 'data-articles', data: {} },
+    { type: 'text', text },
+  ],
+});
+
+describe('extractHistory', () => {
+  it('不含這一輪的問題，只保留文字', () => {
+    const body = { messages: [userMessage('特休幾天'), assistantMessage('七天（勞基法第 38 條）'), userMessage('那沒休完呢')] };
+    expect(extractHistory(body)).toEqual([
+      { role: 'user', content: '特休幾天' },
+      { role: 'assistant', content: '七天（勞基法第 38 條）' },
+    ]);
+  });
+
+  it('只保留最近 3 輪，且從使用者訊息開始', () => {
+    const turns = [1, 2, 3, 4, 5].flatMap((n) => [userMessage(`問${n}`), assistantMessage(`答${n}`)]);
+    const history = extractHistory({ messages: [assistantMessage('開場'), ...turns, userMessage('現在')] });
+    expect(history.map((m) => m.content)).toEqual(['問3', '答3', '問4', '答4', '問5', '答5']);
+  });
+
+  it('過長的訊息截斷；空白或格式不符的訊息略過', () => {
+    const long = '字'.repeat(MAX_HISTORY_MESSAGE_LENGTH + 10);
+    const history = extractHistory({ messages: [userMessage(long), { role: 'system', parts: [] }, assistantMessage('  '), 'x', userMessage('現在')] });
+    expect(history).toEqual([{ role: 'user', content: `${'字'.repeat(MAX_HISTORY_MESSAGE_LENGTH)}…` }]);
+  });
+
+  it('沒有歷史或格式不符時回傳空陣列', () => {
+    expect(extractHistory({ messages: [userMessage('第一題')] })).toEqual([]);
+    expect(extractHistory(null)).toEqual([]);
   });
 });

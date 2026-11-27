@@ -1,11 +1,13 @@
 import { createUIMessageStream, createUIMessageStreamResponse, streamText, toUIMessageStream } from 'ai';
 import type { ChatUIMessage } from '@/lib/chat-types';
-import { extractQuestion } from '@/lib/chat-request';
+import { extractHistory, extractQuestion } from '@/lib/chat-request';
 import { articleKey } from '@/lib/article-ref';
 import { CHAT_MODEL, chatModelSettings } from '@/lib/llm';
 import { linksForKeys } from '@/lib/official-links';
 import { OFFICIAL_LINKS } from '@/lib/official-links-data';
-import { planAnswer } from '@/lib/rag';
+import { findPopularAnswer } from '@/lib/popular';
+import { POPULAR_ANSWERS } from '@/lib/popular-data';
+import { planAnswer, type AnswerPlan } from '@/lib/rag';
 import { logChatUsage, usageFields } from '@/lib/usage-log';
 
 /** 問答 API：檢索條文 → 串流回答（PLAN.md §5.3）。 */
@@ -23,7 +25,11 @@ export async function POST(request: Request): Promise<Response> {
   const stream = createUIMessageStream<ChatUIMessage>({
     execute: async ({ writer }) => {
       writer.write({ type: 'start' });
-      const plan = await planAnswer(parsed.question);
+      const history = extractHistory(body);
+      const previousQuestion = history.findLast((message) => message.role === 'user')?.content;
+      // 熱門問題（對話的第一題）直接用預先產生的回答，不呼叫 LLM（PLAN.md §5.4）
+      const popular = history.length === 0 ? findPopularAnswer(POPULAR_ANSWERS, parsed.question) : undefined;
+      const plan: AnswerPlan = popular ? { kind: 'direct', reason: 'popular', articles: popular.articles, reply: popular.answer } : await planAnswer(parsed.question, { previousQuestion });
 
       // 引用卡片、引用檢查與勞動部連結只用檢索結果和人工對照表，先送到前端（不讓 LLM 產生）
       const officialLinks = linksForKeys(
@@ -45,7 +51,8 @@ export async function POST(request: Request): Promise<Response> {
       const result = streamText({
         ...chatModelSettings(),
         system: plan.system,
-        prompt: plan.prompt,
+        // 最近 3 輪的對話只當上下文；條文只放這一輪檢索到的（PLAN.md §5.4）
+        messages: [...history, { role: 'user', content: plan.prompt }],
         onEnd: ({ totalUsage, finishReason }) => {
           logChatUsage({ kind: 'llm', model: CHAT_MODEL, articleCount: plan.articles.length, ...usageFields(totalUsage), finishReason, durationMs: Date.now() - startedAt });
         },
