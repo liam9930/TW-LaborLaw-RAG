@@ -1,0 +1,33 @@
+import { describe, expect, it } from 'vitest';
+import popularAnswersJson from '@/data/popular-answers.json';
+import { findPopularAnswer, parsePopularAnswers, POPULAR_QUESTIONS } from '@/lib/popular';
+
+const article = { lawName: '勞動基準法', lawCode: 'N0030001', articleNo: '38', chapter: null, content: '特別休假…', sourceUrl: 'https://law.moj.gov.tw/', similarity: 0.8 };
+const answer = { question: '特休有幾天？', answer: '三日（勞基法第 38 條）。', articles: [article], model: 'gemini-3.5-flash-lite', generatedAt: '2026-11-27T00:00:00.000Z' };
+
+describe('parsePopularAnswers', () => {
+  it('專案內的 data/popular-answers.json 格式正確，且每題都在熱門問題清單裡', () => {
+    const answers = parsePopularAnswers(popularAnswersJson);
+    expect(answers.every((item) => POPULAR_QUESTIONS.includes(item.question))).toBe(true);
+  });
+
+  it('接受直接回覆（model 為 null）', () => {
+    expect(parsePopularAnswers([{ ...answer, model: null }])[0].model).toBeNull();
+  });
+
+  it.each([
+    [{}, '必須是陣列'],
+    [[{ question: 'x' }], '缺少'],
+    [[{ ...answer, articles: [{ lawName: '勞動基準法' }] }], 'articles 格式不符'],
+    [[{ ...answer, model: 1 }], 'model 格式不符'],
+  ])('格式不符時丟出錯誤：%j', (raw, message) => {
+    expect(() => parsePopularAnswers(raw)).toThrow(message);
+  });
+});
+
+describe('findPopularAnswer', () => {
+  it('問題完全相同（忽略前後空白）才算', () => {
+    expect(findPopularAnswer([answer], '  特休有幾天？ ')).toBe(answer);
+    expect(findPopularAnswer([answer], '特休有幾天')).toBeUndefined();
+  });
+});

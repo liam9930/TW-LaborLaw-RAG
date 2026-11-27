@@ -1,0 +1,54 @@
+import type { RetrievedArticle } from '@/lib/chat-types';
+
+/**
+ * 熱門問題（PLAN.md §5.4）：回答由 scripts/generate-popular-answers.ts 預先產生，存在 data/popular-answers.json，
+ * 使用者點選時直接回覆，不呼叫 LLM。改動清單後要重新產生（pnpm popular）。
+ */
+export const POPULAR_QUESTIONS: readonly string[] = [
+  '老闆要我加班可以拒絕嗎？',
+  '特休有幾天？',
+  '加班費怎麼算？',
+  '請病假會被扣全勤獎金嗎？',
+  '公司要資遣我，要提前多久通知？',
+  '被資遣可以拿多少資遣費？',
+];
+
+export interface PopularAnswer {
+  question: string;
+  answer: string;
+  /** 產生回答時檢索到的條文（引用卡片與引用檢查用） */
+  articles: RetrievedArticle[];
+  model: string | null;
+  generatedAt: string;
+}
+
+const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value);
+
+const isArticle = (value: unknown): value is RetrievedArticle =>
+  isRecord(value) &&
+  typeof value.lawName === 'string' &&
+  typeof value.lawCode === 'string' &&
+  typeof value.articleNo === 'string' &&
+  (value.chapter === null || typeof value.chapter === 'string') &&
+  typeof value.content === 'string' &&
+  typeof value.sourceUrl === 'string' &&
+  (value.similarity === null || typeof value.similarity === 'number');
+
+/** 驗證 data/popular-answers.json；格式不符時丟出錯誤。 */
+export function parsePopularAnswers(raw: unknown): PopularAnswer[] {
+  if (!Array.isArray(raw)) throw new Error('popular-answers.json 必須是陣列');
+  return raw.map((item: unknown, index) => {
+    if (!isRecord(item) || typeof item.question !== 'string' || typeof item.answer !== 'string' || typeof item.generatedAt !== 'string') {
+      throw new Error(`popular-answers.json 第 ${index} 筆缺少 question、answer 或 generatedAt`);
+    }
+    if (!Array.isArray(item.articles) || !item.articles.every(isArticle)) throw new Error(`popular-answers.json 第 ${index} 筆的 articles 格式不符`);
+    if (item.model !== null && typeof item.model !== 'string') throw new Error(`popular-answers.json 第 ${index} 筆的 model 格式不符`);
+    return { question: item.question, answer: item.answer, articles: item.articles, model: item.model, generatedAt: item.generatedAt };
+  });
+}
+
+/** 問題和熱門問題完全相同（忽略前後空白）時回傳預先產生的回答。 */
+export function findPopularAnswer(answers: readonly PopularAnswer[], question: string): PopularAnswer | undefined {
+  const normalized = question.trim();
+  return answers.find((answer) => answer.question === normalized);
+}

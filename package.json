@@ -16,7 +16,8 @@
     "test:watch": "vitest",
     "sync": "tsx scripts/sync-laws.ts",
     "eval": "vitest run --config vitest.eval.config.mts",
-    "eval:questions": "tsx eval/tools/build-mol-questions.ts"
+    "eval:questions": "tsx eval/tools/build-mol-questions.ts",
+    "popular": "tsx scripts/generate-popular-answers.ts"
   },
   "dependencies": {
     "@ai-sdk/google": "^4.0.128",
