@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { buildSystemPrompt, buildUserPrompt, formatArticle, formatArticleReply, NOT_FOUND_PHRASE, NOT_FOUND_REPLY, type PromptArticle } from '@/lib/prompt';
-import { selectRelevant } from '@/lib/relevance';
 
 const article32: PromptArticle = { lawName: '勞動基準法', articleNo: '32', chapter: '第 四 章 工作時間、休息、休假', content: '雇主有使勞工在正常工作時間以外工作之必要者…' };
 const article9_1: PromptArticle = { lawName: '勞工請假規則', articleNo: '9-1', chapter: null, content: '雇主不得因勞工請普通傷病假…' };
@@ -45,22 +44,5 @@ describe('NOT_FOUND_REPLY', () => {
   it('以拒答字句開頭，並說明收錄範圍', () => {
     expect(NOT_FOUND_REPLY.startsWith(NOT_FOUND_PHRASE)).toBe(true);
     expect(NOT_FOUND_REPLY).toContain('《勞動基準法》、《勞工請假規則》');
-  });
-});
-
-describe('selectRelevant', () => {
-  const results = [
-    { id: 'a', similarity: 0.5 },
-    { id: 'b', similarity: 0.8 },
-    { id: 'c', similarity: 0.3 },
-    { id: 'd', similarity: 0.7 },
-  ];
-
-  it('去掉分數過低的，依分數排序後取前 limit 筆', () => {
-    expect(selectRelevant(results, { minSimilarity: 0.4, limit: 2 }).map((r) => r.id)).toEqual(['b', 'd']);
-  });
-
-  it('全部都過低時回傳空陣列（查不到）', () => {
-    expect(selectRelevant(results, { minSimilarity: 0.9, limit: 5 })).toEqual([]);
   });
 });

@@ -34,6 +34,7 @@ function toRow(chunk: HashedChunk) {
     law_code: chunk.lawCode,
     law_name: chunk.lawName,
     article_no: chunk.articleNo,
+    part_no: chunk.partNo,
     article_order: chunk.articleOrder,
     chapter: chunk.chapter,
     content: chunk.content,
@@ -65,7 +66,8 @@ async function main(): Promise<void> {
     }
     await writeFile(`${RAW_DIR}/openfun-moj-law-${law.code}.json`, JSON.stringify(raw), 'utf8');
     const lawChunks = chunkLaw(record).map(withHash);
-    console.log(`抓取 ${law.name}（${law.code}）：${lawChunks.length} 條，最後異動 ${lawChunks[0]?.lawModifiedAt ?? '未知'}`);
+    const articleCount = new Set(lawChunks.map((chunk) => chunk.articleNo)).size;
+    console.log(`抓取 ${law.name}（${law.code}）：${articleCount} 條、${lawChunks.length} 個 chunk，最後異動 ${lawChunks[0]?.lawModifiedAt ?? '未知'}`);
     chunks.push(...lawChunks);
   }
 
@@ -73,7 +75,7 @@ async function main(): Promise<void> {
   const lawCodes = LAWS.map((law) => law.code);
   const { data: rows, error: selectError } = await supabase
     .from(TABLE)
-    .select('law_code, article_no, law_name, article_order, chapter, content, content_hash, source_url, law_modified_at, embedding_model')
+    .select('law_code, article_no, part_no, law_name, article_order, chapter, content, content_hash, source_url, law_modified_at, embedding_model')
     .in('law_code', lawCodes);
   if (selectError) throw new Error(`讀取 ${TABLE} 失敗：${selectError.message}`);
   // embedding 與 embedding_model 一定一起寫入，所以用 embedding_model 判斷有沒有向量，避免把整個向量讀回來
@@ -101,19 +103,19 @@ async function main(): Promise<void> {
       embedding: toPgVector(embeddings[i]),
       embedding_model: EMBEDDING_MODEL,
     }));
-    const { error } = await supabase.from(TABLE).upsert(embedRows, { onConflict: 'law_code,article_no' });
+    const { error } = await supabase.from(TABLE).upsert(embedRows, { onConflict: 'law_code,article_no,part_no' });
     if (error) throw new Error(`寫入條文失敗：${error.message}`);
   }
 
   if (plan.toUpdate.length > 0) {
     // 不帶 embedding 欄位，upsert 只更新給定的欄位，原本的向量會保留
-    const { error } = await supabase.from(TABLE).upsert(plan.toUpdate.map(toRow), { onConflict: 'law_code,article_no' });
+    const { error } = await supabase.from(TABLE).upsert(plan.toUpdate.map(toRow), { onConflict: 'law_code,article_no,part_no' });
     if (error) throw new Error(`更新條文失敗：${error.message}`);
   }
 
   for (const target of plan.toDelete) {
-    const { error } = await supabase.from(TABLE).delete().eq('law_code', target.law_code).eq('article_no', target.article_no);
-    if (error) throw new Error(`刪除 ${target.law_code}:${target.article_no} 失敗：${error.message}`);
+    const { error } = await supabase.from(TABLE).delete().eq('law_code', target.law_code).eq('article_no', target.article_no).eq('part_no', target.part_no);
+    if (error) throw new Error(`刪除 ${target.law_code}:${target.article_no}#${target.part_no} 失敗：${error.message}`);
   }
 
   // 5. 核對筆數（第 2 步完成條件）
@@ -122,9 +124,9 @@ async function main(): Promise<void> {
     const { count, error } = await supabase.from(TABLE).select('*', { count: 'exact', head: true }).eq('law_code', law.code).not('embedding', 'is', null);
     if (error) throw new Error(`核對 ${law.name} 筆數失敗：${error.message}`);
     if (count !== expected) {
-      throw new Error(`${law.name} 筆數不符：原始資料 ${expected} 條，資料庫有向量的 ${count ?? 0} 條`);
+      throw new Error(`${law.name} 筆數不符：原始資料 ${expected} 個 chunk，資料庫有向量的 ${count ?? 0} 個`);
     }
-    console.log(`核對 ${law.name}：${count} 條，與原始資料一致，且都有向量`);
+    console.log(`核對 ${law.name}：${count} 個 chunk，與原始資料一致，且都有向量`);
   }
   console.log('同步完成。');
 }

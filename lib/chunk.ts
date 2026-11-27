@@ -14,20 +14,50 @@ export interface ParsedArticle {
   deleted: boolean;
 }
 
-/** 寫進資料庫的一個 chunk（一條一個），對應 PLAN.md §4.2 的 `law_articles`。 */
+/** 寫進資料庫的一個 chunk，對應 PLAN.md §4.2 的 `law_articles`。原則上一條一個；列在 SPLIT_BY_CLAUSE 的條文一款一個。 */
 export interface ArticleChunk {
   lawCode: string;
   lawName: string;
   articleNo: string;
+  /** 0 表示整條一個 chunk；依款切分時為款次（從 1 開始） */
+  partNo: number;
   articleOrder: number;
   chapter: string | null;
+  /** 整條條文本文（依款切分時，每一款的 chunk 都存整條，引用卡片與 prompt 用整條） */
   content: string;
-  /** 法規名稱 + 條號 + 章節 + 本文，用於 embedding 與關鍵字檢索 */
+  /** 法規名稱 + 條號 + 章節 + 本文（依款切分時只有前言與這一款），用於 embedding 與關鍵字檢索 */
   searchText: string;
   /** 法務部單條原文連結 */
   sourceUrl: string;
   /** 法規最後異動日期，格式 "YYYY-MM-DD"；原始資料無效時為 null */
   lawModifiedAt: string | null;
+}
+
+/**
+ * 依款切分的條文（PLAN.md §5.1）：一條裡列了很多彼此無關的定義，整條一個向量會被稀釋。
+ * 2026-11-27 檢索評測：勞基法第 2 條（用詞定義）是勞動部題目最常漏掉的條文。新增項目要用評測數字佐證。
+ */
+export const SPLIT_BY_CLAUSE: ReadonlySet<string> = new Set(['N0030001:2']);
+
+const CLAUSE_PATTERN = /^[一二三四五六七八九十]+、/;
+
+export interface SplitClauses {
+  /** 第一款之前的文字，例如「本法用詞，定義如下：」 */
+  preamble: string;
+  clauses: string[];
+}
+
+/** 把條文本文依款（「一、」「二、」…）切開；款之後沒有款號的行併入前一款。沒有任何款時丟出錯誤。 */
+export function splitClauses(content: string): SplitClauses {
+  const preamble: string[] = [];
+  const clauses: string[] = [];
+  for (const line of content.split('\n')) {
+    if (CLAUSE_PATTERN.test(line)) clauses.push(line);
+    else if (clauses.length === 0) preamble.push(line);
+    else clauses[clauses.length - 1] += `\n${line}`;
+  }
+  if (clauses.length === 0) throw new Error(`條文沒有「一、」這類款號，無法依款切分：${content.slice(0, 40)}`);
+  return { preamble: preamble.join('\n'), clauses };
 }
 
 const ARTICLE_PATTERN = /^第 (\d+(?:-\d+)?) 條 ([\s\S]*)$/;
@@ -128,20 +158,30 @@ export function buildSearchText(lawName: string, articleNo: string, chapter: str
   return `${header}\n${content}`;
 }
 
-/** 把一筆法規切成 chunk：一條一個，排除「（刪除）」的條文。 */
+/** 把一筆法規切成 chunk：一條一個（SPLIT_BY_CLAUSE 的條文一款一個），排除「（刪除）」的條文。 */
 export function chunkLaw(record: LawRecord): ArticleChunk[] {
   const lawModifiedAt = formatLawDate(record.LawModifiedDate);
   return parseArticles(record.LawArticles)
     .filter((article) => !article.deleted)
-    .map((article) => ({
-      lawCode: record.LawID,
-      lawName: record.LawName,
-      articleNo: article.articleNo,
-      articleOrder: article.articleOrder,
-      chapter: article.chapter,
-      content: article.content,
-      searchText: buildSearchText(record.LawName, article.articleNo, article.chapter, article.content),
-      sourceUrl: buildSourceUrl(record.LawID, article.articleNo),
-      lawModifiedAt,
-    }));
+    .flatMap((article) => {
+      const base = {
+        lawCode: record.LawID,
+        lawName: record.LawName,
+        articleNo: article.articleNo,
+        articleOrder: article.articleOrder,
+        chapter: article.chapter,
+        content: article.content,
+        sourceUrl: buildSourceUrl(record.LawID, article.articleNo),
+        lawModifiedAt,
+      };
+      if (!SPLIT_BY_CLAUSE.has(`${record.LawID}:${article.articleNo}`)) {
+        return [{ ...base, partNo: 0, searchText: buildSearchText(record.LawName, article.articleNo, article.chapter, article.content) }];
+      }
+      const { preamble, clauses } = splitClauses(article.content);
+      return clauses.map((clause, index) => ({
+        ...base,
+        partNo: index + 1,
+        searchText: buildSearchText(record.LawName, article.articleNo, article.chapter, [preamble, clause].filter((text) => text !== '').join('\n')),
+      }));
+    });
 }

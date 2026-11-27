@@ -5,6 +5,7 @@ import type { ArticleChunk } from '@/lib/chunk';
 export interface ExistingArticle {
   law_code: string;
   article_no: string;
+  part_no: number;
   law_name: string;
   article_order: number;
   chapter: string | null;
@@ -27,8 +28,8 @@ export interface SyncPlan {
   toUpdate: HashedChunk[];
   /** 完全沒變 */
   unchanged: HashedChunk[];
-  /** 資料庫有、但這次資料裡已經沒有的條文（例如修法刪除） */
-  toDelete: Pick<ExistingArticle, 'law_code' | 'article_no'>[];
+  /** 資料庫有、但這次資料裡已經沒有的條文（例如修法刪除，或改成依款切分後原本整條的那一列） */
+  toDelete: Pick<ExistingArticle, 'law_code' | 'article_no' | 'part_no'>[];
 }
 
 /** search_text 的 SHA-256；embedding 是用 search_text 算的，所以以它判斷要不要重算。 */
@@ -52,8 +53,8 @@ export function splitIntoBatches<T>(items: readonly T[], size: number): T[][] {
   return batches;
 }
 
-function keyOf(lawCode: string, articleNo: string): string {
-  return `${lawCode}:${articleNo}`;
+function keyOf(lawCode: string, articleNo: string, partNo: number): string {
+  return `${lawCode}:${articleNo}#${partNo}`;
 }
 
 function metadataChanged(chunk: HashedChunk, row: ExistingArticle): boolean {
@@ -72,12 +73,12 @@ function metadataChanged(chunk: HashedChunk, row: ExistingArticle): boolean {
  * `existing` 只能包含這次同步的法規，否則其他法規的條文會被列入刪除。
  */
 export function planSync(chunks: readonly HashedChunk[], existing: readonly ExistingArticle[], embeddingModel: string): SyncPlan {
-  const existingByKey = new Map(existing.map((row) => [keyOf(row.law_code, row.article_no), row]));
+  const existingByKey = new Map(existing.map((row) => [keyOf(row.law_code, row.article_no, row.part_no), row]));
   const chunkKeys = new Set<string>();
   const plan: SyncPlan = { toEmbed: [], toUpdate: [], unchanged: [], toDelete: [] };
 
   for (const chunk of chunks) {
-    const key = keyOf(chunk.lawCode, chunk.articleNo);
+    const key = keyOf(chunk.lawCode, chunk.articleNo, chunk.partNo);
     if (chunkKeys.has(key)) {
       throw new Error(`條號重複：${key}`);
     }
@@ -94,8 +95,8 @@ export function planSync(chunks: readonly HashedChunk[], existing: readonly Exis
   }
 
   for (const row of existing) {
-    if (!chunkKeys.has(keyOf(row.law_code, row.article_no))) {
-      plan.toDelete.push({ law_code: row.law_code, article_no: row.article_no });
+    if (!chunkKeys.has(keyOf(row.law_code, row.article_no, row.part_no))) {
+      plan.toDelete.push({ law_code: row.law_code, article_no: row.article_no, part_no: row.part_no });
     }
   }
 

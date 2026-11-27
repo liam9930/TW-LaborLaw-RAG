@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { buildSearchText, buildSourceUrl, chunkLaw, formatLawDate, parseArticles } from '@/lib/chunk';
+import { buildSearchText, buildSourceUrl, chunkLaw, formatLawDate, parseArticles, splitClauses } from '@/lib/chunk';
 import { parseLawRecords, type LawRecord } from '@/lib/law-record';
 
 function loadFixture(lawCode: string): LawRecord {
@@ -78,17 +78,19 @@ describe('buildSearchText', () => {
 });
 
 describe('chunkLaw（fixtures 真實資料）', () => {
-  it('勞動基準法：98 條、12 章，含 -1／-2 條號', () => {
+  it('勞動基準法：98 條（第 2 條依款切成 10 個 chunk，共 107 個）、12 章，含 -1／-2 條號', () => {
     const chunks = chunkLaw(loadFixture('N0030001'));
-    expect(chunks).toHaveLength(98);
+    expect(chunks).toHaveLength(107);
+    expect(new Set(chunks.map((c) => c.articleNo)).size).toBe(98);
     expect(new Set(chunks.map((c) => c.chapter)).size).toBe(12);
     expect(chunks.filter((c) => c.articleNo.includes('-')).map((c) => c.articleNo)).toEqual(['9-1', '10-1', '15-1', '17-1', '22-1', '30-1', '32-1', '63-1', '79-1', '80-1', '84-1', '84-2']);
   });
 
-  it('勞動基準法：條號唯一，順序遞增，10-1 排在 10 和 11 之間', () => {
+  it('勞動基準法：條號 + 款次唯一，順序遞增，10-1 排在 10 和 11 之間', () => {
     const chunks = chunkLaw(loadFixture('N0030001'));
-    const numbers = chunks.map((c) => c.articleNo);
-    expect(new Set(numbers).size).toBe(numbers.length);
+    const keys = chunks.map((c) => `${c.articleNo}:${c.partNo}`);
+    expect(new Set(keys).size).toBe(keys.length);
+    const numbers = [...new Set(chunks.map((c) => c.articleNo))];
     const orders = chunks.map((c) => c.articleOrder);
     expect([...orders].sort((a, b) => a - b)).toEqual(orders);
     expect(numbers.slice(numbers.indexOf('10'), numbers.indexOf('10') + 3)).toEqual(['10', '10-1', '11']);
@@ -125,5 +127,34 @@ describe('chunkLaw（fixtures 真實資料）', () => {
     const article = chunks.find((c) => c.articleNo === '9-1');
     expect(article?.content).toContain('雇主不得因勞工請普通傷病假而為不利之處分');
     expect(article?.content.split('\n')).toHaveLength(3);
+  });
+
+  it('勞動基準法第 2 條依款切分：10 款各一個 chunk，本文仍是整條', () => {
+    const parts = chunkLaw(loadFixture('N0030001')).filter((c) => c.articleNo === '2');
+    expect(parts.map((c) => c.partNo)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+    expect(new Set(parts.map((c) => c.content)).size).toBe(1);
+    expect(parts[0].content).toContain('十、要派契約');
+    expect(parts[2].searchText).toBe(`勞動基準法 第 2 條 第 一 章 總則\n本法用詞，定義如下：\n${parts[0].content.split('\n')[3]}`);
+    expect(parts[2].searchText).toContain('三、工資：');
+    expect(parts[2].searchText).not.toContain('四、平均工資');
+  });
+
+  it('其他條文不切分，款次為 0', () => {
+    const chunks = chunkLaw(loadFixture('N0030001')).filter((c) => c.articleNo !== '2');
+    expect(chunks.every((c) => c.partNo === 0)).toBe(true);
+  });
+});
+
+describe('splitClauses', () => {
+  it('前言與各款分開，沒有款號的行併入前一款', () => {
+    expect(splitClauses('定義如下：\n一、甲：說明\n補充說明\n二、乙：說明')).toEqual({ preamble: '定義如下：', clauses: ['一、甲：說明\n補充說明', '二、乙：說明'] });
+  });
+
+  it('十以上的款號也能辨識', () => {
+    expect(splitClauses('一、甲\n十、乙\n十一、丙').clauses).toHaveLength(3);
+  });
+
+  it('沒有款號時丟出錯誤', () => {
+    expect(() => splitClauses('勞工結婚者給予婚假十四日。')).toThrow('無法依款切分');
   });
 });

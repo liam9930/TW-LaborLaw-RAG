@@ -46,6 +46,7 @@ export type Database = {
           law_code: string;
           law_modified_at: string | null;
           law_name: string;
+          part_no: number;
           search_text: string;
           source_url: string;
           updated_at: string;
@@ -62,6 +63,7 @@ export type Database = {
           law_code: string;
           law_modified_at?: string | null;
           law_name: string;
+          part_no?: number;
           search_text: string;
           source_url: string;
           updated_at?: string;
@@ -78,6 +80,7 @@ export type Database = {
           law_code?: string;
           law_modified_at?: string | null;
           law_name?: string;
+          part_no?: number;
           search_text?: string;
           source_url?: string;
           updated_at?: string;
@@ -89,6 +92,18 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      match_articles_keyword: {
+        Args: { match_count?: number; query_text: string };
+        Returns: {
+          article_no: string;
+          chapter: string;
+          content: string;
+          law_code: string;
+          law_name: string;
+          score: number;
+          source_url: string;
+        }[];
+      };
       match_articles_vector: {
         Args: { match_count?: number; query_embedding: string };
         Returns: {

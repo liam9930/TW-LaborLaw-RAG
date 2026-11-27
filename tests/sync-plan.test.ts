@@ -9,6 +9,7 @@ function chunk(articleNo: string, overrides: Partial<ArticleChunk> = {}): Hashed
     lawCode: 'N0030006',
     lawName: '勞工請假規則',
     articleNo,
+    partNo: 0,
     articleOrder: Number.parseInt(articleNo, 10),
     chapter: null,
     content: `第 ${articleNo} 條本文`,
@@ -23,6 +24,7 @@ function existingFrom(c: HashedChunk, overrides: Partial<ExistingArticle> = {}):
   return {
     law_code: c.lawCode,
     article_no: c.articleNo,
+    part_no: c.partNo,
     law_name: c.lawName,
     article_order: c.articleOrder,
     chapter: c.chapter,
@@ -104,7 +106,15 @@ describe('planSync', () => {
     const kept = chunk('1');
     const removed = chunk('2');
     const plan = planSync([kept], [existingFrom(kept), existingFrom(removed)], MODEL);
-    expect(plan.toDelete).toEqual([{ law_code: 'N0030006', article_no: '2' }]);
+    expect(plan.toDelete).toEqual([{ law_code: 'N0030006', article_no: '2', part_no: 0 }]);
+  });
+
+  it('改成依款切分：各款要算 embedding，原本整條的那一列刪除', () => {
+    const whole = chunk('2');
+    const parts = [chunk('2', { partNo: 1, searchText: '勞工請假規則 第 2 條\n一、甲' }), chunk('2', { partNo: 2, searchText: '勞工請假規則 第 2 條\n二、乙' })];
+    const plan = planSync(parts, [existingFrom(whole)], MODEL);
+    expect(plan.toEmbed.map((c) => c.partNo)).toEqual([1, 2]);
+    expect(plan.toDelete).toEqual([{ law_code: 'N0030006', article_no: '2', part_no: 0 }]);
   });
 
   it('條號重複時丟出錯誤', () => {
