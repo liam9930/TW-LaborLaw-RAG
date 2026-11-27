@@ -1,4 +1,4 @@
-import type { LawRecord } from '@/lib/law-record';
+import { normalizeLawName, type LawRecord } from '@/lib/law-record';
 
 /** 從 `LawArticles` 解析出的一條條文（尚未加上法規資訊）。 */
 export interface ParsedArticle {
@@ -158,15 +158,16 @@ export function buildSearchText(lawName: string, articleNo: string, chapter: str
   return `${header}\n${content}`;
 }
 
-/** 把一筆法規切成 chunk：一條一個（SPLIT_BY_CLAUSE 的條文一款一個），排除「（刪除）」的條文。 */
+/** 把一筆法規切成 chunk：一條一個（SPLIT_BY_CLAUSE 的條文一款一個），排除「（刪除）」的條文。法規名稱去掉日期註記（normalizeLawName）。 */
 export function chunkLaw(record: LawRecord): ArticleChunk[] {
   const lawModifiedAt = formatLawDate(record.LawModifiedDate);
+  const lawName = normalizeLawName(record.LawName);
   return parseArticles(record.LawArticles)
     .filter((article) => !article.deleted)
     .flatMap((article) => {
       const base = {
         lawCode: record.LawID,
-        lawName: record.LawName,
+        lawName,
         articleNo: article.articleNo,
         articleOrder: article.articleOrder,
         chapter: article.chapter,
@@ -175,13 +176,13 @@ export function chunkLaw(record: LawRecord): ArticleChunk[] {
         lawModifiedAt,
       };
       if (!SPLIT_BY_CLAUSE.has(`${record.LawID}:${article.articleNo}`)) {
-        return [{ ...base, partNo: 0, searchText: buildSearchText(record.LawName, article.articleNo, article.chapter, article.content) }];
+        return [{ ...base, partNo: 0, searchText: buildSearchText(lawName, article.articleNo, article.chapter, article.content) }];
       }
       const { preamble, clauses } = splitClauses(article.content);
       return clauses.map((clause, index) => ({
         ...base,
         partNo: index + 1,
-        searchText: buildSearchText(record.LawName, article.articleNo, article.chapter, [preamble, clause].filter((text) => text !== '').join('\n')),
+        searchText: buildSearchText(lawName, article.articleNo, article.chapter, [preamble, clause].filter((text) => text !== '').join('\n')),
       }));
     });
 }

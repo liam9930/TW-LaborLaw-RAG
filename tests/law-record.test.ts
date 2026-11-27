@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isLawRecord, parseLawRecords } from '@/lib/law-record';
+import { isLawRecord, normalizeLawName, parseLawRecords } from '@/lib/law-record';
 
 const valid = {
   LawID: 'N0030006',
@@ -33,5 +33,17 @@ describe('parseLawRecords', () => {
 
   it('有一筆格式不符時丟出錯誤', () => {
     expect(() => parseLawRecords({ records: [valid, { LawID: 'X' }] })).toThrow('第 1 筆缺少必要欄位');
+  });
+});
+
+describe('normalizeLawName', () => {
+  it('去掉名稱後面的制定或修正日期註記', () => {
+    expect(normalizeLawName('最低工資法（112.12.27制定）')).toBe('最低工資法');
+    expect(normalizeLawName('某某法（113.01.01修正） ')).toBe('某某法');
+  });
+
+  it('沒有日期註記時原樣回傳，名稱中間的括號不受影響', () => {
+    expect(normalizeLawName('勞動基準法')).toBe('勞動基準法');
+    expect(normalizeLawName('勞工職業災害保險及保護法（災保法）')).toBe('勞工職業災害保險及保護法（災保法）');
   });
 });

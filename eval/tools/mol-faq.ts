@@ -92,7 +92,7 @@ export function parseFaqPage(html: string): MolFaqPage {
 }
 
 /** 收錄的法規；其他法規只用來切斷「同法」的指涉 */
-const OUR_LAWS: Readonly<Record<string, string>> = { 勞動基準法: '勞動基準法', 勞基法: '勞動基準法', 勞工請假規則: '勞工請假規則', 請假規則: '勞工請假規則' };
+const OUR_LAWS: Readonly<Record<string, string>> = { 勞動基準法: '勞動基準法', 勞基法: '勞動基準法', 勞工請假規則: '勞工請假規則', 請假規則: '勞工請假規則', 最低工資法: '最低工資法' };
 const OTHER_LAWS = [
   '勞動基準法施行細則',
   '勞基法施行細則',
@@ -106,7 +106,6 @@ const OTHER_LAWS = [
   '勞工退休金條例',
   '勞工保險條例',
   '就業保險法',
-  '最低工資法',
   '性騷擾防治法',
   '民法',
   '團體協約法',

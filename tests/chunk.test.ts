@@ -129,6 +129,17 @@ describe('chunkLaw（fixtures 真實資料）', () => {
     expect(article?.content.split('\n')).toHaveLength(3);
   });
 
+  it('最低工資法：歐噴名稱帶日期註記，chunk 的法規名稱去掉註記；19 條、沒有章', () => {
+    const record = loadFixture('N0030028');
+    expect(record.LawName).toBe('最低工資法（112.12.27制定）');
+    const chunks = chunkLaw(record);
+    expect(chunks).toHaveLength(19);
+    expect(chunks.every((c) => c.lawName === '最低工資法' && c.chapter === null && c.partNo === 0)).toBe(true);
+    const article = chunks.find((c) => c.articleNo === '18');
+    expect(article?.searchText).toBe('最低工資法 第 18 條\n本法施行後，其他法規關於基本工資之規定，適用本法最低工資之規定。');
+    expect(article?.sourceUrl).toBe('https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=N0030028&flno=18');
+  });
+
   it('勞動基準法第 2 條依款切分：10 款各一個 chunk，本文仍是整條', () => {
     const parts = chunkLaw(loadFixture('N0030001')).filter((c) => c.articleNo === '2');
     expect(parts.map((c) => c.partNo)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);

@@ -2,7 +2,7 @@
 export interface LawSource {
   /** 法規代碼（法務部 pcode） */
   code: string;
-  /** 法規全名，必須與歐噴資料的 LawName 一致 */
+  /** 法規全名，必須與歐噴資料的 LawName 一致（去掉日期註記後，見 normalizeLawName） */
   name: string;
   /** 回答中可能出現的簡稱，例如「勞基法」；第一個是回答引用時要用的簡稱 */
   aliases: readonly string[];
@@ -11,6 +11,7 @@ export interface LawSource {
 export const LAWS: readonly LawSource[] = [
   { code: 'N0030001', name: '勞動基準法', aliases: ['勞基法'] },
   { code: 'N0030006', name: '勞工請假規則', aliases: [] },
+  { code: 'N0030028', name: '最低工資法', aliases: [] },
 ];
 
 /** 依全名或簡稱找法規。 */

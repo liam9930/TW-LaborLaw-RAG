@@ -69,7 +69,7 @@ describe('buildMolQuestions', () => {
     const result = buildMolQuestions(
       [
         entry('1', '2290', '依勞動基準法第24條加給。'),
-        entry('2', '2290', '依最低工資法第5條。'),
+        entry('2', '2290', '依就業服務法第5條。'),
         entry('3', '2320', '請向主管機關申訴。'),
         entry('4', '2290', '依函釋辦理。'),
         entry('7086', '2286', '勞動基準法第24條、第38條。'),

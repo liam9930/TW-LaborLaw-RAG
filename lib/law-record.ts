@@ -41,3 +41,11 @@ export function parseLawRecords(response: unknown): LawRecord[] {
     return record;
   });
 }
+
+/** 歐噴有些法規名稱後面帶有制定或修正日期，例如「最低工資法（112.12.27制定）」。 */
+const NAME_DATE_SUFFIX = /（\d+\.\d+\.\d+[^）]*）$/;
+
+/** 去掉法規名稱後面的日期註記，例如「最低工資法（112.12.27制定）」→「最低工資法」。沒有註記時原樣回傳。 */
+export function normalizeLawName(raw: string): string {
+  return raw.trim().replace(NAME_DATE_SUFFIX, '').trim();
+}

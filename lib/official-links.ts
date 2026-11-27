@@ -1,3 +1,5 @@
+import { LAWS } from '@/lib/laws';
+
 /**
  * 勞動部說明連結（PLAN.md §5.5）：只能來自人工整理的 data/official-links.json，
  * 只顯示連結，不把勞動部頁面的內容送進 LLM。
@@ -12,7 +14,7 @@ export interface OfficialLink {
 /** 條號鍵（例如「勞工請假規則:9-1」）→ 連結 */
 export type OfficialLinkTable = Readonly<Record<string, readonly OfficialLink[]>>;
 
-const KEY_PATTERN = /^(勞動基準法|勞工請假規則):\d+(?:-\d+)?$/;
+const KEY_PATTERN = new RegExp(`^(${LAWS.map((law) => law.name).join('|')}):\\d+(?:-\\d+)?$`);
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value);

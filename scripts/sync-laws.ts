@@ -10,6 +10,7 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { chunkLaw } from '@/lib/chunk';
 import { EMBEDDING_MODEL, embedDocuments, toPgVector } from '@/lib/embed';
+import { normalizeLawName } from '@/lib/law-record';
 import { LAWS } from '@/lib/laws';
 import { fetchLaw } from '@/lib/openfun';
 import { createAdminClient } from '@/lib/supabase';
@@ -58,7 +59,7 @@ async function main(): Promise<void> {
   const chunks: HashedChunk[] = [];
   for (const law of LAWS) {
     const { record, raw } = await fetchLaw(law.code, openfunToken);
-    if (record.LawName !== law.name) {
+    if (normalizeLawName(record.LawName) !== law.name) {
       throw new Error(`法規名稱不符：${law.code} 預期「${law.name}」，歐噴回傳「${record.LawName}」`);
     }
     if (record.LawAbandonNote.trim() !== '') {

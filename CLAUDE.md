@@ -16,7 +16,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 技術棧：Next.js 16（App Router）、React 19、Tailwind CSS 4、Supabase Postgres + pgvector、Vercel AI SDK、Vitest、部署在 Vercel。
 
-- 資料範圍：第一批是勞動基準法 + 勞工請假規則，之後再擴充其他勞動法規
+- 資料範圍：勞動基準法 + 勞工請假規則 + 最低工資法（2026-11-27 加入），之後再擴充其他勞動法規
 - 不做：勞動部函釋、判決、法律意見
 
 ## 開發進度
@@ -38,7 +38,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - 同步法規：`pnpm sync`（`scripts/sync-laws.ts`，用 tsx 執行，會讀 `.env.local`）／`pnpm sync --dry-run`（只比對，不呼叫 embedding、不寫資料庫）。會寫入遠端資料庫並花 Gemini 額度，正式執行前先跟使用者確認
 - 資料庫型別：`pnpm exec supabase gen types typescript --remote > lib/database.types.ts`（每次套用 migration 後重新產生）
 - 測試：`pnpm test`（Vitest 單元測試，不連資料庫；設定在 `vitest.config.mts`，測試檔放 `tests/**/*.test.ts`）／`pnpm test:watch`
-- 評測：`pnpm eval`（`vitest.eval.config.mts`，跑 `eval/**/*.eval.ts`；連真實資料庫、會呼叫 Gemini 花額度，跟 `pnpm test` 分開）／`pnpm eval answers` 只跑回答評測，`EVAL_MODELS=<模型>` 只跑指定模型，`EVAL_LABEL=<名稱>` 讓檢索評測的結果檔名加上這次改動的名稱。執行前先跟使用者確認
+- 評測：`pnpm eval`（`vitest.eval.config.mts`，跑 `eval/**/*.eval.ts`；連真實資料庫、會呼叫 Gemini 花額度，跟 `pnpm test` 分開）／`pnpm eval answers` 只跑回答評測，`EVAL_MODELS=<模型>` 只跑指定模型，`EVAL_LABEL=<名稱>` 讓檢索與回答評測的結果檔名加上這次改動的名稱（避免蓋掉前一次結果）。執行前先跟使用者確認
 - 評測題目：`pnpm eval:questions`（從勞動部常見問答重新產生 `eval/questions.json` 的勞動部題目，頁面快取在 `eval/.cache/`；`--offline` 只用快取，不連網）
 
 - Supabase CLI（專案開發套件，用 `pnpm exec supabase` 執行，已 link 到遠端專案；沒有本機 Docker stack，所以指令都要加 `--remote`）：

@@ -3,8 +3,9 @@
  *
  *   pnpm eval answers                                   比較全部候選模型
  *   EVAL_MODELS=gemini-3.5-flash-lite pnpm eval answers 只跑指定模型
+ *   EVAL_LABEL=min-wage-act pnpm eval answers           結果檔名加上這次改動的名稱，避免蓋掉前一次結果
  *
- * 每題只檢索一次，各模型用同一份條文回答，結果寫入 eval/results/<日期>-answers-vector.json。
+ * 每題只檢索一次，各模型用同一份條文回答，結果寫入 eval/results/<日期>-answers[-<EVAL_LABEL>].json。
  * 「內容正確性」程式抓不到，結果檔保留完整回答供人工抽查。
  */
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
@@ -68,7 +69,8 @@ it('回答品質：引用正確率、拒答正確率', async () => {
 
   // 2. 每個模型回答每一題；某個模型失敗（額度用完等）時保留已完成的題目並記錄錯誤，每跑完一個模型就寫一次結果檔
   const date = new Date().toISOString().slice(0, 10);
-  const file = `eval/results/${date}-answers-vector.json`;
+  const label = process.env.EVAL_LABEL ? `-${process.env.EVAL_LABEL.replace(/[^\w-]/g, '')}` : '';
+  const file = `eval/results/${date}-answers${label}.json`;
   await mkdir('eval/results', { recursive: true });
   const report = [];
   for (const model of models) {
