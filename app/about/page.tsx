@@ -1,0 +1,49 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { LAWS } from '@/lib/laws';
+
+export const metadata: Metadata = {
+  title: '使用說明｜台灣勞動法規問答',
+  description: '這個網站怎麼找條文、怎麼回答，以及使用上的限制。',
+};
+
+/** 說明頁（Server Component，靜態內容）。 */
+export default function AboutPage() {
+  return (
+    <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-4 pt-10 leading-7">
+      <h1 className="text-2xl font-semibold">使用說明</h1>
+
+      <section className="flex flex-col gap-2">
+        <h2 className="text-lg font-medium">這個網站做什麼</h2>
+        <p>用日常用語提問，系統會從勞動法規條文中找出相關條文，再根據這些條文回答。回答的每一句都會標出依據的條號，下方列出引用的條文卡片，可以點開法務部的原文。</p>
+        <p>目前收錄：{LAWS.map((law) => `《${law.name}》`).join('、')}的現行條文本文。</p>
+      </section>
+
+      <section className="flex flex-col gap-2">
+        <h2 className="text-lg font-medium">怎麼回答</h2>
+        <ol className="list-decimal pl-6">
+          <li>用問題的意思（向量）找出最相關的條文；問題裡提到條號（例如「第 38 條」）時，那一條一定排在最前面。</li>
+          <li>只把找到的幾條條文交給 AI，要求只根據這些條文回答、每一句標條號，條文沒寫的就說「依現有條文查不到」。</li>
+          <li>回答中的條號會再用程式檢查：不在這次找到的條文裡的，標示「無法驗證」，不會做成可點的標籤。</li>
+          <li>只輸入條號（例如「勞基法第 42 條」）時，直接顯示條文原文，不經過 AI。</li>
+        </ol>
+      </section>
+
+      <section className="flex flex-col gap-2">
+        <h2 className="text-lg font-medium">限制</h2>
+        <ul className="list-disc pl-6">
+          <li>只依法條本文，不含勞動部函釋、法院判決與實務見解，也不是法律意見。</li>
+          <li>AI 仍可能把條文意思講錯；請以卡片中的條文原文為準，重要事情請洽勞動部 1955 專線或各縣市勞工局。</li>
+          <li>每年公告的金額（例如最低工資）不在條文裡，卡片會附上勞動部的說明頁面。</li>
+          <li>多輪對話只參考最近 3 輪；每一輪都只根據這一輪找到的條文回答。</li>
+        </ul>
+      </section>
+
+      <p>
+        <Link href="/" className="underline underline-offset-2">
+          回到首頁提問
+        </Link>
+      </p>
+    </main>
+  );
+}

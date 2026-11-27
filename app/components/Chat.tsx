@@ -50,8 +50,8 @@ function AssistantMessage({ message }: { message: ChatUIMessage }) {
   );
 }
 
-/** 輸入框 + 對話區。 */
-export function Chat() {
+/** 輸入框 + 對話區。熱門問題清單由 Server Component 傳入，還沒有對話時顯示成按鈕。 */
+export function Chat({ popularQuestions }: { popularQuestions: readonly string[] }) {
   const [input, setInput] = useState('');
   const { messages, sendMessage, status, error } = useChat<ChatUIMessage>();
   const busy = status === 'submitted' || status === 'streaming';
@@ -60,12 +60,31 @@ export function Chat() {
     event.preventDefault();
     const question = input.trim();
     if (question === '' || busy) return;
-    void sendMessage({ text: question });
+    ask(question);
     setInput('');
+  }
+
+  function ask(question: string) {
+    if (busy) return;
+    void sendMessage({ text: question });
   }
 
   return (
     <section className="flex flex-1 flex-col gap-6">
+      {messages.length === 0 && popularQuestions.length > 0 && (
+        <div className="flex flex-col gap-2">
+          <h2 className="text-sm font-medium text-zinc-500 dark:text-zinc-400">熱門問題</h2>
+          <ul className="flex flex-wrap gap-2">
+            {popularQuestions.map((question) => (
+              <li key={question}>
+                <button type="button" onClick={() => ask(question)} className="rounded-full border border-zinc-300 px-3 py-1 text-sm hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-900">
+                  {question}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
       <ol className="flex flex-col gap-6" aria-live="polite">
         {messages.map((message) => {
           if (message.role === 'user') {
@@ -80,7 +99,8 @@ export function Chat() {
         {status === 'submitted' && <li className="text-sm text-zinc-500">查詢條文中…</li>}
       </ol>
 
-      {error && <p className="text-sm text-red-600 dark:text-red-400">系統暫時無法回答，請稍後再試。</p>}
+      {/* 被 Vercel Firewall 的每 IP 請求上限擋下時也會走到這裡（HTTP 429） */}
+      {error && <p className="text-sm text-red-600 dark:text-red-400">系統暫時無法回答，可能是短時間內提問太多次，請稍後再試。</p>}
 
       <form onSubmit={handleSubmit} className="sticky bottom-0 flex gap-2 bg-background py-4">
         <label htmlFor="question" className="sr-only">
