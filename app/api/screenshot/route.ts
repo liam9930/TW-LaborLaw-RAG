@@ -1,6 +1,6 @@
-import { generateText } from 'ai';
-import { chatModelSettings, SCREENSHOT_MODEL } from '@/lib/llm';
-import { buildScreenshotPrompt, normalizeExtraction, parseScreenshotRequest, SCREENSHOT_SYSTEM_PROMPT } from '@/lib/screenshot';
+import { SCREENSHOT_MODEL } from '@/lib/llm';
+import { parseScreenshotRequest } from '@/lib/screenshot';
+import { extractScreenshotQuestion } from '@/lib/screenshot-extract';
 import { logChatUsage, usageFields } from '@/lib/usage-log';
 
 /**
@@ -19,28 +19,14 @@ export async function POST(request: Request): Promise<Response> {
 
   const startedAt = Date.now();
   try {
-    const result = await generateText({
-      ...chatModelSettings(SCREENSHOT_MODEL),
-      system: SCREENSHOT_SYSTEM_PROMPT,
-      messages: [
-        {
-          role: 'user',
-          content: [
-            { type: 'text', text: buildScreenshotPrompt(parsed.note) },
-            // 只傳位元組，不傳網址，伺服器不會去下載任何外部檔案
-            { type: 'file', mediaType: parsed.image.mediaType, data: parsed.image.data },
-          ],
-        },
-      ],
-    });
-    const extraction = normalizeExtraction(result.text);
+    const { extraction, usage, finishReason } = await extractScreenshotQuestion(parsed.image, parsed.note);
     logChatUsage({
       kind: 'screenshot',
       reason: extraction.ok ? 'extracted' : 'no-question',
       model: SCREENSHOT_MODEL,
       articleCount: 0,
-      ...usageFields(result.totalUsage),
-      finishReason: result.finishReason,
+      ...usageFields(usage),
+      finishReason,
       durationMs: Date.now() - startedAt,
     });
     return Response.json(extraction.ok ? { question: extraction.question } : { reply: extraction.reply });
