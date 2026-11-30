@@ -11,7 +11,7 @@ import { existsSync } from 'node:fs';
 import { readFile, writeFile } from 'node:fs/promises';
 import { generateText } from 'ai';
 import { CANDIDATE_MODELS, CHAT_MODEL, chatModelSettings, type ChatModelId } from '@/lib/llm';
-import { parsePopularAnswers, POPULAR_QUESTIONS, type PopularAnswer } from '@/lib/popular';
+import { parsePopularAnswers, POPULAR_MODEL_OVERRIDES, POPULAR_QUESTIONS, type PopularAnswer } from '@/lib/popular';
 import { planAnswer } from '@/lib/rag';
 
 const OUTPUT_FILE = 'data/popular-answers.json';
@@ -24,9 +24,13 @@ const argValue = (name: string) => process.argv.find((arg) => arg.startsWith(`--
 async function main(): Promise<void> {
   process.loadEnvFile('.env.local');
   const only = argValue('only');
-  const modelArg = argValue('model') ?? CHAT_MODEL;
-  if (!(CANDIDATE_MODELS as readonly string[]).includes(modelArg)) throw new Error(`--model 只能是 ${CANDIDATE_MODELS.join(', ')}，收到 ${modelArg}`);
-  const model = modelArg as ChatModelId;
+  const modelArg = argValue('model');
+  const toModel = (id: string): ChatModelId => {
+    if (!(CANDIDATE_MODELS as readonly string[]).includes(id)) throw new Error(`模型只能是 ${CANDIDATE_MODELS.join(', ')}，收到 ${id}`);
+    return id as ChatModelId;
+  };
+  // --model 優先；沒指定時照 POPULAR_MODEL_OVERRIDES，其餘用線上模型
+  const modelFor = (question: string): ChatModelId => toModel(modelArg ?? POPULAR_MODEL_OVERRIDES[question] ?? CHAT_MODEL);
   if (only !== undefined && !POPULAR_QUESTIONS.includes(only)) throw new Error(`--only 不在熱門問題清單裡：${only}`);
 
   const previous = existsSync(OUTPUT_FILE) ? parsePopularAnswers(JSON.parse(await readFile(OUTPUT_FILE, 'utf8'))) : [];
@@ -38,6 +42,7 @@ async function main(): Promise<void> {
     if (plan.kind === 'direct') {
       generated.set(question, { question, answer: plan.reply, articles: plan.articles, model: null, generatedAt: new Date().toISOString() });
     } else {
+      const model = modelFor(question);
       const { text, totalUsage } = await generateText({ ...chatModelSettings(model), system: plan.system, prompt: plan.prompt });
       generated.set(question, { question, answer: text, articles: plan.articles, model, generatedAt: new Date().toISOString() });
       console.log(`  輸入 ${totalUsage.inputTokens ?? '?'}、輸出 ${totalUsage.outputTokens ?? '?'} tokens`);

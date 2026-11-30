@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import popularAnswersJson from '@/data/popular-answers.json';
-import { findPopularAnswer, parsePopularAnswers, POPULAR_QUESTIONS } from '@/lib/popular';
+import { CANDIDATE_MODELS } from '@/lib/llm';
+import { findPopularAnswer, parsePopularAnswers, POPULAR_MODEL_OVERRIDES, POPULAR_QUESTIONS } from '@/lib/popular';
 
 const article = { lawName: '勞動基準法', lawCode: 'N0030001', articleNo: '38', chapter: null, content: '特別休假…', sourceUrl: 'https://law.moj.gov.tw/', similarity: 0.8 };
 const answer = { question: '特休有幾天？', answer: '三日（勞基法第 38 條）。', articles: [article], model: 'gemini-3.5-flash-lite', generatedAt: '2026-11-27T00:00:00.000Z' };
@@ -29,5 +30,21 @@ describe('findPopularAnswer', () => {
   it('問題完全相同（忽略前後空白）才算', () => {
     expect(findPopularAnswer([answer], '  特休有幾天？ ')).toBe(answer);
     expect(findPopularAnswer([answer], '特休有幾天')).toBeUndefined();
+  });
+});
+
+describe('POPULAR_MODEL_OVERRIDES', () => {
+  it('只列熱門問題清單裡的題目，模型是候選模型之一', () => {
+    for (const [question, model] of Object.entries(POPULAR_MODEL_OVERRIDES)) {
+      expect(POPULAR_QUESTIONS).toContain(question);
+      expect(CANDIDATE_MODELS).toContain(model);
+    }
+  });
+
+  it('預先產生的回答與指定的模型一致', () => {
+    for (const answer of parsePopularAnswers(popularAnswersJson)) {
+      const override = POPULAR_MODEL_OVERRIDES[answer.question];
+      if (override && answer.model !== null) expect(answer.model).toBe(override);
+    }
   });
 });

@@ -13,6 +13,16 @@ export const POPULAR_QUESTIONS: readonly string[] = [
   '被資遣可以拿多少資遣費？',
 ];
 
+/**
+ * 個別題目固定使用的模型（使用者審閱後決定）。pnpm popular 沒有指定 --model 時照這裡；沒列的用線上模型。
+ * 2026-11-27：「老闆要我加班可以拒絕嗎？」用 Flash-Lite 只答第 42 條，改用 3.8 Flash（補上第 5、32 條）。
+ * 2026-11-30：「請病假會被扣全勤獎金嗎？」Flash-Lite 把第 9 條第 2 項講錯，改用 3.8 Flash。
+ */
+export const POPULAR_MODEL_OVERRIDES: Readonly<Record<string, string>> = {
+  '老闆要我加班可以拒絕嗎？': 'gemini-3.8-flash',
+  '請病假會被扣全勤獎金嗎？': 'gemini-3.8-flash',
+};
+
 export interface PopularAnswer {
   question: string;
   answer: string;
