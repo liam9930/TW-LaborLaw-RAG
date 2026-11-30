@@ -6,7 +6,7 @@ export interface ParsedArticle {
   articleNo: string;
   /** 在原文中的順序（從 1 開始，刪除的條文也佔一個位置） */
   articleOrder: number;
-  /** 所屬章（與節），例如「第 四 章 工作時間、休息、休假」；沒有分章的法規為 null */
+  /** 所屬章（與節、款），例如「第 四 章 工作時間、休息、休假」；沒有分章的法規為 null */
   chapter: string | null;
   /** 條文本文（不含「第 X 條」開頭），項與項之間用 \n 分隔 */
   content: string;
@@ -61,7 +61,8 @@ export function splitClauses(content: string): SplitClauses {
 }
 
 const ARTICLE_PATTERN = /^第 (\d+(?:-\d+)?) 條 ([\s\S]*)$/;
-const HEADING_PATTERN = /^\s+(第\s*\S+\s*(編|章|節)\s*.*)$/;
+/** 章節標題：編、章、節，以及節底下的「款」（例如勞工職業災害保險及保護法 第 二 章 → 第 四 節 → 第 一 款）。條文裡的「一、」款號沒有開頭空白，不會被當成標題。 */
+const HEADING_PATTERN = /^\s+(第\s*\S+\s*(編|章|節|款)\s*.*)$/;
 const DELETED_CONTENT = '（刪除）';
 
 /**
@@ -104,6 +105,7 @@ export function parseArticles(lawArticles: string): ParsedArticle[] {
   const articles: ParsedArticle[] = [];
   let chapter: string | null = null;
   let section: string | null = null;
+  let subsection: string | null = null;
   let order = 0;
 
   for (const block of splitBlocks(lawArticles)) {
@@ -113,11 +115,15 @@ export function parseArticles(lawArticles: string): ParsedArticle[] {
     if (heading) {
       const title = normalizeHeading(heading[1]);
       const level = heading[2];
-      if (level === '節') {
+      if (level === '款') {
+        subsection = title;
+      } else if (level === '節') {
         section = title;
+        subsection = null;
       } else {
         chapter = title;
         section = null;
+        subsection = null;
       }
       continue;
     }
@@ -132,7 +138,7 @@ export function parseArticles(lawArticles: string): ParsedArticle[] {
     articles.push({
       articleNo: article[1],
       articleOrder: order,
-      chapter: [chapter, section].filter((part): part is string => part !== null).join(' ') || null,
+      chapter: [chapter, section, subsection].filter((part): part is string => part !== null).join(' ') || null,
       content,
       deleted: content === DELETED_CONTENT,
     });

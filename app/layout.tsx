@@ -15,7 +15,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: '台灣勞動法規問答',
-  description: '用日常用語查詢勞動基準法、勞工請假規則與最低工資法，回答每一句都附上條號。',
+  description: '用日常用語查詢勞基法、請假、性別平等工作、勞保、就保、勞退、職災保險等勞動法規，回答每一句都附上條號。',
 };
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {

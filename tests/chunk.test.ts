@@ -50,6 +50,15 @@ describe('parseArticles（合成資料）', () => {
   });
 });
 
+describe('parseArticles：款層級標題（合成資料）', () => {
+  it('章 → 節 → 款依序組成章節；新的章清掉節與款', () => {
+    const text = ['第 一 章 總則', '第 1 條 甲', '   第 二 章 給付', '      第 一 節 保險給付', '         第 一 款 總則', '第 2 條 乙', '   第 三 章 附則', '第 3 條 丙']
+      .join('\n')
+      .replace('第 一 章', '   第 一 章');
+    expect(parseArticles(text).map((a) => a.chapter)).toEqual(['第 一 章 總則', '第 二 章 給付 第 一 節 保險給付 第 一 款 總則', '第 三 章 附則']);
+  });
+});
+
 describe('formatLawDate', () => {
   it('YYYYMMDD 轉成 YYYY-MM-DD', () => {
     expect(formatLawDate('20240731')).toBe('2024-07-31');
@@ -153,6 +162,39 @@ describe('chunkLaw（fixtures 真實資料）', () => {
   it('其他條文不切分，款次為 0', () => {
     const chunks = chunkLaw(loadFixture('N0030001')).filter((c) => c.articleNo !== '2');
     expect(chunks.every((c) => c.partNo === 0)).toBe(true);
+  });
+
+  // 第 6 步加入的法規（2026-11-27 抓取的歐噴資料）
+  it.each([
+    ['N0030002', '勞動基準法施行細則', 63, ['4-1', '8', '14', '23', '28', '48', '49']],
+    ['N0030014', '性別平等工作法', 49, ['22']],
+    ['N0050031', '勞工職業災害保險及保護法', 109, []],
+    ['N0050001', '勞工保險條例', 97, ['21', '21-1', '38', '47', '60', '61', '75']],
+    ['N0050021', '就業保險法', 47, []],
+    ['N0030020', '勞工退休金條例', 67, ['22', '47']],
+  ])('%s %s：%i 條，排除刪除的條文 %j', (code, lawName, count, deleted) => {
+    const record = loadFixture(code);
+    const chunks = chunkLaw(record);
+    expect(chunks).toHaveLength(count);
+    expect(chunks.every((c) => c.lawName === lawName && c.lawCode === code && c.partNo === 0)).toBe(true);
+    expect(
+      parseArticles(record.LawArticles)
+        .filter((a) => a.deleted)
+        .map((a) => a.articleNo),
+    ).toEqual(deleted);
+    const keys = chunks.map((c) => c.articleNo);
+    expect(new Set(keys).size).toBe(keys.length);
+  });
+
+  it('勞工職業災害保險及保護法：章 → 節 → 款三層標題，換節時清掉款', () => {
+    const chunks = chunkLaw(loadFixture('N0050031'));
+    const chapterOf = (no: string) => chunks.find((c) => c.articleNo === no)?.chapter;
+    expect(chapterOf('26')).toBe('第 二 章 職業災害保險 第 四 節 保險給付 第 一 款 總則');
+    expect(chapterOf('42')).toBe('第 二 章 職業災害保險 第 四 節 保險給付 第 三 款 傷病給付');
+    expect(chunks.find((c) => c.articleNo === '42')?.searchText.startsWith('勞工職業災害保險及保護法 第 42 條 第 二 章 職業災害保險 第 四 節 保險給付 第 三 款 傷病給付\n')).toBe(true);
+    const afterBenefits = chunks.filter((c) => c.chapter?.startsWith('第 二 章 職業災害保險 第 五 節'));
+    expect(afterBenefits.length).toBeGreaterThan(0);
+    expect(afterBenefits.every((c) => !c.chapter?.includes('款'))).toBe(true);
   });
 });
 
