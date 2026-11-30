@@ -1,6 +1,9 @@
-import { parseArticleOnlyQuery } from '@/lib/article-ref';
+import { articleKey, parseArticleOnlyQuery } from '@/lib/article-ref';
+import { isLongQuestion } from '@/lib/chat-request';
 import type { RetrievedArticle } from '@/lib/chat-types';
 import { citationName, findLaw, LAWS } from '@/lib/laws';
+import { selectPenalties, wantsPenalties } from '@/lib/penalties';
+import { PENALTY_INDEX } from '@/lib/penalties-data';
 import { buildSystemPrompt, buildUserPrompt, formatAmbiguousArticleReply, formatArticleReply, NOT_FOUND_PHRASE, NOT_FOUND_REPLY } from '@/lib/prompt';
 import { findArticle, retrieve } from '@/lib/retrieve';
 import { RETRIEVAL_SETTINGS } from '@/lib/retrieval-settings';
@@ -47,5 +50,26 @@ export async function planAnswer(question: string, options: PlanOptions = {}): P
     return { kind: 'direct', reason: 'not-found', articles: [], reply: NOT_FOUND_REPLY };
   }
 
+  // 3. 長問題或問到合不合法時，補上檢索結果對應的罰則條文（PLAN.md §8 第 8 步）
+  if (wantsPenalties(question, isLongQuestion(question))) {
+    const penaltyKeys = selectPenalties(
+      articles.map((article) => articleKey(article.lawName, article.articleNo)),
+      PENALTY_INDEX,
+    );
+    articles = [...articles, ...(await fetchArticlesByKey(penaltyKeys))];
+  }
+
   return { kind: 'llm', articles, system: buildSystemPrompt(), prompt: buildUserPrompt(question, articles) };
+}
+
+/** 依 articleKey（「勞動基準法:79」）取出條文。 */
+async function fetchArticlesByKey(keys: readonly string[]): Promise<RetrievedArticle[]> {
+  const found = await Promise.all(
+    keys.map(async (key) => {
+      const [lawName, articleNo] = key.split(':');
+      const law = findLaw(lawName);
+      return law ? (await findArticle(law, articleNo)).slice(0, 1) : [];
+    }),
+  );
+  return found.flat();
 }

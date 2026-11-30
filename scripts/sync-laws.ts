@@ -15,6 +15,7 @@ import { LAWS } from '@/lib/laws';
 import { fetchLaw } from '@/lib/openfun';
 import { createAdminClient } from '@/lib/supabase';
 import { planSync, splitIntoBatches, withHash, type ExistingArticle, type HashedChunk } from '@/lib/sync-plan';
+import { PENALTIES_FILE, writePenaltyIndex } from './build-penalties';
 
 const RAW_DIR = 'data/raw';
 const TABLE = 'law_articles';
@@ -71,6 +72,9 @@ async function main(): Promise<void> {
     console.log(`抓取 ${law.name}（${law.code}）：${articleCount} 條、${lawChunks.length} 個 chunk，最後異動 ${lawChunks[0]?.lawModifiedAt ?? '未知'}`);
     chunks.push(...lawChunks);
   }
+
+  // 罰則對照表跟著條文更新（不連網、不花額度，--dry-run 也會更新）
+  console.log(`更新 ${PENALTIES_FILE}：${await writePenaltyIndex(chunks)} 條條文有對應的罰則`);
 
   // 2. 讀取資料庫現況（只讀這次同步的法規）
   const lawCodes = LAWS.map((law) => law.code);

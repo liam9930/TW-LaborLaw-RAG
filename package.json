@@ -15,6 +15,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "sync": "tsx scripts/sync-laws.ts",
+    "penalties": "tsx scripts/build-penalties.ts",
     "eval": "vitest run --config vitest.eval.config.mts",
     "eval:questions": "tsx eval/tools/build-mol-questions.ts",
     "eval:screenshots": "tsx eval/tools/render-screenshots.ts",
