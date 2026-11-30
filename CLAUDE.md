@@ -16,12 +16,12 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 技術棧：Next.js 16（App Router）、React 19、Tailwind CSS 4、Supabase Postgres + pgvector、Vercel AI SDK、Vitest、部署在 Vercel。
 
-- 資料範圍：勞動基準法 + 勞工請假規則 + 最低工資法（2026-11-27 加入），之後再擴充其他勞動法規
+- 資料範圍：勞動基準法、勞工請假規則、最低工資法，以及 2026-11-30 加入的勞基法施行細則、性別平等工作法、勞工職業災害保險及保護法、勞工保險條例、就業保險法、勞工退休金條例（清單在 `lib/laws.ts`）；之後再擴充要先跟使用者確認
 - 不做：勞動部函釋、判決、法律意見
 
 ## 開發進度
 
-依 PLAN.md §8「進行順序與完成條件」依序進行（目前：第 1–5 步都已完成，已部署到 https://tw-labor-law-rag-s7fr.vercel.app ；之後的擴充（例如更多法規）要先跟使用者確認），不要跳步驟做後面的功能。完成一個項目就在 PLAN.md 打勾；一步的「完成條件」達成才進下一步。
+依 PLAN.md §8「進行順序與完成條件」依序進行（目前：第 1–5 步都已完成，已部署到 https://tw-labor-law-rag-s7fr.vercel.app ；進行中：第 6 步「擴充法規」（PLAN §8）），不要跳步驟做後面的功能。完成一個項目就在 PLAN.md 打勾；一步的「完成條件」達成才進下一步。
 
 §9 已決定：供應商用 Google Gemini（LLM 先用 Gemini 3.5 Flash-Lite，embedding 輸出維度 1536）。§9「待決定」裡的事項（中文關鍵字檢索方案、法規擴充範圍…）以及要更換已決定的模型，都要先跟使用者確認，不要自己決定後直接寫進程式。
 
