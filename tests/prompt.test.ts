@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { buildSystemPrompt, buildUserPrompt, formatArticle, formatArticleReply, NOT_FOUND_PHRASE, NOT_FOUND_REPLY, type PromptArticle } from '@/lib/prompt';
+import { parseArticleOnlyQuery } from '@/lib/article-ref';
+import { findCitations } from '@/lib/citations';
+import { LAWS } from '@/lib/laws';
+import { buildSystemPrompt, buildUserPrompt, formatAmbiguousArticleReply, formatArticle, formatArticleReply, NOT_FOUND_PHRASE, NOT_FOUND_REPLY, type PromptArticle } from '@/lib/prompt';
 
 const article32: PromptArticle = { lawName: '勞動基準法', articleNo: '32', chapter: '第 四 章 工作時間、休息、休假', content: '雇主有使勞工在正常工作時間以外工作之必要者…' };
 const article9_1: PromptArticle = { lawName: '勞工請假規則', articleNo: '9-1', chapter: null, content: '雇主不得因勞工請普通傷病假…' };
@@ -21,6 +24,8 @@ describe('buildSystemPrompt', () => {
   it('列出每部法規引用時的簡稱', () => {
     expect(prompt).toContain('勞動基準法：寫成「勞基法」');
     expect(prompt).toContain('勞工請假規則：寫成「勞工請假規則」');
+    expect(prompt).toContain('勞工職業災害保險及保護法：寫成「災保法」');
+    expect(prompt).toContain('性別平等工作法：寫成「性別平等工作法」');
   });
 });
 
@@ -47,6 +52,17 @@ describe('formatArticleReply', () => {
 describe('NOT_FOUND_REPLY', () => {
   it('以拒答字句開頭，並說明收錄範圍', () => {
     expect(NOT_FOUND_REPLY.startsWith(NOT_FOUND_PHRASE)).toBe(true);
-    expect(NOT_FOUND_REPLY).toContain('《勞動基準法》、《勞工請假規則》');
+    for (const law of LAWS) expect(NOT_FOUND_REPLY).toContain(`《${law.name}》`);
+  });
+});
+
+describe('formatAmbiguousArticleReply', () => {
+  it('列出有這一條的法規，並示範怎麼寫法規名稱', () => {
+    const reply = formatAmbiguousArticleReply('9', ['勞動基準法', '勞工請假規則'], '勞基法');
+    expect(reply).toBe('條號 9 在 2 部法規都有：《勞動基準法》、《勞工請假規則》。請在條號前寫出法規名稱再查一次，例如「勞基法 9」。');
+    // 不能被引用檢查當成條號（否則前端會顯示「無法驗證」）
+    expect(findCitations(reply, new Set())).toEqual([]);
+    // 示範的寫法要能被條號直查解析
+    expect(parseArticleOnlyQuery('勞基法 9')?.law?.name).toBe('勞動基準法');
   });
 });

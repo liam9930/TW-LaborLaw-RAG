@@ -55,8 +55,17 @@ export async function findArticle(law: LawSource | null, articleNo: string): Pro
   return firstPerLaw.map((row) => toArticle(row, null));
 }
 
+/**
+ * 條號精確比對。問題沒寫法規、而且不只一部法規有這一條時（例如「第 9 條是什麼意思」）不算精確比對，
+ * 交給向量檢索判斷是哪一部，避免把每部法規的同號條文都排在最前面。
+ */
 async function findArticles(refs: readonly ArticleRef[]): Promise<RetrievedArticle[]> {
-  const results = await Promise.all(refs.map((ref) => findArticle(ref.law, ref.articleNo)));
+  const results = await Promise.all(
+    refs.map(async (ref) => {
+      const found = await findArticle(ref.law, ref.articleNo);
+      return ref.law === null && found.length > 1 ? [] : found;
+    }),
+  );
   return results.flat();
 }
 

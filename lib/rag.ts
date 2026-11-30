@@ -1,13 +1,13 @@
 import { parseArticleOnlyQuery } from '@/lib/article-ref';
 import type { RetrievedArticle } from '@/lib/chat-types';
-import { LAWS } from '@/lib/laws';
-import { buildSystemPrompt, buildUserPrompt, formatArticleReply, NOT_FOUND_PHRASE, NOT_FOUND_REPLY } from '@/lib/prompt';
+import { citationName, findLaw, LAWS } from '@/lib/laws';
+import { buildSystemPrompt, buildUserPrompt, formatAmbiguousArticleReply, formatArticleReply, NOT_FOUND_PHRASE, NOT_FOUND_REPLY } from '@/lib/prompt';
 import { findArticle, retrieve } from '@/lib/retrieve';
 import { RETRIEVAL_SETTINGS } from '@/lib/retrieval-settings';
 
 /** 回答方式：直接回覆（條號直查、查不到）不呼叫 LLM；其餘把條文和問題交給 LLM。 */
 export type AnswerPlan =
-  | { kind: 'direct'; reason: 'article-lookup' | 'article-missing' | 'not-found' | 'popular'; articles: RetrievedArticle[]; reply: string }
+  | { kind: 'direct'; reason: 'article-lookup' | 'article-ambiguous' | 'article-missing' | 'not-found' | 'popular'; articles: RetrievedArticle[]; reply: string }
   | { kind: 'llm'; articles: RetrievedArticle[]; system: string; prompt: string };
 
 export interface PlanOptions {
@@ -21,6 +21,16 @@ export async function planAnswer(question: string, options: PlanOptions = {}): P
   const articleQuery = parseArticleOnlyQuery(question);
   if (articleQuery) {
     const articles = await findArticle(articleQuery.law, articleQuery.articleNo);
+    // 沒寫法規、又不只一部法規有這一條：請使用者補上法規名稱，不猜是哪一部
+    if (articleQuery.law === null && articles.length > 1) {
+      const example = findLaw(articles[0].lawName);
+      const reply = formatAmbiguousArticleReply(
+        articleQuery.articleNo,
+        articles.map((article) => article.lawName),
+        example ? citationName(example) : articles[0].lawName,
+      );
+      return { kind: 'direct', reason: 'article-ambiguous', articles: [], reply };
+    }
     if (articles.length > 0) {
       return { kind: 'direct', reason: 'article-lookup', articles, reply: formatArticleReply(articles) };
     }

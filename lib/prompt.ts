@@ -50,3 +50,12 @@ export function buildUserPrompt(question: string, articles: readonly PromptArtic
 export function formatArticleReply(articles: readonly PromptArticle[]): string {
   return articles.map((article) => `${article.lawName} 第 ${article.articleNo} 條\n${article.content}`).join('\n\n');
 }
+
+/**
+ * 只輸入條號、沒寫法規，而且不只一部法規有這一條時的回覆（PLAN.md §8 第 6 步，2026-11-30 決定）：
+ * 不直接回條文，請使用者補上法規名稱。lawNames 依收錄順序排列。
+ */
+export function formatAmbiguousArticleReply(articleNo: string, lawNames: readonly string[], exampleCitation: string): string {
+  // 不寫成「第 X 條」，避免被引用檢查當成條號、在前端顯示成「無法驗證」
+  return `條號 ${articleNo} 在 ${lawNames.length} 部法規都有：${lawNames.map((name) => `《${name}》`).join('、')}。請在條號前寫出法規名稱再查一次，例如「${exampleCitation} ${articleNo}」。`;
+}
