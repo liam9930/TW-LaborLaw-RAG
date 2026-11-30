@@ -1,6 +1,17 @@
 /** 問題長度上限：避免過長的輸入浪費 token。 */
 export const MAX_QUESTION_LENGTH = 500;
 
+/**
+ * 問題字數超過這個數字算「描述情況的長問題」：回答改用 3.8 Flash、prompt 加上逐一說明的提醒（PLAN.md §8 第 7 步）。
+ * 2026-11-30 回答評測：門檻 50 時，剛好 50 字的兩題情境題交給 Flash-Lite 都整題拒答，改成 40。
+ * 評測集的口語版問題只有 4% 超過 40 字，勞動部原問法是 35%；截圖整理出的問題通常超過 80 字。
+ */
+export const LONG_QUESTION_LENGTH = 40;
+
+export function isLongQuestion(question: string): boolean {
+  return question.trim().length > LONG_QUESTION_LENGTH;
+}
+
 export type QuestionResult = { ok: true; question: string } | { ok: false; error: string };
 
 /** 多輪對話只保留最近幾輪（PLAN.md §5.4）；一輪 = 一則使用者訊息 + 一則回答。 */

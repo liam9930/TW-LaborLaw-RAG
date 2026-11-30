@@ -2,7 +2,7 @@ import type { LanguageModelUsage } from 'ai';
 
 /** 一次提問的用量紀錄（PLAN.md §5.4）。只記數字，不記錄使用者的問題內容。 */
 export interface ChatUsageLog {
-  kind: 'llm' | 'direct';
+  kind: 'llm' | 'direct' | 'screenshot';
   reason?: string;
   model?: string;
   articleCount: number;

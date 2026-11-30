@@ -9,6 +9,7 @@ import { MAX_QUESTION_LENGTH } from '@/lib/chat-request';
 import { findCitations } from '@/lib/citations';
 import { AnswerText } from './AnswerText';
 import { CitationCard } from './CitationCard';
+import { ScreenshotUpload } from './ScreenshotUpload';
 
 function messageText(message: ChatUIMessage): string {
   return message.parts
@@ -102,21 +103,32 @@ export function Chat({ popularQuestions }: { popularQuestions: readonly string[]
       {/* 被 Vercel Firewall 的每 IP 請求上限擋下時也會走到這裡（HTTP 429） */}
       {error && <p className="text-sm text-red-600 dark:text-red-400">系統暫時無法回答，可能是短時間內提問太多次，請稍後再試。</p>}
 
-      <form onSubmit={handleSubmit} className="sticky bottom-0 flex gap-2 bg-background py-4">
-        <label htmlFor="question" className="sr-only">
-          輸入問題
-        </label>
-        <input
-          id="question"
-          value={input}
-          onChange={(event) => setInput(event.currentTarget.value)}
-          maxLength={MAX_QUESTION_LENGTH}
-          placeholder="例如：老闆要我加班可以拒絕嗎？或輸入「勞基法第 42 條」"
-          className="flex-1 rounded-xl border border-zinc-300 px-4 py-2 dark:border-zinc-700 dark:bg-zinc-900"
-        />
-        <button type="submit" disabled={busy || input.trim() === ''} className="rounded-xl bg-zinc-900 px-4 py-2 text-white disabled:opacity-40 dark:bg-zinc-100 dark:text-zinc-900">
-          送出
-        </button>
+      <form onSubmit={handleSubmit} className="sticky bottom-0 flex flex-col gap-1 bg-background py-4">
+        <div className="relative flex gap-2">
+          <label htmlFor="question" className="sr-only">
+            輸入問題
+          </label>
+          <input
+            id="question"
+            value={input}
+            onChange={(event) => setInput(event.currentTarget.value)}
+            maxLength={MAX_QUESTION_LENGTH}
+            placeholder="例如：老闆要我加班可以拒絕嗎？或輸入「勞基法第 42 條」"
+            className="min-w-0 flex-1 rounded-xl border border-zinc-300 px-4 py-2 dark:border-zinc-700 dark:bg-zinc-900"
+          />
+          <ScreenshotUpload
+            note={input}
+            disabled={busy}
+            onConfirm={(question) => {
+              ask(question);
+              setInput('');
+            }}
+          />
+          <button type="submit" disabled={busy || input.trim() === ''} className="rounded-xl bg-zinc-900 px-4 py-2 text-white disabled:opacity-40 dark:bg-zinc-100 dark:text-zinc-900">
+            送出
+          </button>
+        </div>
+        <p className="text-xs text-zinc-500">也可以按「截圖」上傳對話或公告的截圖，輸入框的文字會當作補充說明；上傳前請先遮住姓名、電話等個人資料。</p>
       </form>
     </section>
   );

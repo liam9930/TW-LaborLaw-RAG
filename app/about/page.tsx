@@ -30,6 +30,15 @@ export default function AboutPage() {
       </section>
 
       <section className="flex flex-col gap-2">
+        <h2 className="text-lg font-medium">用截圖提問</h2>
+        <ol className="list-decimal pl-6">
+          <li>按輸入框旁的「截圖」，上傳一張 PNG、JPG 或 WebP 圖片，例如和主管的對話、公司公告、班表；輸入框裡的文字會當作補充說明。</li>
+          <li>AI 只負責把截圖整理成一段文字問題，不回答法律問題。整理好的文字會先給你確認，可以修改，按「用這段文字提問」才開始查條文、回答。</li>
+          <li>截圖只用來整理問題：圖片在瀏覽器縮小後送出，伺服器不保存、不寫進紀錄。圖片仍會送到 Google Gemini 處理，上傳前請先遮住姓名、電話、薪資帳號等個人資料。</li>
+        </ol>
+      </section>
+
+      <section className="flex flex-col gap-2">
         <h2 className="text-lg font-medium">限制</h2>
         <ul className="list-disc pl-6">
           <li>只依法條本文，不含勞動部函釋、法院判決與實務見解，也不是法律意見。</li>

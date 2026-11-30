@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { extractHistory, extractQuestion, MAX_HISTORY_MESSAGE_LENGTH, MAX_QUESTION_LENGTH } from '@/lib/chat-request';
+import { extractHistory, extractQuestion, isLongQuestion, LONG_QUESTION_LENGTH, MAX_HISTORY_MESSAGE_LENGTH, MAX_QUESTION_LENGTH } from '@/lib/chat-request';
 
 const userMessage = (...texts: string[]) => ({ id: 'u1', role: 'user', parts: texts.map((text) => ({ type: 'text', text })) });
 
@@ -71,5 +71,13 @@ describe('extractHistory', () => {
   it('沒有歷史或格式不符時回傳空陣列', () => {
     expect(extractHistory({ messages: [userMessage('第一題')] })).toEqual([]);
     expect(extractHistory(null)).toEqual([]);
+  });
+});
+
+describe('isLongQuestion', () => {
+  it('超過 LONG_QUESTION_LENGTH 字才算長問題，前後空白不算', () => {
+    expect(isLongQuestion('字'.repeat(LONG_QUESTION_LENGTH))).toBe(false);
+    expect(isLongQuestion(`  ${'字'.repeat(LONG_QUESTION_LENGTH)}  `)).toBe(false);
+    expect(isLongQuestion('字'.repeat(LONG_QUESTION_LENGTH + 1))).toBe(true);
   });
 });

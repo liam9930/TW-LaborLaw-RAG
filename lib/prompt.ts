@@ -1,3 +1,4 @@
+import { isLongQuestion } from '@/lib/chat-request';
 import { citationName, LAWS } from '@/lib/laws';
 
 /** 送進 prompt 或直接回給使用者的條文。 */
@@ -41,9 +42,15 @@ export function formatArticle(article: PromptArticle): string {
   return `${header}\n${article.content}`;
 }
 
-/** 使用者訊息：這一輪檢索到的條文 + 問題。 */
+/**
+ * 描述情況的長問題（isLongQuestion）才加在問題後面的提醒（PLAN.md §8 第 7 步）。3.8 Flash 與 Flash-Lite 都常只回答最後一個問句；
+ * 短問題加了反而會在回答後面多一句「依現有條文查不到其他做法」，所以只給長問題（2026-11-30 回答評測）。
+ */
+export const ANSWER_REMINDER = `（使用者描述了一段情況。除了回答最後的問句，也要把情況裡提到的每一種做法，例如把請假和考績、獎金、升遷掛鉤，或要求提出證明，對照條文逐一說明；條文沒有寫到的做法就說「${NOT_FOUND_PHRASE}」。）`;
+
+/** 使用者訊息：這一輪檢索到的條文 + 問題；長問題後面再加提醒。 */
 export function buildUserPrompt(question: string, articles: readonly PromptArticle[]): string {
-  return `條文：\n${articles.map(formatArticle).join('\n\n')}\n\n問題：\n${question.trim()}`;
+  return `條文：\n${articles.map(formatArticle).join('\n\n')}\n\n問題：\n${question.trim()}${isLongQuestion(question) ? `\n\n${ANSWER_REMINDER}` : ''}`;
 }
 
 /** 只輸入條號時，直接回覆條文原文（不呼叫 LLM，PLAN.md §5.4）。 */

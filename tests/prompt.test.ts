@@ -2,7 +2,17 @@ import { describe, expect, it } from 'vitest';
 import { parseArticleOnlyQuery } from '@/lib/article-ref';
 import { findCitations } from '@/lib/citations';
 import { LAWS } from '@/lib/laws';
-import { buildSystemPrompt, buildUserPrompt, formatAmbiguousArticleReply, formatArticle, formatArticleReply, NOT_FOUND_PHRASE, NOT_FOUND_REPLY, type PromptArticle } from '@/lib/prompt';
+import {
+  ANSWER_REMINDER,
+  buildSystemPrompt,
+  buildUserPrompt,
+  formatAmbiguousArticleReply,
+  formatArticle,
+  formatArticleReply,
+  NOT_FOUND_PHRASE,
+  NOT_FOUND_REPLY,
+  type PromptArticle,
+} from '@/lib/prompt';
 
 const article32: PromptArticle = { lawName: '勞動基準法', articleNo: '32', chapter: '第 四 章 工作時間、休息、休假', content: '雇主有使勞工在正常工作時間以外工作之必要者…' };
 const article9_1: PromptArticle = { lawName: '勞工請假規則', articleNo: '9-1', chapter: null, content: '雇主不得因勞工請普通傷病假…' };
@@ -40,6 +50,12 @@ describe('formatArticle / buildUserPrompt', () => {
     expect(prompt).toMatch(/^條文：\n\[勞動基準法 第 32 條\]/);
     expect(prompt).toContain('[勞工請假規則 第 9-1 條]');
     expect(prompt.endsWith('問題：\n可以拒絕加班嗎')).toBe(true);
+  });
+
+  it('描述情況的長問題後面加上逐一說明的提醒', () => {
+    const question = '人資在群組說出缺勤會跟績效、升遷掛鉤，還說病假太多的話以後每次請病假都要附證明，公司可以規定每次請病假都要提供證明嗎？';
+    expect(buildUserPrompt(question, [article9_1]).endsWith(`問題：\n${question}\n\n${ANSWER_REMINDER}`)).toBe(true);
+    expect(buildUserPrompt('可以拒絕加班嗎', [article9_1])).not.toContain(ANSWER_REMINDER);
   });
 });
 
