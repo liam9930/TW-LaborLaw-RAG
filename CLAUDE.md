@@ -32,7 +32,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - 開發：`pnpm dev`（http://localhost:4000）
 - 建置 / 啟動：`pnpm build` / `pnpm start`（http://localhost:4001）
 - Lint：`pnpm lint`（ESLint 9 flat config，`eslint-config-next` + `eslint-config-prettier`）
-- 型別檢查：`pnpm typecheck`（即 `tsc --noEmit`）
+- 型別檢查：`pnpm typecheck`（即 `next typegen && tsc --noEmit`；`LayoutProps`、`PageProps` 這類全域型別由 Next 產生在 `.next/types`，CI 是全新環境，要先跑 `next typegen`）
 - 格式化：`pnpm format`（寫入）／`pnpm format:check`（只檢查）；Prettier 設定在 `.prettierrc`（單引號、`printWidth` 200、`prettier-plugin-tailwindcss` 排序 class）
 - CSS Lint：`pnpm lint:style`（Stylelint，設定在 `.stylelintrc.json`）
 - 同步法規：`pnpm sync`（`scripts/sync-laws.ts`，用 tsx 執行，會讀 `.env.local`）／`pnpm sync --dry-run`（只比對，不呼叫 embedding、不寫資料庫）。會寫入遠端資料庫並花 Gemini 額度，正式執行前先跟使用者確認

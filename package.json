@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start -p 4001",
     "lint": "eslint",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "next typegen && tsc --noEmit",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "lint:style": "stylelint \"**/*.css\"",
