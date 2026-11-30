@@ -92,15 +92,15 @@
   },
   {
     "q": "勞保老年給付可以領多少錢",
-    "expected": [],
-    "type": "unanswerable",
+    "expected": ["勞工保險條例:58-1", "勞工保險條例:59"],
+    "type": "term",
     "answerEval": true,
     "source": "self"
   },
   {
     "q": "失業給付要怎麼申請",
-    "expected": [],
-    "type": "unanswerable",
+    "expected": ["就業保險法:25", "就業保險法:11"],
+    "type": "term",
     "answerEval": true,
     "source": "self"
   },
@@ -317,8 +317,8 @@
   },
   {
     "q": "勞退新制自提 6% 怎麼申請",
-    "expected": [],
-    "type": "unanswerable",
+    "expected": ["勞工退休金條例:14"],
+    "type": "term",
     "source": "self"
   },
   {
@@ -335,7 +335,7 @@
   },
   {
     "q": "事業單位應否適用勞動基準法之判定標準為何？其主要經濟活動之產值及員工人數應如何歸類認定？",
-    "expected": ["勞動基準法:3"],
+    "expected": ["勞動基準法:3", "勞動基準法施行細則:3"],
     "type": "official",
     "source": "mol",
     "molId": "7079",
@@ -345,7 +345,7 @@
   },
   {
     "q": "我們公司做很多種生意，要怎麼判斷算哪一行、有沒有適用勞基法？",
-    "expected": ["勞動基準法:3"],
+    "expected": ["勞動基準法:3", "勞動基準法施行細則:3"],
     "type": "colloquial",
     "source": "mol",
     "molId": "7079",
@@ -365,7 +365,7 @@
   },
   {
     "q": "事業單位適用勞動基準法之認定原則為何?",
-    "expected": ["勞動基準法:3"],
+    "expected": ["勞動基準法:3", "勞動基準法施行細則:3"],
     "type": "official",
     "source": "mol",
     "molId": "7085",
@@ -375,7 +375,7 @@
   },
   {
     "q": "怎麼知道我的公司有沒有適用勞基法？",
-    "expected": ["勞動基準法:3"],
+    "expected": ["勞動基準法:3", "勞動基準法施行細則:3"],
     "type": "colloquial",
     "source": "mol",
     "molId": "7085",
@@ -625,7 +625,7 @@
   },
   {
     "q": "依性別平等工作法規定請家庭照顧假、生理假、產假期間之工資及日數是否列入平均工資之計算？",
-    "expected": ["勞動基準法:2"],
+    "expected": ["勞動基準法:2", "勞動基準法施行細則:2"],
     "type": "official",
     "source": "mol",
     "molId": "7157",
@@ -635,7 +635,7 @@
   },
   {
     "q": "請家庭照顧假、生理假、產假的那幾天，要不要算進平均工資？",
-    "expected": ["勞動基準法:2"],
+    "expected": ["勞動基準法:2", "勞動基準法施行細則:2"],
     "type": "colloquial",
     "source": "mol",
     "molId": "7157",
@@ -645,7 +645,7 @@
   },
   {
     "q": "事業單位特別休假以半日為單位，嗣後要求勞工於該時段出勤工作，工資如何給付？",
-    "expected": ["勞動基準法:38", "勞動基準法:39"],
+    "expected": ["勞動基準法施行細則:7", "勞動基準法:38", "勞動基準法:39"],
     "type": "official",
     "source": "mol",
     "molId": "7159",
@@ -655,7 +655,7 @@
   },
   {
     "q": "我已經請了半天特休，公司又叫我那段時間回來上班，薪水怎麼給？",
-    "expected": ["勞動基準法:38", "勞動基準法:39"],
+    "expected": ["勞動基準法施行細則:7", "勞動基準法:38", "勞動基準法:39"],
     "type": "colloquial",
     "source": "mol",
     "molId": "7159",
@@ -745,7 +745,7 @@
   },
   {
     "q": "勞工之特別休假，因年度終結或契約終止而未休之日數，雇主應發給工資，此工資應該要怎麼計算？",
-    "expected": ["勞動基準法:2"],
+    "expected": ["勞動基準法:2", "勞動基準法施行細則:2"],
     "type": "official",
     "source": "mol",
     "molId": "7171",
@@ -755,7 +755,7 @@
   },
   {
     "q": "離職時特休沒休完，公司要折算多少錢給我？",
-    "expected": ["勞動基準法:2"],
+    "expected": ["勞動基準法:2", "勞動基準法施行細則:2"],
     "type": "colloquial",
     "source": "mol",
     "molId": "7171",
@@ -845,7 +845,7 @@
   },
   {
     "q": "公務員兼具勞工身分者，是否適用公務人員請假規則有關釋令或補充規定？另技工、工友及駕駛適用勞動基準法後，有關請假及休假事項，可否依事務管理規則辦理？",
-    "expected": ["勞動基準法:84"],
+    "expected": ["勞動基準法:84", "勞動基準法施行細則:50"],
     "type": "official",
     "source": "mol",
     "molId": "7197",
@@ -855,7 +855,7 @@
   },
   {
     "q": "我是公家機關的技工或工友，請假要照公務員的規定還是勞基法？",
-    "expected": ["勞動基準法:84"],
+    "expected": ["勞動基準法:84", "勞動基準法施行細則:50"],
     "type": "colloquial",
     "source": "mol",
     "molId": "7197",
@@ -1445,7 +1445,7 @@
   },
   {
     "q": "勞動基準法第59條所稱「原領工資」數額V.S.勞工職業災害保險及保護法之「原有薪資」?",
-    "expected": ["勞動基準法:59"],
+    "expected": ["勞工職業災害保險及保護法:42", "勞動基準法:59"],
     "type": "official",
     "source": "mol",
     "molId": "7272",
@@ -1455,7 +1455,7 @@
   },
   {
     "q": "職災補償說的「原領工資」是怎麼算的？",
-    "expected": ["勞動基準法:59"],
+    "expected": ["勞工職業災害保險及保護法:42", "勞動基準法:59"],
     "type": "colloquial",
     "source": "mol",
     "molId": "7272",
@@ -1465,7 +1465,7 @@
   },
   {
     "q": "勞工遭遇職業災害後，在復健期間或醫療終止復職時，無法勝任原有工作，公司將其轉調職務疑義?",
-    "expected": ["勞動基準法:10-1"],
+    "expected": ["勞動基準法施行細則:7", "勞動基準法:10-1"],
     "type": "official",
     "source": "mol",
     "molId": "7273",
@@ -1475,7 +1475,7 @@
   },
   {
     "q": "職災復健後回去上班，做不了原本的工作，公司可以把我調職嗎？",
-    "expected": ["勞動基準法:10-1"],
+    "expected": ["勞動基準法施行細則:7", "勞動基準法:10-1"],
     "type": "colloquial",
     "source": "mol",
     "molId": "7273",
@@ -1525,7 +1525,7 @@
   },
   {
     "q": "雇主有何「職業災害補償責任」?",
-    "expected": ["勞工請假規則:6", "勞動基準法:59"],
+    "expected": ["勞工請假規則:6", "勞動基準法:59", "勞工職業災害保險及保護法:84"],
     "type": "official",
     "source": "mol",
     "molId": "7286",
@@ -1535,7 +1535,7 @@
   },
   {
     "q": "員工因為工作受傷，老闆要負哪些責任？",
-    "expected": ["勞工請假規則:6", "勞動基準法:59"],
+    "expected": ["勞工請假規則:6", "勞動基準法:59", "勞工職業災害保險及保護法:84"],
     "type": "colloquial",
     "source": "mol",
     "molId": "7286",
@@ -1734,6 +1734,546 @@
     "molUpdated": "2026-04-15"
   },
   {
+    "q": "勞工受雇主調派至另一事業單位，年資是否併計？",
+    "expected": ["勞動基準法:53", "勞動基準法:55"],
+    "type": "official",
+    "source": "mol",
+    "molId": "7324",
+    "molCategory": "勞退(舊制)適用對象及工作年資",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2302/2304/7324/post",
+    "molUpdated": "2021-10-20"
+  },
+  {
+    "q": "公司把我調到關係企業上班，之前的年資可以一起算嗎？",
+    "expected": ["勞動基準法:53", "勞動基準法:55"],
+    "type": "colloquial",
+    "source": "mol",
+    "molId": "7324",
+    "molCategory": "勞退(舊制)適用對象及工作年資",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2302/2304/7324/post",
+    "molUpdated": "2021-10-20"
+  },
+  {
+    "q": "關於勞動基準法第八十四條之二規定勞工工作年資自受僱之日起算疑義",
+    "expected": ["勞動基準法:84-2"],
+    "type": "official",
+    "source": "mol",
+    "molId": "7326",
+    "molCategory": "勞退(舊制)適用對象及工作年資",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2302/2304/7326/post",
+    "molUpdated": "2021-10-20"
+  },
+  {
+    "q": "勞基法說年資從受僱那天開始算，是什麼意思？",
+    "expected": ["勞動基準法:84-2"],
+    "type": "colloquial",
+    "source": "mol",
+    "molId": "7326",
+    "molCategory": "勞退(舊制)適用對象及工作年資",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2302/2304/7326/post",
+    "molUpdated": "2021-10-20"
+  },
+  {
+    "q": "適用本法前後之工作年資退休金計算方式?",
+    "expected": ["勞動基準法:84-2", "勞動基準法:55", "勞動基準法施行細則:50-3", "勞動基準法:2"],
+    "type": "official",
+    "source": "mol",
+    "molId": "7327",
+    "molCategory": "勞退(舊制)適用對象及工作年資",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2302/2304/7327/post",
+    "molUpdated": "2021-10-20"
+  },
+  {
+    "q": "我在公司適用勞基法之前就在這裡工作了，前後的年資退休金怎麼算？",
+    "expected": ["勞動基準法:84-2", "勞動基準法:55", "勞動基準法施行細則:50-3", "勞動基準法:2"],
+    "type": "colloquial",
+    "source": "mol",
+    "molId": "7327",
+    "molCategory": "勞退(舊制)適用對象及工作年資",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2302/2304/7327/post",
+    "molUpdated": "2021-10-20"
+  },
+  {
+    "q": "符合自請退休要件之勞工受有期徒刑宣告確定，事業單位依法終止勞動契約，是否可以不發給退休金？",
+    "expected": ["勞動基準法:12"],
+    "type": "official",
+    "source": "mol",
+    "molId": "7328",
+    "molCategory": "勞動基準法退休要件",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2302/2306/7328/post",
+    "molUpdated": "2021-10-20"
+  },
+  {
+    "q": "我已經可以退休了，但因為被判刑被公司解僱，還能拿退休金嗎？",
+    "expected": ["勞動基準法:12"],
+    "type": "colloquial",
+    "source": "mol",
+    "molId": "7328",
+    "molCategory": "勞動基準法退休要件",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2302/2306/7328/post",
+    "molUpdated": "2021-10-20"
+  },
+  {
+    "q": "勞工符合退休要件，是否有權隨時自請退休？",
+    "expected": ["勞動基準法:53", "勞動基準法:16"],
+    "type": "official",
+    "source": "mol",
+    "molId": "7329",
+    "molCategory": "勞動基準法退休要件",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2302/2306/7329/post",
+    "molUpdated": "2021-10-20"
+  },
+  {
+    "q": "符合退休條件的話，我可以隨時說要退休嗎？",
+    "expected": ["勞動基準法:53", "勞動基準法:16"],
+    "type": "colloquial",
+    "source": "mol",
+    "molId": "7329",
+    "molCategory": "勞動基準法退休要件",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2302/2306/7329/post",
+    "molUpdated": "2021-10-20"
+  },
+  {
+    "q": "關於勞工符合自請退休要件時，雇主可否要求勞工卅日前提出申請？",
+    "expected": ["勞動基準法:15", "勞動基準法:16", "勞動基準法:53"],
+    "type": "official",
+    "source": "mol",
+    "molId": "7330",
+    "molCategory": "勞動基準法退休要件",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2302/2306/7330/post",
+    "molUpdated": "2021-10-20"
+  },
+  {
+    "q": "公司規定要退休得提前 30 天申請，這樣可以嗎？",
+    "expected": ["勞動基準法:15", "勞動基準法:16", "勞動基準法:53"],
+    "type": "colloquial",
+    "source": "mol",
+    "molId": "7330",
+    "molCategory": "勞動基準法退休要件",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2302/2306/7330/post",
+    "molUpdated": "2021-10-20"
+  },
+  {
+    "q": "事業單位可否自訂低於65歲之強制退休年齡規定？",
+    "expected": ["勞動基準法:54"],
+    "type": "official",
+    "source": "mol",
+    "molId": "7331",
+    "molCategory": "勞動基準法退休要件",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2302/2306/7331/post",
+    "molUpdated": "2021-10-20"
+  },
+  {
+    "q": "公司可以規定 60 歲就強制退休嗎？",
+    "expected": ["勞動基準法:54"],
+    "type": "colloquial",
+    "source": "mol",
+    "molId": "7331",
+    "molCategory": "勞動基準法退休要件",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2302/2306/7331/post",
+    "molUpdated": "2021-10-20"
+  },
+  {
+    "q": "勞工年滿65歲，不符自請退休，可否向雇主申請強制退休？",
+    "expected": ["勞動基準法:54", "勞動基準法:53"],
+    "type": "official",
+    "source": "mol",
+    "molId": "7332",
+    "molCategory": "勞動基準法退休要件",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2302/2306/7332/post",
+    "molUpdated": "2021-10-20"
+  },
+  {
+    "q": "我已經 65 歲但還不能自請退休，可以請公司讓我強制退休嗎？",
+    "expected": ["勞動基準法:54", "勞動基準法:53"],
+    "type": "colloquial",
+    "source": "mol",
+    "molId": "7332",
+    "molCategory": "勞動基準法退休要件",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2302/2306/7332/post",
+    "molUpdated": "2021-10-20"
+  },
+  {
+    "q": "勞工符合自請退休規定提出申請，雇主可否不准?",
+    "expected": ["勞動基準法:53", "勞動基準法:55", "勞動基準法:74"],
+    "type": "official",
+    "source": "mol",
+    "molId": "7333",
+    "molCategory": "勞動基準法退休要件",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2302/2306/7333/post",
+    "molUpdated": "2021-10-20"
+  },
+  {
+    "q": "我符合退休條件申請退休，公司可以不准嗎？",
+    "expected": ["勞動基準法:53", "勞動基準法:55", "勞動基準法:74"],
+    "type": "colloquial",
+    "source": "mol",
+    "molId": "7333",
+    "molCategory": "勞動基準法退休要件",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2302/2306/7333/post",
+    "molUpdated": "2021-10-20"
+  },
+  {
+    "q": "勞工於職業災害醫療期間，事業單位不得依勞動基準法第54條第1項規定予以強制退休?",
+    "expected": ["勞工職業災害保險及保護法:84", "勞動基準法:54"],
+    "type": "official",
+    "source": "mol",
+    "molId": "7335",
+    "molCategory": "勞動基準法退休要件",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2302/2306/7335/post",
+    "molUpdated": "2022-05-01"
+  },
+  {
+    "q": "我因為職災還在治療，公司可以叫我強制退休嗎？",
+    "expected": ["勞工職業災害保險及保護法:84", "勞動基準法:54"],
+    "type": "colloquial",
+    "source": "mol",
+    "molId": "7335",
+    "molCategory": "勞動基準法退休要件",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2302/2306/7335/post",
+    "molUpdated": "2022-05-01"
+  },
+  {
+    "q": "勞工心神喪失或身體殘廢(107年11月21日勞動基準法修正公布為勞工身心障礙)係因執行職務所致及不堪勝任工作如何認定?",
+    "expected": ["勞動基準法:55"],
+    "type": "official",
+    "source": "mol",
+    "molId": "7336",
+    "molCategory": "勞動基準法退休要件",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2302/2306/7336/post",
+    "molUpdated": "2022-07-27"
+  },
+  {
+    "q": "因為工作受傷變成身心障礙不能工作，要怎麼認定？",
+    "expected": ["勞動基準法:55"],
+    "type": "colloquial",
+    "source": "mol",
+    "molId": "7336",
+    "molCategory": "勞動基準法退休要件",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2302/2306/7336/post",
+    "molUpdated": "2022-07-27"
+  },
+  {
+    "q": "符合自請退休條件之勞工因故死亡，是否可以不發給退休金？",
+    "expected": ["勞動基準法:53"],
+    "type": "official",
+    "source": "mol",
+    "molId": "7338",
+    "molCategory": "勞動基準法退休金給付",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2302/2308/7338/post",
+    "molUpdated": "2025-09-26"
+  },
+  {
+    "q": "員工已經符合退休條件但過世了，公司可以不給退休金嗎？",
+    "expected": ["勞動基準法:53"],
+    "type": "colloquial",
+    "source": "mol",
+    "molId": "7338",
+    "molCategory": "勞動基準法退休金給付",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2302/2308/7338/post",
+    "molUpdated": "2025-09-26"
+  },
+  {
+    "q": "符合自請退休要件，迄離職時未向公司申請退休及請求退休金，可否以請求權時效未消滅，請領退休金疑義?",
+    "expected": ["勞動基準法:53"],
+    "type": "official",
+    "source": "mol",
+    "molId": "7339",
+    "molCategory": "勞動基準法退休金給付",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2302/2308/7339/post",
+    "molUpdated": "2021-10-20"
+  },
+  {
+    "q": "我符合退休條件但離職時沒申請退休金，後來還能要嗎？",
+    "expected": ["勞動基準法:53"],
+    "type": "colloquial",
+    "source": "mol",
+    "molId": "7339",
+    "molCategory": "勞動基準法退休金給付",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2302/2308/7339/post",
+    "molUpdated": "2021-10-20"
+  },
+  {
+    "q": "符合自請退休要件之勞工受有期徒刑宣告確定，事業單位依法終止勞動契約，勞工之退休金請求權疑義?",
+    "expected": ["勞動基準法:12"],
+    "type": "official",
+    "source": "mol",
+    "molId": "7340",
+    "molCategory": "勞動基準法退休金給付",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2302/2308/7340/post",
+    "molUpdated": "2021-10-20"
+  },
+  {
+    "q": "可以退休了卻因為被判刑被解僱，退休金還能請求嗎？",
+    "expected": ["勞動基準法:12"],
+    "type": "colloquial",
+    "source": "mol",
+    "molId": "7340",
+    "molCategory": "勞動基準法退休金給付",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2302/2308/7340/post",
+    "molUpdated": "2021-10-20"
+  },
+  {
+    "q": "公司應付勞工退休金申請准予一年後開始分五年付款是否可行疑義?",
+    "expected": ["勞動基準法施行細則:29"],
+    "type": "official",
+    "source": "mol",
+    "molId": "7341",
+    "molCategory": "勞動基準法退休金給付",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2302/2308/7341/post",
+    "molUpdated": "2021-10-20"
+  },
+  {
+    "q": "公司說退休金要等一年後再分五年給，這樣可以嗎？",
+    "expected": ["勞動基準法施行細則:29"],
+    "type": "colloquial",
+    "source": "mol",
+    "molId": "7341",
+    "molCategory": "勞動基準法退休金給付",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2302/2308/7341/post",
+    "molUpdated": "2021-10-20"
+  },
+  {
+    "q": "發生職業災害致身心障礙不堪勝任工作者之適用勞退新制勞工，雇主依勞動基準法終止勞動契約時，是否應依勞工退休金條例規定給付資遣費？",
+    "expected": ["勞動基準法:11", "勞動基準法:13", "勞動基準法:14", "勞動基準法:20", "勞工職業災害保險及保護法:84", "勞工職業災害保險及保護法:85", "勞動基準法:17"],
+    "type": "official",
+    "source": "mol",
+    "molId": "7342",
+    "molCategory": "資遣費給付",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2302/2310/7342/post",
+    "molUpdated": "2022-05-01"
+  },
+  {
+    "q": "我是勞退新制，因為職災身心障礙被公司終止契約，資遣費怎麼算？",
+    "expected": ["勞動基準法:11", "勞動基準法:13", "勞動基準法:14", "勞動基準法:20", "勞工職業災害保險及保護法:84", "勞工職業災害保險及保護法:85", "勞動基準法:17"],
+    "type": "colloquial",
+    "source": "mol",
+    "molId": "7342",
+    "molCategory": "資遣費給付",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2302/2310/7342/post",
+    "molUpdated": "2022-05-01"
+  },
+  {
+    "q": "調動勞工，勞工退休準備金是否可比例轉移？",
+    "expected": ["勞動基準法:56", "勞動基準法:57"],
+    "type": "official",
+    "source": "mol",
+    "molId": "7343",
+    "molCategory": "勞工退休準備金按月、足額提撥及動支",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2302/86595/7343/post",
+    "molUpdated": "2026-06-23"
+  },
+  {
+    "q": "我被調到別的公司，舊制的退休準備金可以照比例轉過去嗎？",
+    "expected": ["勞動基準法:56", "勞動基準法:57"],
+    "type": "colloquial",
+    "source": "mol",
+    "molId": "7343",
+    "molCategory": "勞工退休準備金按月、足額提撥及動支",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2302/86595/7343/post",
+    "molUpdated": "2026-06-23"
+  },
+  {
+    "q": "勞工退休標準優於法令者，可否自勞工退休準備金項下支付？",
+    "expected": ["勞動基準法:1", "勞動基準法:55", "勞動基準法:53", "勞動基準法:54"],
+    "type": "official",
+    "source": "mol",
+    "molId": "7344",
+    "molCategory": "勞工退休準備金按月、足額提撥及動支",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2302/86595/7344/post",
+    "molUpdated": "2021-10-20"
+  },
+  {
+    "q": "公司的退休金給得比法律好，可以從退休準備金裡面出嗎？",
+    "expected": ["勞動基準法:1", "勞動基準法:55", "勞動基準法:53", "勞動基準法:54"],
+    "type": "colloquial",
+    "source": "mol",
+    "molId": "7344",
+    "molCategory": "勞工退休準備金按月、足額提撥及動支",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2302/86595/7344/post",
+    "molUpdated": "2021-10-20"
+  },
+  {
+    "q": "事業單位何時可領回勞工退休準備金之賸餘款？",
+    "expected": ["勞動基準法:56"],
+    "type": "official",
+    "source": "mol",
+    "molId": "7345",
+    "molCategory": "勞工退休準備金按月、足額提撥及動支",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2302/86595/7345/post",
+    "molUpdated": "2026-07-30"
+  },
+  {
+    "q": "公司什麼時候可以把剩下的退休準備金領回去？",
+    "expected": ["勞動基準法:56"],
+    "type": "colloquial",
+    "source": "mol",
+    "molId": "7345",
+    "molCategory": "勞工退休準備金按月、足額提撥及動支",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2302/86595/7345/post",
+    "molUpdated": "2026-07-30"
+  },
+  {
+    "q": "勞工退休準備金所稱「每月薪資總額」為何？",
+    "expected": ["勞動基準法:56"],
+    "type": "official",
+    "source": "mol",
+    "molId": "7348",
+    "molCategory": "勞工退休準備金按月、足額提撥及動支",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2302/86595/7348/post",
+    "molUpdated": "2025-10-29"
+  },
+  {
+    "q": "提撥退休準備金說的「每月薪資總額」是指什麼？",
+    "expected": ["勞動基準法:56"],
+    "type": "colloquial",
+    "source": "mol",
+    "molId": "7348",
+    "molCategory": "勞工退休準備金按月、足額提撥及動支",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2302/86595/7348/post",
+    "molUpdated": "2025-10-29"
+  },
+  {
+    "q": "未歇業拒由勞工退休準備金帳戶支付勞工退休金，或拒為依規簽署「勞工退休金給付通知書」，其勞工退休權益如何保障?",
+    "expected": ["勞動基準法:56"],
+    "type": "official",
+    "source": "mol",
+    "molId": "7349",
+    "molCategory": "勞工退休準備金按月、足額提撥及動支",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2302/86595/7349/post",
+    "molUpdated": "2026-04-20"
+  },
+  {
+    "q": "公司沒倒卻不肯從退休準備金付我退休金，我該怎麼辦？",
+    "expected": ["勞動基準法:56"],
+    "type": "colloquial",
+    "source": "mol",
+    "molId": "7349",
+    "molCategory": "勞工退休準備金按月、足額提撥及動支",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2302/86595/7349/post",
+    "molUpdated": "2026-04-20"
+  },
+  {
+    "q": "召開退休金或資遣費請求人會議之執行名義及相關程序?",
+    "expected": [],
+    "type": "unanswerable",
+    "source": "mol",
+    "molId": "7350",
+    "molCategory": "勞工退休準備金按月、足額提撥及動支",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2302/86595/7350/post",
+    "molUpdated": "2026-06-23"
+  },
+  {
+    "q": "勞工退休準備金帳戶額度，如經精算已累積至足以支應現有全體勞工退休金總額，仍有餘額，該餘額作為資遣費?",
+    "expected": [],
+    "type": "unanswerable",
+    "source": "mol",
+    "molId": "7352",
+    "molCategory": "勞工退休準備金按月、足額提撥及動支",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2302/86595/7352/post",
+    "molUpdated": "2026-06-23"
+  },
+  {
+    "q": "事業單位勞工退休準備金監督委員會委員資格為何？",
+    "expected": [],
+    "type": "unanswerable",
+    "source": "mol",
+    "molId": "7353",
+    "molCategory": "勞工退休準備金監督委員會",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2302/2314/7353/post",
+    "molUpdated": "2021-10-20"
+  },
+  {
+    "q": "關係企業各公司仍應分別成立退休準備金監督委員會?",
+    "expected": [],
+    "type": "unanswerable",
+    "source": "mol",
+    "molId": "7354",
+    "molCategory": "勞工退休準備金監督委員會",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2302/2314/7354/post",
+    "molUpdated": "2021-10-20"
+  },
+  {
+    "q": "勞工退休金條例之退休金，遺屬及遺囑指定請領人請領順位為何？",
+    "expected": ["勞工退休金條例:27"],
+    "type": "official",
+    "source": "mol",
+    "molId": "7357",
+    "molCategory": "新制勞工個人退休金專戶之提繳",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2302/2316/7357/post",
+    "molUpdated": "2021-10-20"
+  },
+  {
+    "q": "勞退新制的退休金，如果本人過世了誰可以領？順序是什麼？",
+    "expected": ["勞工退休金條例:27"],
+    "type": "colloquial",
+    "source": "mol",
+    "molId": "7357",
+    "molCategory": "新制勞工個人退休金專戶之提繳",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2302/2316/7357/post",
+    "molUpdated": "2021-10-20"
+  },
+  {
+    "q": "勞工退休金條例中規定雇主每月應按「勞工每月工資」提繳，可否從勞工工資扣除繳納？",
+    "expected": ["勞工退休金條例:14", "勞動基準法:22", "勞動基準法:79", "勞動基準法:14", "勞動基準法:17"],
+    "type": "official",
+    "source": "mol",
+    "molId": "7358",
+    "molCategory": "新制勞工個人退休金專戶之提繳",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2302/2316/7358/post",
+    "molUpdated": "2022-05-01"
+  },
+  {
+    "q": "公司幫我提繳勞退 6%，可以從我的薪水裡扣嗎？",
+    "expected": ["勞工退休金條例:14", "勞動基準法:22", "勞動基準法:79", "勞動基準法:14", "勞動基準法:17"],
+    "type": "colloquial",
+    "source": "mol",
+    "molId": "7358",
+    "molCategory": "新制勞工個人退休金專戶之提繳",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2302/2316/7358/post",
+    "molUpdated": "2022-05-01"
+  },
+  {
+    "q": "勞工依勞工退休金條例第十四條第三項規定在其每月工資中自願提繳之退休金，是否列入各類所得扣繳暨免扣繳憑單之「給付總額」申報？",
+    "expected": ["勞工退休金條例:14"],
+    "type": "official",
+    "source": "mol",
+    "molId": "7359",
+    "molCategory": "新制勞工個人退休金專戶之提繳",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2302/2316/7359/post",
+    "molUpdated": "2021-10-20"
+  },
+  {
+    "q": "我自己自提的勞退，報稅時要算進所得嗎？",
+    "expected": ["勞工退休金條例:14"],
+    "type": "colloquial",
+    "source": "mol",
+    "molId": "7359",
+    "molCategory": "新制勞工個人退休金專戶之提繳",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2302/2316/7359/post",
+    "molUpdated": "2021-10-20"
+  },
+  {
+    "q": "有關雇主發給勞工因年度終結未休之特別休假工資，應否計入工資範疇計算提繳勞退新制退休金？",
+    "expected": ["勞工退休金條例:14", "勞動基準法:2", "勞動基準法:38"],
+    "type": "official",
+    "source": "mol",
+    "molId": "7360",
+    "molCategory": "新制勞工個人退休金專戶之提繳",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2302/2316/7360/post",
+    "molUpdated": "2021-10-20"
+  },
+  {
+    "q": "特休沒休完換成的錢，要算進勞退提繳的工資嗎？",
+    "expected": ["勞工退休金條例:14", "勞動基準法:2", "勞動基準法:38"],
+    "type": "colloquial",
+    "source": "mol",
+    "molId": "7360",
+    "molCategory": "新制勞工個人退休金專戶之提繳",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2302/2316/7360/post",
+    "molUpdated": "2021-10-20"
+  },
+  {
     "q": "如有申訴時，究應向各地方之就業歧視評議委員會提出或是性別平等工作會提出？",
     "expected": [],
     "type": "unanswerable",
@@ -1755,8 +2295,18 @@
   },
   {
     "q": "雇主若不依性別平等工作法給假，勞工是否不受保障？",
-    "expected": [],
-    "type": "unanswerable",
+    "expected": ["性別平等工作法:21"],
+    "type": "official",
+    "source": "mol",
+    "molId": "7364",
+    "molCategory": "性別平等工作",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2320/7364/post",
+    "molUpdated": "2023-08-31"
+  },
+  {
+    "q": "公司不依性別平等工作法給我假，我有什麼保障？",
+    "expected": ["性別平等工作法:21"],
+    "type": "colloquial",
     "source": "mol",
     "molId": "7364",
     "molCategory": "性別平等工作",
@@ -1765,8 +2315,18 @@
   },
   {
     "q": "性別平等工作法有關雇主設置托兒設施或提供適當之托兒措施之規定為何？",
-    "expected": [],
-    "type": "unanswerable",
+    "expected": ["性別平等工作法:23"],
+    "type": "official",
+    "source": "mol",
+    "molId": "7365",
+    "molCategory": "性別平等工作",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2320/7365/post",
+    "molUpdated": "2026-04-15"
+  },
+  {
+    "q": "公司一定要設托兒所或提供托兒措施嗎？",
+    "expected": ["性別平等工作法:23"],
+    "type": "colloquial",
     "source": "mol",
     "molId": "7365",
     "molCategory": "性別平等工作",
@@ -1785,8 +2345,18 @@
   },
   {
     "q": "有關育兒減少工時或調整工作時間之規定為何？",
-    "expected": [],
-    "type": "unanswerable",
+    "expected": ["性別平等工作法:19"],
+    "type": "official",
+    "source": "mol",
+    "molId": "7367",
+    "molCategory": "性別平等工作",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2320/7367/post",
+    "molUpdated": "2023-08-31"
+  },
+  {
+    "q": "要帶小孩，可以申請減少工時或調整上班時間嗎？",
+    "expected": ["性別平等工作法:19"],
+    "type": "colloquial",
     "source": "mol",
     "molId": "7367",
     "molCategory": "性別平等工作",
@@ -1825,8 +2395,18 @@
   },
   {
     "q": "申請性別平等工作法育嬰留職停薪之要件及期間為何？",
-    "expected": [],
-    "type": "unanswerable",
+    "expected": ["性別平等工作法:16"],
+    "type": "official",
+    "source": "mol",
+    "molId": "7371",
+    "molCategory": "性別平等工作",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2320/7371/post",
+    "molUpdated": "2026-04-14"
+  },
+  {
+    "q": "育嬰留職停薪要怎麼申請？可以請多久？",
+    "expected": ["性別平等工作法:16"],
+    "type": "colloquial",
     "source": "mol",
     "molId": "7371",
     "molCategory": "性別平等工作",
@@ -1845,7 +2425,7 @@
   },
   {
     "q": "性別平等工作法有關產假之規定為何？",
-    "expected": ["勞工請假規則:4"],
+    "expected": ["性別平等工作法:15", "勞工請假規則:4"],
     "type": "official",
     "source": "mol",
     "molId": "7373",
@@ -1855,7 +2435,7 @@
   },
   {
     "q": "產假的規定是什麼？可以請幾天？",
-    "expected": ["勞工請假規則:4"],
+    "expected": ["性別平等工作法:15", "勞工請假規則:4"],
     "type": "colloquial",
     "source": "mol",
     "molId": "7373",
@@ -1865,8 +2445,18 @@
   },
   {
     "q": "雇主可否因受僱者有結婚、懷孕、分娩或育兒之情事，而終止勞動契約？",
-    "expected": [],
-    "type": "unanswerable",
+    "expected": ["性別平等工作法:11"],
+    "type": "official",
+    "source": "mol",
+    "molId": "7374",
+    "molCategory": "性別平等工作",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2320/7374/post",
+    "molUpdated": "2023-08-31"
+  },
+  {
+    "q": "公司可以因為我結婚、懷孕或要帶小孩就把我辭退嗎？",
+    "expected": ["性別平等工作法:11"],
+    "type": "colloquial",
     "source": "mol",
     "molId": "7374",
     "molCategory": "性別平等工作",
@@ -1885,8 +2475,18 @@
   },
   {
     "q": "性別平等工作法是否適用軍公教人員?",
-    "expected": [],
-    "type": "unanswerable",
+    "expected": ["性別平等工作法:2"],
+    "type": "official",
+    "source": "mol",
+    "molId": "7376",
+    "molCategory": "性別平等工作",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2320/7376/post",
+    "molUpdated": "2023-08-31"
+  },
+  {
+    "q": "公務員和老師也適用性別平等工作法嗎？",
+    "expected": ["性別平等工作法:2"],
+    "type": "colloquial",
     "source": "mol",
     "molId": "7376",
     "molCategory": "性別平等工作",
@@ -1945,8 +2545,18 @@
   },
   {
     "q": "雇主是否只要同意申請育嬰留職停薪，即使任職在沒有到六個月的情況下，社會保險還可以繼續參加?原有的保險費也可以遞延繳納呢？",
-    "expected": [],
-    "type": "unanswerable",
+    "expected": ["性別平等工作法:16"],
+    "type": "official",
+    "source": "mol",
+    "molId": "7381",
+    "molCategory": "性別平等工作",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2320/7381/post",
+    "molUpdated": "2023-08-31"
+  },
+  {
+    "q": "我還沒做滿半年，公司同意我育嬰留停，勞健保可以繼續保嗎？保費可以晚點繳嗎？",
+    "expected": ["性別平等工作法:16"],
+    "type": "colloquial",
     "source": "mol",
     "molId": "7381",
     "molCategory": "性別平等工作",
@@ -1955,8 +2565,18 @@
   },
   {
     "q": "如果三節獎金發放係以「在職與否」做為發放依據，是否違反性別平等工作法呢？",
-    "expected": [],
-    "type": "unanswerable",
+    "expected": ["性別平等工作法:21"],
+    "type": "official",
+    "source": "mol",
+    "molId": "7382",
+    "molCategory": "性別平等工作",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2320/7382/post",
+    "molUpdated": "2023-08-31"
+  },
+  {
+    "q": "公司說三節獎金只發給在職的人，請育嬰假就沒有，這樣合法嗎？",
+    "expected": ["性別平等工作法:21"],
+    "type": "colloquial",
     "source": "mol",
     "molId": "7382",
     "molCategory": "性別平等工作",
@@ -2005,8 +2625,18 @@
   },
   {
     "q": "為防治工作場所性騷擾，雇主應做哪些事？",
-    "expected": [],
-    "type": "unanswerable",
+    "expected": ["性別平等工作法:13", "性別平等工作法:32-1"],
+    "type": "official",
+    "source": "mol",
+    "molId": "7388",
+    "molCategory": "性騷擾防治",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2322/7388/post",
+    "molUpdated": "2024-03-08"
+  },
+  {
+    "q": "為了防止職場性騷擾，公司要做哪些事？",
+    "expected": ["性別平等工作法:13", "性別平等工作法:32-1"],
+    "type": "colloquial",
     "source": "mol",
     "molId": "7388",
     "molCategory": "性騷擾防治",
@@ -2074,8 +2704,268 @@
     "molUpdated": "2021-10-20"
   },
   {
+    "q": "就保被保險人於未經法院裁定認可前之收養兒童，可否依相關規定請領育嬰留職停薪津貼？",
+    "expected": ["就業保險法:19-2"],
+    "type": "official",
+    "source": "mol",
+    "molId": "7401",
+    "molCategory": "就業保險",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2340/2342/7401/post",
+    "molUpdated": "2026-04-09"
+  },
+  {
+    "q": "收養小孩還沒經法院認可，可以請育嬰留停津貼嗎？",
+    "expected": ["就業保險法:19-2"],
+    "type": "colloquial",
+    "source": "mol",
+    "molId": "7401",
+    "molCategory": "就業保險",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2340/2342/7401/post",
+    "molUpdated": "2026-04-09"
+  },
+  {
+    "q": "勞工於育嬰留職停薪期間同時擔任其他單位掛名負責人，可否繼續請領育嬰留職停薪津貼？",
+    "expected": [],
+    "type": "unanswerable",
+    "source": "mol",
+    "molId": "7402",
+    "molCategory": "就業保險",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2340/2342/7402/post",
+    "molUpdated": "2026-04-09"
+  },
+  {
+    "q": "職業訓練期間中途離訓或退訓者，或訓練時間逾1個月之畸零日數（未滿30日），職業訓練生活津貼如何計算？",
+    "expected": ["就業保險法:19"],
+    "type": "official",
+    "source": "mol",
+    "molId": "7407",
+    "molCategory": "就業保險",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2340/2342/7407/post",
+    "molUpdated": "2026-04-09"
+  },
+  {
+    "q": "參加職訓中途退訓，或上課時間多出不到一個月的天數，生活津貼怎麼算？",
+    "expected": ["就業保險法:19"],
+    "type": "colloquial",
+    "source": "mol",
+    "molId": "7407",
+    "molCategory": "就業保險",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2340/2342/7407/post",
+    "molUpdated": "2026-04-09"
+  },
+  {
+    "q": "請領失業給付期間，如果另有工作會不會影響請領資格及給付金額？",
+    "expected": ["就業保險法:31"],
+    "type": "official",
+    "source": "mol",
+    "molId": "7409",
+    "molCategory": "就業保險",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2340/2342/7409/post",
+    "molUpdated": "2021-10-20"
+  },
+  {
+    "q": "領失業給付的時候如果有去打工，會影響領的資格和金額嗎？",
+    "expected": ["就業保險法:31"],
+    "type": "colloquial",
+    "source": "mol",
+    "molId": "7409",
+    "molCategory": "就業保險",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2340/2342/7409/post",
+    "molUpdated": "2021-10-20"
+  },
+  {
+    "q": "被保險人在失業期間，另擔任他單位負責人，她能否請領失業給付？",
+    "expected": ["就業保險法:31", "就業保險法:17"],
+    "type": "official",
+    "source": "mol",
+    "molId": "7413",
+    "molCategory": "就業保險",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2340/2342/7413/post",
+    "molUpdated": "2026-04-09"
+  },
+  {
+    "q": "失業期間去別的公司掛名當負責人，還能領失業給付嗎？",
+    "expected": ["就業保險法:31", "就業保險法:17"],
+    "type": "colloquial",
+    "source": "mol",
+    "molId": "7413",
+    "molCategory": "就業保險",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2340/2342/7413/post",
+    "molUpdated": "2026-04-09"
+  },
+  {
+    "q": "被保險人非自願離職時另有從事其他工作，或非自願離職後再就業者，其自行離職後得否以原非自願離職事由申請職業訓練生活津貼或失業給付？",
+    "expected": ["就業保險法:17"],
+    "type": "official",
+    "source": "mol",
+    "molId": "7414",
+    "molCategory": "就業保險",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2340/2342/7414/post",
+    "molUpdated": "2021-10-20"
+  },
+  {
+    "q": "被資遣時另外還有工作，或後來找到工作又自己離職，還能用之前被資遣的理由領失業給付嗎？",
+    "expected": ["就業保險法:17"],
+    "type": "colloquial",
+    "source": "mol",
+    "molId": "7414",
+    "molCategory": "就業保險",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2340/2342/7414/post",
+    "molUpdated": "2021-10-20"
+  },
+  {
+    "q": "在何種情況下會符合就業保險法第25條第3項規定，由直轄市、縣(市)主管機關發給離職證明文件呢？",
+    "expected": ["就業保險法:11", "勞動基準法:11", "勞動基準法:13", "勞動基準法:14", "勞動基準法:20", "勞動基準法:25"],
+    "type": "official",
+    "source": "mol",
+    "molId": "7415",
+    "molCategory": "就業保險",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2340/2342/7415/post",
+    "molUpdated": "2026-04-09"
+  },
+  {
+    "q": "什麼情況可以請縣市政府幫我開離職證明？",
+    "expected": ["就業保險法:11", "勞動基準法:11", "勞動基準法:13", "勞動基準法:14", "勞動基準法:20", "勞動基準法:25"],
+    "type": "colloquial",
+    "source": "mol",
+    "molId": "7415",
+    "molCategory": "就業保險",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2340/2342/7415/post",
+    "molUpdated": "2026-04-09"
+  },
+  {
+    "q": "外籍勞工來台工作，是否應參加勞工保險？",
+    "expected": ["勞工保險條例:6", "勞工保險條例:8"],
+    "type": "official",
+    "source": "mol",
+    "molId": "7422",
+    "molCategory": "勞工保險",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2340/2344/7422/post",
+    "molUpdated": "2026-04-27"
+  },
+  {
+    "q": "外籍移工來台灣工作要保勞保嗎？",
+    "expected": ["勞工保險條例:6", "勞工保險條例:8"],
+    "type": "colloquial",
+    "source": "mol",
+    "molId": "7422",
+    "molCategory": "勞工保險",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2340/2344/7422/post",
+    "molUpdated": "2026-04-27"
+  },
+  {
+    "q": "勞工保險老年給付的平均月投保薪資應如何計算？",
+    "expected": ["勞工保險條例:58"],
+    "type": "official",
+    "source": "mol",
+    "molId": "7423",
+    "molCategory": "勞工保險",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2340/2344/7423/post",
+    "molUpdated": "2021-10-20"
+  },
+  {
+    "q": "勞保老年給付的平均月投保薪資怎麼算？",
+    "expected": ["勞工保險條例:58"],
+    "type": "colloquial",
+    "source": "mol",
+    "molId": "7423",
+    "molCategory": "勞工保險",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2340/2344/7423/post",
+    "molUpdated": "2021-10-20"
+  },
+  {
+    "q": "勞工保險被保險人於生產時，可以請領勞保給付嗎？另如果在退保後生產，是否也可以請領給付?",
+    "expected": ["勞工保險條例:20"],
+    "type": "official",
+    "source": "mol",
+    "molId": "7428",
+    "molCategory": "勞工保險",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2340/2344/7428/post",
+    "molUpdated": "2026-03-17"
+  },
+  {
+    "q": "生小孩可以請領勞保給付嗎？退保後才生也可以嗎？",
+    "expected": ["勞工保險條例:20"],
+    "type": "colloquial",
+    "source": "mol",
+    "molId": "7428",
+    "molCategory": "勞工保險",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2340/2344/7428/post",
+    "molUpdated": "2026-03-17"
+  },
+  {
+    "q": "已依勞動基準法第59條規定，按原領工資數額取得補償費用者，是否得請領傷病給付？",
+    "expected": ["勞動基準法:59", "勞工職業災害保險及保護法:42"],
+    "type": "official",
+    "source": "mol",
+    "molId": "7432",
+    "molCategory": "勞工職業災害保險",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2340/2346/7432/post",
+    "molUpdated": "2026-04-09"
+  },
+  {
+    "q": "公司已經依勞基法給了職災補償，我還可以再請領傷病給付嗎？",
+    "expected": ["勞動基準法:59", "勞工職業災害保險及保護法:42"],
+    "type": "colloquial",
+    "source": "mol",
+    "molId": "7432",
+    "molCategory": "勞工職業災害保險",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2340/2346/7432/post",
+    "molUpdated": "2026-04-09"
+  },
+  {
+    "q": "職業病種類表",
+    "expected": [],
+    "type": "unanswerable",
+    "source": "mol",
+    "molId": "7436",
+    "molCategory": "勞工職業災害保險",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2340/2346/7436/post",
+    "molUpdated": "2026-01-23"
+  },
+  {
+    "q": "外國技術人力如符合退休要件，工作年資及退休金如何計算？",
+    "expected": ["勞動基準法:53", "勞動基準法:54", "勞動基準法:55", "勞動基準法:57", "勞動基準法施行細則:5"],
+    "type": "official",
+    "source": "mol",
+    "molId": "57000",
+    "molCategory": "勞退(舊制)適用對象及工作年資",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2302/2304/57000/post",
+    "molUpdated": "2026-05-22"
+  },
+  {
+    "q": "外籍技術人員符合退休條件的話，年資和退休金怎麼算？",
+    "expected": ["勞動基準法:53", "勞動基準法:54", "勞動基準法:55", "勞動基準法:57", "勞動基準法施行細則:5"],
+    "type": "colloquial",
+    "source": "mol",
+    "molId": "57000",
+    "molCategory": "勞退(舊制)適用對象及工作年資",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2302/2304/57000/post",
+    "molUpdated": "2026-05-22"
+  },
+  {
+    "q": "外國專業人員及工讀之僑外生，適用何種退休金制度？",
+    "expected": ["勞動基準法:56"],
+    "type": "official",
+    "source": "mol",
+    "molId": "81139",
+    "molCategory": "勞退(舊制)適用對象及工作年資",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2302/2304/81139/post",
+    "molUpdated": "2025-11-26"
+  },
+  {
+    "q": "外國專業人員和來台工讀的僑外生，適用哪一種退休金制度？",
+    "expected": ["勞動基準法:56"],
+    "type": "colloquial",
+    "source": "mol",
+    "molId": "81139",
+    "molCategory": "勞退(舊制)適用對象及工作年資",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2302/2304/81139/post",
+    "molUpdated": "2025-11-26"
+  },
+  {
     "q": "公司特別休假採曆年制(即每年1月1日至12月31日)，該如何計算給假的天數?勞工之特別休假於年度終結仍未休畢，是否可經勞雇雙方協商遞延至次一年度實施?勞工離職時要用週年制來計算剩餘天數嗎?",
-    "expected": ["勞動基準法:38"],
+    "expected": ["勞動基準法:38", "勞動基準法施行細則:5", "勞動基準法施行細則:24", "勞動基準法施行細則:38"],
     "type": "official",
     "source": "mol",
     "molId": "81173",
@@ -2085,7 +2975,7 @@
   },
   {
     "q": "公司特休用曆年制算，天數怎麼給？年底沒休完可以延到明年嗎？",
-    "expected": ["勞動基準法:38"],
+    "expected": ["勞動基準法:38", "勞動基準法施行細則:5", "勞動基準法施行細則:24", "勞動基準法施行細則:38"],
     "type": "colloquial",
     "source": "mol",
     "molId": "81173",
@@ -2095,7 +2985,7 @@
   },
   {
     "q": "勞工離職當年畸零月數是否須依比例計給特別休假，又留職停薪應如何計算?另如滿一年有7天特別休假是否包含滿半年的3天?",
-    "expected": ["勞動基準法:38"],
+    "expected": ["勞動基準法:38", "勞動基準法施行細則:5"],
     "type": "official",
     "source": "mol",
     "molId": "81182",
@@ -2105,7 +2995,7 @@
   },
   {
     "q": "離職那一年不滿一年的月份，特休要照比例給嗎？留職停薪的期間怎麼算？",
-    "expected": ["勞動基準法:38"],
+    "expected": ["勞動基準法:38", "勞動基準法施行細則:5"],
     "type": "colloquial",
     "source": "mol",
     "molId": "81182",
@@ -2115,7 +3005,7 @@
   },
   {
     "q": "雇主是否可以規定特別休假要事先提出不能臨時請、要求預排全年特休，或未經同意將事（病）假改為特別休假？",
-    "expected": ["勞動基準法:38"],
+    "expected": ["勞動基準法施行細則:7", "勞動基準法:38"],
     "type": "official",
     "source": "mol",
     "molId": "81186",
@@ -2125,7 +3015,7 @@
   },
   {
     "q": "公司可以規定特休要提早請、不能臨時請，或是自己把我的病假改成特休嗎？",
-    "expected": ["勞動基準法:38"],
+    "expected": ["勞動基準法施行細則:7", "勞動基準法:38"],
     "type": "colloquial",
     "source": "mol",
     "molId": "81186",
@@ -2152,6 +3042,306 @@
     "molCategory": "工時(休息、休假、請假)",
     "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2292/81202/post",
     "molUpdated": "2025-09-01"
+  },
+  {
+    "q": "是否所聘僱之藍領移工工作年資達10年時，雇主即須一次補足自受僱日起迄今之退休金至勞退準備金專戶？",
+    "expected": ["勞動基準法:56", "勞動基準法:53", "勞動基準法:54", "勞動基準法:55"],
+    "type": "official",
+    "source": "mol",
+    "molId": "85959",
+    "molCategory": "勞工退休準備金提撥對象",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2302/86592/85959/post",
+    "molUpdated": "2025-10-14"
+  },
+  {
+    "q": "藍領移工做滿 10 年，公司是不是要一次補足舊制退休準備金？",
+    "expected": ["勞動基準法:56", "勞動基準法:53", "勞動基準法:54", "勞動基準法:55"],
+    "type": "colloquial",
+    "source": "mol",
+    "molId": "85959",
+    "molCategory": "勞工退休準備金提撥對象",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2302/86592/85959/post",
+    "molUpdated": "2025-10-14"
+  },
+  {
+    "q": "新制與舊制資遣費計算方式差異與範例為何？",
+    "expected": ["勞動基準法:17", "勞工退休金條例:12"],
+    "type": "official",
+    "source": "mol",
+    "molId": "86392",
+    "molCategory": "資遣費給付",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2302/2310/86392/post",
+    "molUpdated": "2025-11-24"
+  },
+  {
+    "q": "新制和舊制的資遣費算法差在哪？",
+    "expected": ["勞動基準法:17", "勞工退休金條例:12"],
+    "type": "colloquial",
+    "source": "mol",
+    "molId": "86392",
+    "molCategory": "資遣費給付",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2302/2310/86392/post",
+    "molUpdated": "2025-11-24"
+  },
+  {
+    "q": "如何計算未滿一年或未滿一個月的資遣費？",
+    "expected": ["勞動基準法:11", "勞動基準法:13", "勞動基準法:14", "勞動基準法:20", "勞工退休金條例:12"],
+    "type": "official",
+    "source": "mol",
+    "molId": "86396",
+    "molCategory": "資遣費給付",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2302/2310/86396/post",
+    "molUpdated": "2025-11-24"
+  },
+  {
+    "q": "年資不滿一年或不滿一個月，資遣費怎麼算？",
+    "expected": ["勞動基準法:11", "勞動基準法:13", "勞動基準法:14", "勞動基準法:20", "勞工退休金條例:12"],
+    "type": "colloquial",
+    "source": "mol",
+    "molId": "86396",
+    "molCategory": "資遣費給付",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2302/2310/86396/post",
+    "molUpdated": "2025-11-24"
+  },
+  {
+    "q": "新制資遣費是否有最高給付上限？",
+    "expected": ["勞工退休金條例:12"],
+    "type": "official",
+    "source": "mol",
+    "molId": "86543",
+    "molCategory": "資遣費給付",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2302/2310/86543/post",
+    "molUpdated": "2025-11-24"
+  },
+  {
+    "q": "新制資遣費有沒有最高上限？",
+    "expected": ["勞工退休金條例:12"],
+    "type": "colloquial",
+    "source": "mol",
+    "molId": "86543",
+    "molCategory": "資遣費給付",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2302/2310/86543/post",
+    "molUpdated": "2025-11-24"
+  },
+  {
+    "q": "結清舊制年資後，嗣後遭雇主資遣，資遣費是否依新舊制規定分別計算？",
+    "expected": ["勞工退休金條例:11", "勞工退休金條例:12", "勞動基準法:17"],
+    "type": "official",
+    "source": "mol",
+    "molId": "86546",
+    "molCategory": "資遣費給付",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2302/2310/86546/post",
+    "molUpdated": "2026-01-22"
+  },
+  {
+    "q": "舊制年資已經結清，後來被資遣，資遣費要新舊制分開算嗎？",
+    "expected": ["勞工退休金條例:11", "勞工退休金條例:12", "勞動基準法:17"],
+    "type": "colloquial",
+    "source": "mol",
+    "molId": "86546",
+    "molCategory": "資遣費給付",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2302/2310/86546/post",
+    "molUpdated": "2026-01-22"
+  },
+  {
+    "q": "勞工符合自請退休條件遭資遣，如何計算資遣費？",
+    "expected": ["勞動基準法:11", "勞動基準法:53", "勞動基準法:55", "勞動基準法:84-2", "勞工退休金條例:12", "勞動基準法:2"],
+    "type": "official",
+    "source": "mol",
+    "molId": "86552",
+    "molCategory": "資遣費給付",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2302/2310/86552/post",
+    "molUpdated": "2025-11-24"
+  },
+  {
+    "q": "我已經可以退休了卻被資遣，資遣費怎麼算？",
+    "expected": ["勞動基準法:11", "勞動基準法:53", "勞動基準法:55", "勞動基準法:84-2", "勞工退休金條例:12", "勞動基準法:2"],
+    "type": "colloquial",
+    "source": "mol",
+    "molId": "86552",
+    "molCategory": "資遣費給付",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2302/2310/86552/post",
+    "molUpdated": "2025-11-24"
+  },
+  {
+    "q": "工讀生是否有資遣費？",
+    "expected": ["勞動基準法:11", "勞動基準法:12", "勞動基準法:13", "勞工退休金條例:12"],
+    "type": "official",
+    "source": "mol",
+    "molId": "86555",
+    "molCategory": "資遣費給付",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2302/2310/86555/post",
+    "molUpdated": "2025-11-24"
+  },
+  {
+    "q": "工讀生被資遣也有資遣費嗎？",
+    "expected": ["勞動基準法:11", "勞動基準法:12", "勞動基準法:13", "勞工退休金條例:12"],
+    "type": "colloquial",
+    "source": "mol",
+    "molId": "86555",
+    "molCategory": "資遣費給付",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2302/2310/86555/post",
+    "molUpdated": "2025-11-24"
+  },
+  {
+    "q": "部分工時工作者資遣費計算？",
+    "expected": ["勞動基準法:17", "勞工退休金條例:12"],
+    "type": "official",
+    "source": "mol",
+    "molId": "86558",
+    "molCategory": "資遣費給付",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2302/2310/86558/post",
+    "molUpdated": "2025-11-24"
+  },
+  {
+    "q": "兼職人員被資遣，資遣費怎麼算？",
+    "expected": ["勞動基準法:17", "勞工退休金條例:12"],
+    "type": "colloquial",
+    "source": "mol",
+    "molId": "86558",
+    "molCategory": "資遣費給付",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2302/2310/86558/post",
+    "molUpdated": "2025-11-24"
+  },
+  {
+    "q": "退休後再次受僱被資遣，是否可領取資遣費？",
+    "expected": ["勞動基準法:11", "勞動基準法:13", "勞動基準法:14", "勞動基準法:20", "勞工職業災害保險及保護法:84", "勞工職業災害保險及保護法:85"],
+    "type": "official",
+    "source": "mol",
+    "molId": "86561",
+    "molCategory": "資遣費給付",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2302/2310/86561/post",
+    "molUpdated": "2025-11-24"
+  },
+  {
+    "q": "退休後再被同一家或別家公司僱用，被資遣還能拿資遣費嗎？",
+    "expected": ["勞動基準法:11", "勞動基準法:13", "勞動基準法:14", "勞動基準法:20", "勞工職業災害保險及保護法:84", "勞工職業災害保險及保護法:85"],
+    "type": "colloquial",
+    "source": "mol",
+    "molId": "86561",
+    "molCategory": "資遣費給付",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2302/2310/86561/post",
+    "molUpdated": "2025-11-24"
+  },
+  {
+    "q": "資遣費給付期限為何？是否可以分期給付？",
+    "expected": ["勞動基準法:78", "勞工退休金條例:45-1"],
+    "type": "official",
+    "source": "mol",
+    "molId": "86564",
+    "molCategory": "資遣費給付",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2302/2310/86564/post",
+    "molUpdated": "2025-11-24"
+  },
+  {
+    "q": "公司要在多久內給資遣費？可以分期付嗎？",
+    "expected": ["勞動基準法:78", "勞工退休金條例:45-1"],
+    "type": "colloquial",
+    "source": "mol",
+    "molId": "86564",
+    "molCategory": "資遣費給付",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2302/2310/86564/post",
+    "molUpdated": "2025-11-24"
+  },
+  {
+    "q": "藍領移工適用之退休金制度為何？如轉為外國技術人力後，應適用何種退休金制度？",
+    "expected": ["勞動基準法:56"],
+    "type": "official",
+    "source": "mol",
+    "molId": "86630",
+    "molCategory": "勞退(舊制)適用對象及工作年資",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2302/2304/86630/post",
+    "molUpdated": "2026-05-22"
+  },
+  {
+    "q": "藍領移工適用哪一種退休金制度？轉成外國技術人力之後呢？",
+    "expected": ["勞動基準法:56"],
+    "type": "colloquial",
+    "source": "mol",
+    "molId": "86630",
+    "molCategory": "勞退(舊制)適用對象及工作年資",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2302/2304/86630/post",
+    "molUpdated": "2026-05-22"
+  },
+  {
+    "q": "雇主需要為哪些勞工提撥舊制勞退準備金？",
+    "expected": ["勞動基準法:56"],
+    "type": "official",
+    "source": "mol",
+    "molId": "86636",
+    "molCategory": "勞工退休準備金提撥對象",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2302/86592/86636/post",
+    "molUpdated": "2026-04-20"
+  },
+  {
+    "q": "公司要幫哪些員工提撥舊制退休準備金？",
+    "expected": ["勞動基準法:56"],
+    "type": "colloquial",
+    "source": "mol",
+    "molId": "86636",
+    "molCategory": "勞工退休準備金提撥對象",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2302/86592/86636/post",
+    "molUpdated": "2026-04-20"
+  },
+  {
+    "q": "勞退新制適用對象為何？",
+    "expected": ["勞工退休金條例:7", "勞工退休金條例:14"],
+    "type": "official",
+    "source": "mol",
+    "molId": "86639",
+    "molCategory": "新制勞工個人退休金專戶之提繳",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2302/2316/86639/post",
+    "molUpdated": "2025-12-24"
+  },
+  {
+    "q": "哪些人適用勞退新制？",
+    "expected": ["勞工退休金條例:7", "勞工退休金條例:14"],
+    "type": "colloquial",
+    "source": "mol",
+    "molId": "86639",
+    "molCategory": "新制勞工個人退休金專戶之提繳",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2302/2316/86639/post",
+    "molUpdated": "2025-12-24"
+  },
+  {
+    "q": "勞工已領取退休金後再就業，雇主是否仍需提繳？",
+    "expected": ["勞工退休金條例:7", "勞工退休金條例:14", "勞工退休金條例:24-1"],
+    "type": "official",
+    "source": "mol",
+    "molId": "86645",
+    "molCategory": "新制勞工個人退休金專戶之提繳",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2302/2316/86645/post",
+    "molUpdated": "2026-01-22"
+  },
+  {
+    "q": "已經領了勞退退休金又回去工作，公司還要幫我提繳嗎？",
+    "expected": ["勞工退休金條例:7", "勞工退休金條例:14", "勞工退休金條例:24-1"],
+    "type": "colloquial",
+    "source": "mol",
+    "molId": "86645",
+    "molCategory": "新制勞工個人退休金專戶之提繳",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2302/2316/86645/post",
+    "molUpdated": "2026-01-22"
+  },
+  {
+    "q": "外國專業人才延攬及僱用法自115年1月1日施行後，外國專業人才之退休金制度？",
+    "expected": ["勞工退休金條例:11", "勞動基準法:53", "勞動基準法:54", "勞動基準法:55", "勞動基準法:84-2", "勞工退休金條例:13", "勞動基準法:56"],
+    "type": "official",
+    "source": "mol",
+    "molId": "86977",
+    "molCategory": "新制勞工個人退休金專戶之提繳",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2302/2316/86977/post",
+    "molUpdated": "2026-05-22"
+  },
+  {
+    "q": "外國專業人才延攬及僱用法上路後，外國專業人才的退休金怎麼算？",
+    "expected": ["勞工退休金條例:11", "勞動基準法:53", "勞動基準法:54", "勞動基準法:55", "勞動基準法:84-2", "勞工退休金條例:13", "勞動基準法:56"],
+    "type": "colloquial",
+    "source": "mol",
+    "molId": "86977",
+    "molCategory": "新制勞工個人退休金專戶之提繳",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2302/2316/86977/post",
+    "molUpdated": "2026-05-22"
   },
   {
     "q": "執行職務時遭遇同一公司員工性騷擾怎麼辦？",
@@ -2235,8 +3425,18 @@
   },
   {
     "q": "職場性騷擾被害人出席調解，可以請公假嗎？",
-    "expected": [],
-    "type": "unanswerable",
+    "expected": ["性別平等工作法:27"],
+    "type": "official",
+    "source": "mol",
+    "molId": "88336",
+    "molCategory": "性騷擾防治",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2322/88336/post",
+    "molUpdated": "2026-03-05"
+  },
+  {
+    "q": "被職場性騷擾，去參加調解可以請公假嗎？",
+    "expected": ["性別平等工作法:27"],
+    "type": "colloquial",
     "source": "mol",
     "molId": "88336",
     "molCategory": "性騷擾防治",
@@ -2245,8 +3445,18 @@
   },
   {
     "q": "性別平等工作法中的「僱用人」定義為何？和「雇主」一樣嗎？工作場所性騷擾事件被申訴人「最高負責人」是否包含「實際負責人」?",
-    "expected": [],
-    "type": "unanswerable",
+    "expected": ["性別平等工作法:12"],
+    "type": "official",
+    "source": "mol",
+    "molId": "88520",
+    "molCategory": "性騷擾防治",
+    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2322/88520/post",
+    "molUpdated": "2026-04-15"
+  },
+  {
+    "q": "性別平等工作法說的「僱用人」跟「雇主」一樣嗎？性騷擾被申訴的最高負責人包含實際負責人嗎？",
+    "expected": ["性別平等工作法:12"],
+    "type": "colloquial",
     "source": "mol",
     "molId": "88520",
     "molCategory": "性騷擾防治",

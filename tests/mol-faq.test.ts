@@ -14,7 +14,7 @@ describe('htmlToText', () => {
 describe('parseFaqLinks / parseFaqPage', () => {
   it('從列表頁取出單題連結', () => {
     const html = '<a href="/1607/28690/2282/2284/2292/7234/post" title="下班後的教育訓練算工時嗎？">x</a><a href="/other/1/post" title="不是">y</a>';
-    expect(parseFaqLinks(html)).toEqual([{ id: '7234', subcategoryId: '2292', path: '/1607/28690/2282/2284/2292/7234/post', title: '下班後的教育訓練算工時嗎？' }]);
+    expect(parseFaqLinks(html, '/1607/28690/2282/2284/')).toEqual([{ id: '7234', subcategoryId: '2292', path: '/1607/28690/2282/2284/2292/7234/post', title: '下班後的教育訓練算工時嗎？' }]);
   });
 
   it('解析問題、答案與日期，問題去掉空白', () => {
@@ -37,9 +37,21 @@ describe('extractCitedArticles', () => {
     expect(extractCitedArticles('', '勞動基準法第三十二條之一及勞工請假規則第九條')).toEqual(['勞動基準法:32-1', '勞工請假規則:9']);
   });
 
-  it('施行細則與其他法規的條號不收，也不會被「同法」接回', () => {
-    expect(extractCitedArticles('', '依勞動基準法施行細則第5條、性別平等工作法第15條，同法第16條')).toEqual([]);
-    expect(extractCitedArticles('', '勞動基準法第38條及同法施行細則第5條')).toEqual(['勞動基準法:38']);
+  it('第 6 步加入的法規：施行細則、性別平等工作法的條號都收，「同法」沿用', () => {
+    expect(extractCitedArticles('', '依勞動基準法施行細則第5條、性別平等工作法第15條，同法第16條')).toEqual(['勞動基準法施行細則:5', '性別平等工作法:15', '性別平等工作法:16']);
+  });
+
+  it('單獨的「施行細則」「同法施行細則」指前面那部法規的施行細則；沒有收錄的施行細則不收', () => {
+    expect(extractCitedArticles('', '勞動基準法第38條及同法施行細則第24條之1')).toEqual(['勞動基準法:38', '勞動基準法施行細則:24-1']);
+    expect(extractCitedArticles('', '依勞工保險條例第58條及其施行細則第5條')).toEqual(['勞工保險條例:58']);
+  });
+
+  it('「同辦法」指前面的辦法（沒有收錄），不會接回勞基法', () => {
+    expect(extractCitedArticles('', '「勞工退休準備金提撥及管理辦法」第2條（現為勞動基準法第56條第1項）；同辦法第6條規定，另依勞動基準法第57條')).toEqual(['勞動基準法:56', '勞動基準法:57']);
+  });
+
+  it('沒有收錄的法規會切斷「同法」', () => {
+    expect(extractCitedArticles('', '依勞基法第24條；另依民法第487條，同法第488條')).toEqual(['勞動基準法:24']);
   });
 
   it('問題裡提到的法規當作上下文', () => {

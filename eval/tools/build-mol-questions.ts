@@ -12,7 +12,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { chunkLaw } from '@/lib/chunk';
 import { parseLawRecords } from '@/lib/law-record';
 import { LAWS } from '@/lib/laws';
-import { buildMolQuestions, MOL_FAQ_LIST_PATH, MOL_ORIGIN, parseFaqLinks, parseFaqPage, type MolEntry, type MolFaqLink } from './mol-faq';
+import { buildMolQuestions, MOL_FAQ_CATEGORIES, MOL_ORIGIN, parseFaqLinks, parseFaqPage, type MolEntry, type MolFaqLink } from './mol-faq';
 
 const CACHE_DIR = 'eval/.cache/mol-faq';
 const QUESTIONS_FILE = 'eval/questions.json';
@@ -41,12 +41,16 @@ async function cached(file: string, path: string, offline: boolean): Promise<str
 
 async function loadLinks(offline: boolean): Promise<MolFaqLink[]> {
   const byId = new Map<string, MolFaqLink>();
-  for (let page = 1; page <= MAX_LIST_PAGES; page++) {
-    const html = await cached(`${CACHE_DIR}/list-${page}.html`, `${MOL_FAQ_LIST_PATH}?Page=${page}&PageSize=${PAGE_SIZE}`, offline);
-    const links = parseFaqLinks(html);
+  for (const category of MOL_FAQ_CATEGORIES) {
     const before = byId.size;
-    for (const link of links) byId.set(link.id, link);
-    if (links.length < PAGE_SIZE || byId.size === before) break; // 最後一頁（網站超過最後一頁時會重複顯示最後一頁）
+    for (let page = 1; page <= MAX_LIST_PAGES; page++) {
+      const html = await cached(`${CACHE_DIR}/list-${category.id}-${page}.html`, `${category.path}?Page=${page}&PageSize=${PAGE_SIZE}`, offline);
+      const links = parseFaqLinks(html, category.path);
+      const pageBefore = byId.size;
+      for (const link of links) byId.set(link.id, link);
+      if (links.length < PAGE_SIZE || byId.size === pageBefore) break; // 最後一頁（網站超過最後一頁時會重複顯示最後一頁）
+    }
+    console.log(`${category.name}：${byId.size - before} 題`);
   }
   return [...byId.values()].sort((a, b) => Number(a.id) - Number(b.id));
 }

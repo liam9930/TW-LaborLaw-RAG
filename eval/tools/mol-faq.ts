@@ -3,10 +3,23 @@
  * 抓取與寫檔在 build-mol-questions.ts。
  */
 import { buildArticleNo, NUMBER_PATTERN } from '@/lib/article-ref';
+import { LAWS } from '@/lib/laws';
 
 export const MOL_ORIGIN = 'https://www.mol.gov.tw';
-/** 「勞動條件、就業平等」分類的列表網址 */
-export const MOL_FAQ_LIST_PATH = '/1607/28690/2282/2284/';
+
+export interface MolFaqCategory {
+  id: string;
+  name: string;
+  /** 列表網址 */
+  path: string;
+}
+
+/** 要抓的勞動部常見問答分類（PLAN.md §6.2；第 6 步加入勞動保險、勞動福祉與退休） */
+export const MOL_FAQ_CATEGORIES: readonly MolFaqCategory[] = [
+  { id: '2284', name: '勞動條件、就業平等', path: '/1607/28690/2282/2284/' },
+  { id: '2340', name: '勞動保險', path: '/1607/28690/2282/2340/' },
+  { id: '2302', name: '勞動福祉、退休', path: '/1607/28690/2282/2302/' },
+];
 
 /** 次分類代碼 → 名稱（勞動部網站的分類） */
 export const MOL_SUBCATEGORIES: Readonly<Record<string, string>> = {
@@ -20,6 +33,17 @@ export const MOL_SUBCATEGORIES: Readonly<Record<string, string>> = {
   '2322': '性騷擾防治',
   '2324': '就業歧視',
   '81410': '身心障礙者職場合理調整',
+  '2342': '就業保險',
+  '2344': '勞工保險',
+  '2346': '勞工職業災害保險',
+  '2304': '勞退(舊制)適用對象及工作年資',
+  '2306': '勞動基準法退休要件',
+  '2308': '勞動基準法退休金給付',
+  '2310': '資遣費給付',
+  '2314': '勞工退休準備金監督委員會',
+  '2316': '新制勞工個人退休金專戶之提繳',
+  '86592': '勞工退休準備金提撥對象',
+  '86595': '勞工退休準備金按月、足額提撥及動支',
 };
 
 /** 勞動部本身歸在其他法規的次分類：題目一律當作刻意查不到 */
@@ -68,10 +92,10 @@ export function htmlToText(html: string): string {
     .replace(/[豈-﫿]/g, (char) => char.normalize('NFKC'));
 }
 
-/** 從列表頁取出單題連結。 */
-export function parseFaqLinks(html: string): MolFaqLink[] {
+/** 從某個分類的列表頁取出單題連結。 */
+export function parseFaqLinks(html: string, categoryPath: string): MolFaqLink[] {
   const links: MolFaqLink[] = [];
-  const pattern = new RegExp(`href="(${MOL_FAQ_LIST_PATH}(\\d+)/(\\d+)/post)" title="([^"]*)"`, 'g');
+  const pattern = new RegExp(`href="(${categoryPath}(\\d+)/(\\d+)/post)" title="([^"]*)"`, 'g');
   for (const [, path, subcategoryId, id, title] of html.matchAll(pattern)) {
     links.push({ id, subcategoryId, path, title: decodeEntities(title) });
   }
@@ -91,23 +115,18 @@ export function parseFaqPage(html: string): MolFaqPage {
   };
 }
 
-/** 收錄的法規；其他法規只用來切斷「同法」的指涉 */
-const OUR_LAWS: Readonly<Record<string, string>> = { 勞動基準法: '勞動基準法', 勞基法: '勞動基準法', 勞工請假規則: '勞工請假規則', 請假規則: '勞工請假規則', 最低工資法: '最低工資法' };
+/** 收錄的法規（讀 lib/laws.ts）：全名與別名 → 全名。勞動部答案另外會寫「請假規則」 */
+const OUR_LAWS: Readonly<Record<string, string>> = Object.fromEntries([
+  ...LAWS.flatMap((law) => [law.name, ...law.aliases].map((name) => [name, law.name] as const)),
+  ['請假規則', '勞工請假規則'] as const,
+]);
+/** 沒有收錄的法規：只用來切斷「同法」的指涉，它們的條號不收 */
 const OTHER_LAWS = [
-  '勞動基準法施行細則',
-  '勞基法施行細則',
-  '施行細則',
-  '性別平等工作法',
-  '性別工作平等法',
   '就業服務法',
   '職業安全衛生法',
-  '勞工職業災害保險及保護法',
-  '災保法',
-  '勞工退休金條例',
-  '勞工保險條例',
-  '就業保險法',
   '性騷擾防治法',
   '民法',
+  '公司法',
   '團體協約法',
   '勞資爭議處理法',
   '大量解僱勞工保護法',
@@ -119,40 +138,72 @@ const OTHER_LAWS = [
   '勞資會議實施辦法',
   '公寓大廈管理條例',
   '聘用人員聘用條例',
-];
+  '勞工退休準備金提撥及管理辦法',
+  '事業單位勞工退休準備金監督委員會組織準則',
+  '職業災害勞工保護法',
+  '外國專業人才延攬及僱用法',
+  '強制執行法',
+  '所得稅法',
+  '育嬰留職停薪實施辦法',
+  '勞工職業災害保險職業傷病審查準則',
+  '積欠工資墊償基金提繳及墊償管理辦法',
+  // 指涉前面提到的辦法、準則（都沒有收錄）
+  '同辦法',
+  '同準則',
+  '上開辦法',
+].filter((name) => !(name in OUR_LAWS));
 /** 指涉前一個法規的說法 */
 const SAME_LAW = ['同法', '本法', '該法', '同條例', '同規則', '前揭規則', '本規則'];
+/** 單獨出現的「施行細則」：指前面提到的那部法規的施行細則（例如「勞基法第 38 條及同法施行細則第 24 條之 1」） */
+const BYLAWS = '施行細則';
 
-const LAW_PATTERN = new RegExp(`(${[...OTHER_LAWS, ...Object.keys(OUR_LAWS), ...SAME_LAW].sort((a, b) => b.length - a.length).join('|')})`, 'g');
+const LAW_PATTERN = new RegExp(`(${[...OTHER_LAWS, ...Object.keys(OUR_LAWS), ...SAME_LAW, BYLAWS].sort((a, b) => b.length - a.length).join('|')})`, 'g');
 const ARTICLE_PATTERN = new RegExp(`第\\s*(${NUMBER_PATTERN})\\s*條(?:\\s*之\\s*(${NUMBER_PATTERN}))?`, 'g');
 
-/** 法規名稱 → 收錄法規的全名；其他法規為 null */
-const lawOf = (name: string): string | null => OUR_LAWS[name] ?? null;
+type LawMention = { kind: 'same' } | { kind: 'bylaws' } | { kind: 'law'; law: string | null };
+
+const mentionOf = (name: string): LawMention => {
+  if (SAME_LAW.includes(name)) return { kind: 'same' };
+  if (name === BYLAWS) return { kind: 'bylaws' };
+  return { kind: 'law', law: OUR_LAWS[name] ?? null };
+};
+
+/** 收錄法規的施行細則全名；沒有收錄時為 null（例如勞工保險條例施行細則） */
+const bylawsOf = (law: string | null): string | null => {
+  if (law === null) return null;
+  const name = `${law}${BYLAWS}`;
+  return LAWS.some((item) => item.name === name) ? name : null;
+};
 
 /**
  * 抽出答案引用的收錄法規條號，例如「勞動基準法:24」。
- * 每個條號歸給前面最近一次提到的法規；「同法」「本法」沿用前一個；問題裡提到的法規也當作上下文。
- * 其他法規的條號（例如施行細則第 5 條）不收。
+ * 每個條號歸給前面最近一次提到的法規；「同法」「本法」沿用前一個；單獨的「施行細則」指前一個法規的施行細則；
+ * 問題裡提到的法規也當作上下文。沒有收錄的法規的條號不收。
  */
 export function extractCitedArticles(question: string, answer: string): string[] {
-  type Event = { at: number; law: string | null | undefined; articleNo?: string };
-  const lawMention = (name: string) => (SAME_LAW.includes(name) ? undefined : lawOf(name));
+  type Event = { at: number; mention?: LawMention; articleNo?: string };
+  const apply = (current: string | null, mention: LawMention): string | null => {
+    if (mention.kind === 'same') return current;
+    if (mention.kind === 'bylaws') return bylawsOf(current);
+    return mention.law;
+  };
 
-  const questionLaws = [...question.matchAll(LAW_PATTERN)].map(([name]) => lawMention(name)).filter((law) => law !== undefined);
-  const events: Event[] = [{ at: -1, law: questionLaws.at(-1) ?? null }];
-  for (const match of answer.matchAll(LAW_PATTERN)) events.push({ at: match.index, law: lawMention(match[1]) });
+  let current: string | null = null;
+  for (const [name] of question.matchAll(LAW_PATTERN)) current = apply(current, mentionOf(name));
+
+  const events: Event[] = [];
+  for (const match of answer.matchAll(LAW_PATTERN)) events.push({ at: match.index, mention: mentionOf(match[1]) });
   for (const match of answer.matchAll(ARTICLE_PATTERN)) {
     const articleNo = buildArticleNo(match[1], match[2]);
-    if (articleNo !== null) events.push({ at: match.index, law: undefined, articleNo });
+    if (articleNo !== null) events.push({ at: match.index, articleNo });
   }
   events.sort((a, b) => a.at - b.at);
 
-  let current: string | null = null;
   const cited: string[] = [];
   for (const event of events) {
-    if (event.articleNo === undefined) {
-      if (event.law !== undefined) current = event.law; // 「同法」（undefined）不改變目前的法規
-    } else if (current !== null) {
+    if (event.mention) {
+      current = apply(current, event.mention);
+    } else if (event.articleNo !== undefined && current !== null) {
       const key = `${current}:${event.articleNo}`;
       if (!cited.includes(key)) cited.push(key);
     }
@@ -191,6 +242,7 @@ export interface MolBuildResult {
 export function buildMolQuestions(entries: readonly MolEntry[], colloquial: Readonly<Record<string, string>>, validKeys: ReadonlySet<string>): MolBuildResult {
   const questions: MolQuestion[] = [];
   const excluded: MolBuildResult['excluded'] = [];
+  const missingColloquial: string[] = [];
   for (const entry of entries) {
     const category = MOL_SUBCATEGORIES[entry.subcategoryId] ?? entry.subcategoryId;
     const meta = { source: 'mol' as const, molId: entry.id, molCategory: category, sourceUrl: `${MOL_ORIGIN}${entry.path}`, molUpdated: entry.updated };
@@ -204,7 +256,10 @@ export function buildMolQuestions(entries: readonly MolEntry[], colloquial: Read
 
     if (expected.length > 0) {
       const casual = colloquial[entry.id];
-      if (!casual) throw new Error(`勞動部問答 ${entry.id} 缺少口語版（eval/mol-colloquial.json）`);
+      if (!casual) {
+        missingColloquial.push(entry.id);
+        continue;
+      }
       questions.push({ q: entry.question, expected, type: 'official', ...meta }, { q: casual, expected, type: 'colloquial', ...meta });
     } else if (citesAnyArticle(entry.answer) || OTHER_LAW_CATEGORIES.has(category)) {
       questions.push({ q: entry.question, expected: [], type: 'unanswerable', ...meta });
@@ -212,6 +267,7 @@ export function buildMolQuestions(entries: readonly MolEntry[], colloquial: Read
       excluded.push({ id: entry.id, reason: 'uncited' });
     }
   }
+  if (missingColloquial.length > 0) throw new Error(`${missingColloquial.length} 題應答題缺少口語版（eval/mol-colloquial.json）：${missingColloquial.join(', ')}`);
   const unused = Object.keys(colloquial).filter((id) => !questions.some((question) => question.molId === id));
   if (unused.length > 0) throw new Error(`口語版對不到應答題：${unused.join(', ')}`);
   return { questions, excluded };
