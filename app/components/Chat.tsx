@@ -9,6 +9,7 @@ import { MAX_QUESTION_LENGTH } from '@/lib/chat-request';
 import { findCitations } from '@/lib/citations';
 import { AnswerText } from './AnswerText';
 import { CitationCard } from './CitationCard';
+import { NextSteps } from './NextSteps';
 import { ScreenshotUpload } from './ScreenshotUpload';
 
 function messageText(message: ChatUIMessage): string {
@@ -25,7 +26,7 @@ function messageArticles(message: ChatUIMessage): ArticlesData {
 /** 一則回答：本文（條號標籤經過引用檢查）+ 引用卡片。 */
 function AssistantMessage({ message }: { message: ChatUIMessage }) {
   const text = messageText(message);
-  const { articles, officialLinks } = messageArticles(message);
+  const { articles, officialLinks, showNextSteps } = messageArticles(message);
   const citations = findCitations(text, new Set(articles.map((article) => articleKey(article.lawName, article.articleNo))));
   const { cited, others } = arrangeCards(articles, citations);
   const card = (article: (typeof articles)[number]) => (
@@ -41,6 +42,7 @@ function AssistantMessage({ message }: { message: ChatUIMessage }) {
           {cited.map(card)}
         </section>
       )}
+      {showNextSteps && <NextSteps />}
       {others.length > 0 && (
         <details className="text-sm">
           <summary className="cursor-pointer text-zinc-500 dark:text-zinc-400">其他檢索到、但回答沒有引用的條文（{others.length} 條）</summary>

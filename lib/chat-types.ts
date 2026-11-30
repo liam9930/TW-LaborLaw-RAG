@@ -21,6 +21,8 @@ export interface ArticlesData {
   articles: RetrievedArticle[];
   /** 條號鍵（例如「勞工請假規則:9-1」）→ 勞動部說明連結，來自 data/official-links.json */
   officialLinks: Record<string, OfficialLink[]>;
+  /** 是否在回答下方顯示固定的「下一步」區塊（只有 LLM 回答才顯示；條號直查、查不到、熱門問題不顯示） */
+  showNextSteps?: boolean;
 }
 
 export type ChatUIMessage = UIMessage<never, { articles: ArticlesData }>;

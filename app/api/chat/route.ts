@@ -36,7 +36,7 @@ export async function POST(request: Request): Promise<Response> {
         OFFICIAL_LINKS,
         plan.articles.map((article) => articleKey(article.lawName, article.articleNo)),
       );
-      writer.write({ type: 'data-articles', id: 'articles', data: { articles: plan.articles, officialLinks } });
+      writer.write({ type: 'data-articles', id: 'articles', data: { articles: plan.articles, officialLinks, showNextSteps: plan.kind === 'llm' } });
 
       if (plan.kind === 'direct') {
         // 條號直查或查不到：不呼叫 LLM
