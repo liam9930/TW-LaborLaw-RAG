@@ -15,5 +15,7 @@ export const VECTOR_ONLY: RetrievalSettings = {
 /**
  * 線上使用的設定。改動要用 pnpm eval retrieval 的數字佐證（PLAN.md §6）。
  * 條號精確比對是硬規則（問題提到的條號永遠排最前面）；trigram 在 2026-11-27 的評測沒有提升，先不開（見 PLAN.md §8 第 4 步）。
+ * 送進 prompt 的條數 5 → 8（2026-11-30 使用者決定）：加入 6 部法規後，原本 3 部法規的題目前 5 名平均被新法規佔走 1.9 條，
+ * Recall@5 從 83.7% 降到 76.4%；取 8 條時是 81.2%（見 PLAN.md §8 第 6 步）。
  */
-export const RETRIEVAL_SETTINGS: RetrievalSettings = { ...VECTOR_ONLY, useExact: true };
+export const RETRIEVAL_SETTINGS: RetrievalSettings = { ...VECTOR_ONLY, useExact: true, limit: 8 };
