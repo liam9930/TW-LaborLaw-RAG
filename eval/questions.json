@@ -334,6 +334,20 @@
     "source": "self"
   },
   {
+    "q": "公司人資在群組佈達出缺勤與績效晉升掛鉤，並提到單位健康率不佳、平均一年病假2.5天，表示若病假降不下來，有可能要求每次請病假都要提供證明。這樣公司可以規定每次請病假都要提供證明嗎？",
+    "expected": ["勞工請假規則:9-1", "勞工請假規則:10"],
+    "type": "colloquial",
+    "answerEval": true,
+    "source": "self"
+  },
+  {
+    "q": "我是公司的正職人員。我這個月已經請了 4 天病假，人資跟我說再請下去年終考績會打丙等，全勤獎金也會被扣掉，即使我有醫生證明，人資還是回覆公司規定就是這樣、有意見可以離職。請問公司因為我請病假而扣發全勤獎金、影響年終考績，這樣合法嗎？",
+    "expected": ["勞工請假規則:9-1", "勞工請假規則:9"],
+    "type": "colloquial",
+    "answerEval": true,
+    "source": "self"
+  },
+  {
     "q": "事業單位應否適用勞動基準法之判定標準為何？其主要經濟活動之產值及員工人數應如何歸類認定？",
     "expected": ["勞動基準法:3", "勞動基準法施行細則:3"],
     "type": "official",
@@ -471,7 +485,8 @@
     "molId": "7124",
     "molCategory": "工資",
     "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2290/7124/post",
-    "molUpdated": "2026-04-21"
+    "molUpdated": "2026-04-21",
+    "answerEval": true
   },
   {
     "q": "月薪 29,500 含全勤，請事假被扣全勤之後拿不到最低工資，這樣合法嗎？",
@@ -801,7 +816,8 @@
     "molId": "7178",
     "molCategory": "工時(休息、休假、請假)",
     "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2292/7178/post",
-    "molUpdated": "2026-04-23"
+    "molUpdated": "2026-04-23",
+    "answerEval": true
   },
   {
     "q": "天然災害發生時（後），勞工執行職務或上下班途中發生災害，應如何處置？勞工如有親屬因天然災害不幸罹難，如何請假？",
@@ -811,7 +827,8 @@
     "molId": "7187",
     "molCategory": "工時(休息、休假、請假)",
     "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2292/7187/post",
-    "molUpdated": "2026-04-23"
+    "molUpdated": "2026-04-23",
+    "answerEval": true
   },
   {
     "q": "颱風天上下班途中受傷怎麼辦？家人因為天災過世可以請什麼假？",
@@ -1151,7 +1168,8 @@
     "molId": "7239",
     "molCategory": "工時(休息、休假、請假)",
     "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2292/7239/post",
-    "molUpdated": "2026-04-23"
+    "molUpdated": "2026-04-23",
+    "answerEval": true
   },
   {
     "q": "國定假日一年有幾天？碰到週末可以補假嗎？公司可以把國定假日跟上班日對調嗎？",
@@ -1231,7 +1249,8 @@
     "molId": "7256",
     "molCategory": "工時(休息、休假、請假)",
     "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2292/7256/post",
-    "molUpdated": "2026-04-23"
+    "molUpdated": "2026-04-23",
+    "answerEval": true
   },
   {
     "q": "休息日叫員工上班也要經過工會或勞資會議同意嗎？",
@@ -2531,7 +2550,8 @@
     "molId": "7380",
     "molCategory": "性別平等工作",
     "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2320/7380/post",
-    "molUpdated": "2026-10-01"
+    "molUpdated": "2026-10-01",
+    "answerEval": true
   },
   {
     "q": "安胎請假期間剛好要結婚或家人過世，可以改請婚假或喪假嗎？",
@@ -2971,7 +2991,8 @@
     "molId": "81173",
     "molCategory": "工時(休息、休假、請假)",
     "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2292/81173/post",
-    "molUpdated": "2026-04-23"
+    "molUpdated": "2026-04-23",
+    "answerEval": true
   },
   {
     "q": "公司特休用曆年制算，天數怎麼給？年底沒休完可以延到明年嗎？",
@@ -3011,7 +3032,8 @@
     "molId": "81186",
     "molCategory": "工時(休息、休假、請假)",
     "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2292/81186/post",
-    "molUpdated": "2026-04-23"
+    "molUpdated": "2026-04-23",
+    "answerEval": true
   },
   {
     "q": "公司可以規定特休要提早請、不能臨時請，或是自己把我的病假改成特休嗎？",

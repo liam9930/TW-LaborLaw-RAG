@@ -3,6 +3,7 @@
  *
  *   pnpm eval answers                                   比較全部候選模型
  *   EVAL_MODELS=gemini-3.5-flash-lite pnpm eval answers 只跑指定模型
+ *   EVAL_MODELS=routed pnpm eval answers                跟線上一樣依問題長度選模型（chooseChatModel）
  *   EVAL_LABEL=min-wage-act pnpm eval answers           結果檔名加上這次改動的名稱，避免蓋掉前一次結果
  *
  * 每題只檢索一次，各模型用同一份條文回答，結果寫入 eval/results/<日期>-answers[-<EVAL_LABEL>].json。
@@ -13,7 +14,7 @@ import { generateText } from 'ai';
 import { expect, it } from 'vitest';
 import { scoreAnswer, summarizeAnswers, type AnswerSample } from '@/lib/answer-metrics';
 import { articleKey } from '@/lib/article-ref';
-import { CANDIDATE_MODELS, chatModelSettings, type ChatModelId } from '@/lib/llm';
+import { CANDIDATE_MODELS, chatModelSettings, chooseChatModel, type ChatModelId } from '@/lib/llm';
 import { planAnswer, type AnswerPlan } from '@/lib/rag';
 import { RETRIEVAL_SETTINGS } from '@/lib/retrieval-settings';
 
@@ -29,27 +30,34 @@ interface EvalQuestion {
 const CALL_DELAY_MS = 4_000;
 const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
-function selectedModels(): ChatModelId[] {
+/** routed = 跟線上一樣，短問題用 Flash-Lite、長問題用 3.8 Flash。 */
+const ROUTED = 'routed';
+type EvalModel = ChatModelId | typeof ROUTED;
+const EVAL_MODEL_CHOICES: readonly string[] = [...CANDIDATE_MODELS, ROUTED];
+
+function selectedModels(): EvalModel[] {
   const raw = process.env.EVAL_MODELS;
   if (!raw) return [...CANDIDATE_MODELS];
   const models = raw.split(',').map((model) => model.trim());
   for (const model of models) {
-    if (!(CANDIDATE_MODELS as readonly string[]).includes(model)) throw new Error(`EVAL_MODELS 只能是 ${CANDIDATE_MODELS.join(', ')}，收到 ${model}`);
+    if (!EVAL_MODEL_CHOICES.includes(model)) throw new Error(`EVAL_MODELS 只能是 ${EVAL_MODEL_CHOICES.join(', ')}，收到 ${model}`);
   }
-  return models as ChatModelId[];
+  return models as EvalModel[];
 }
 
 interface ModelRun {
   answer: string;
+  model?: ChatModelId;
   inputTokens?: number;
   outputTokens?: number;
   reasoningTokens?: number;
 }
 
-async function answerWith(model: ChatModelId, plan: AnswerPlan): Promise<ModelRun> {
+async function answerWith(evalModel: EvalModel, question: string, plan: AnswerPlan): Promise<ModelRun> {
   if (plan.kind === 'direct') return { answer: plan.reply };
+  const model = evalModel === ROUTED ? chooseChatModel(question) : evalModel;
   const { text, totalUsage } = await generateText({ ...chatModelSettings(model), system: plan.system, prompt: plan.prompt });
-  return { answer: text, inputTokens: totalUsage.inputTokens, outputTokens: totalUsage.outputTokens, reasoningTokens: totalUsage.outputTokenDetails.reasoningTokens };
+  return { answer: text, model, inputTokens: totalUsage.inputTokens, outputTokens: totalUsage.outputTokens, reasoningTokens: totalUsage.outputTokenDetails.reasoningTokens };
 }
 
 const average = (values: readonly (number | undefined)[]) => {
@@ -81,7 +89,7 @@ it('回答品質：引用正確率、拒答正確率', async () => {
       if (plan.kind === 'llm') await sleep(CALL_DELAY_MS);
       let run: ModelRun;
       try {
-        run = await answerWith(model, plan);
+        run = await answerWith(model, question.q, plan);
       } catch (caught) {
         error = `第 ${index + 1} 題失敗：${caught instanceof Error ? caught.message : String(caught)}`;
         break;

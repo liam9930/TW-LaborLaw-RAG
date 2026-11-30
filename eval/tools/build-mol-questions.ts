@@ -78,9 +78,12 @@ async function main(): Promise<void> {
   const colloquial = JSON.parse(await readFile(COLLOQUIAL_FILE, 'utf8')) as Record<string, string>;
   const { questions, excluded } = buildMolQuestions(entries, colloquial, await loadValidKeys());
 
-  const existing = JSON.parse(await readFile(QUESTIONS_FILE, 'utf8')) as { source?: string }[];
+  const existing = JSON.parse(await readFile(QUESTIONS_FILE, 'utf8')) as { q: string; source?: string; answerEval?: boolean }[];
   const self = existing.filter((question) => question.source === 'self');
-  await writeFile(QUESTIONS_FILE, `${JSON.stringify([...self, ...questions], null, 2)}\n`, 'utf8');
+  // 列入回答評測的勞動部題目是人工挑的，重新產生時保留
+  const answerEval = new Set(existing.filter((question) => question.source !== 'self' && question.answerEval).map((question) => question.q));
+  const merged = questions.map((question) => (answerEval.has(question.q) ? { ...question, answerEval: true } : question));
+  await writeFile(QUESTIONS_FILE, `${JSON.stringify([...self, ...merged], null, 2)}\n`, 'utf8');
 
   const count = (type: string) => questions.filter((question) => question.type === type).length;
   console.log(`勞動部問答 ${entries.length} 題 → 應答 ${count('official')} 題（+ 口語版 ${count('colloquial')} 題）、刻意查不到 ${count('unanswerable')} 題`);
