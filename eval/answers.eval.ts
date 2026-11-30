@@ -12,9 +12,11 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { generateText } from 'ai';
 import { expect, it } from 'vitest';
-import { scoreAnswer, summarizeAnswers, type AnswerSample } from '@/lib/answer-metrics';
+import { scoreAnswer, scoreFormat, summarizeAnswers, summarizeFormat, type AnswerSample } from '@/lib/answer-metrics';
 import { articleKey } from '@/lib/article-ref';
+import { isLongQuestion } from '@/lib/chat-request';
 import { CANDIDATE_MODELS, chatModelSettings, chooseChatModel, type ChatModelId } from '@/lib/llm';
+import { isPenaltyArticle } from '@/lib/penalties';
 import { planAnswer, type AnswerPlan } from '@/lib/rag';
 import { RETRIEVAL_SETTINGS } from '@/lib/retrieval-settings';
 
@@ -82,7 +84,7 @@ it('回答品質：引用正確率、拒答正確率', async () => {
   await mkdir('eval/results', { recursive: true });
   const report = [];
   for (const model of models) {
-    const runs: (ModelRun & AnswerSample & { type: string; kind: AnswerPlan['kind'] })[] = [];
+    const runs: (ModelRun & AnswerSample & { type: string; kind: AnswerPlan['kind']; penaltyKeys: string[] })[] = [];
     let error: string | null = null;
     for (const [index, question] of questions.entries()) {
       const plan = plans[index];
@@ -101,6 +103,7 @@ it('回答品質：引用正確率、拒答正確率', async () => {
         expected: question.expected,
         kind: plan.kind,
         retrievedKeys: plan.articles.map((article) => articleKey(article.lawName, article.articleNo)),
+        penaltyKeys: plan.articles.filter(isPenaltyArticle).map((article) => articleKey(article.lawName, article.articleNo)),
       });
     }
     const llmRuns = runs.filter((run) => run.kind === 'llm');
@@ -109,11 +112,13 @@ it('回答品質：引用正確率、拒答正確率', async () => {
       error,
       completed: `${runs.length}/${questions.length}`,
       summary: summarizeAnswers(runs),
+      // 長問題的回答格式：分段、要確認的事、罰則（PLAN.md §8 第 8 步）
+      longFormat: summarizeFormat(runs.filter((run) => run.kind === 'llm' && isLongQuestion(run.question)).map((run) => scoreFormat(run.answer, run.retrievedKeys, run.penaltyKeys))),
       llmCalls: llmRuns.length,
       avgInputTokens: average(llmRuns.map((run) => run.inputTokens)),
       avgOutputTokens: average(llmRuns.map((run) => run.outputTokens)),
       avgReasoningTokens: average(llmRuns.map((run) => run.reasoningTokens)),
-      answers: runs.map((run) => ({ ...run, score: scoreAnswer(run) })),
+      answers: runs.map((run) => ({ ...run, score: scoreAnswer(run), format: scoreFormat(run.answer, run.retrievedKeys, run.penaltyKeys) })),
     });
     await writeFile(file, `${JSON.stringify({ date, retrieval: { ...RETRIEVAL_SETTINGS }, models: report }, null, 2)}\n`, 'utf8');
     if (error) console.error(`${model}：${error}`);
@@ -121,7 +126,7 @@ it('回答品質：引用正確率、拒答正確率', async () => {
 
   // 3. 輸出表格並寫入結果檔
   console.table(
-    report.map(({ model, completed, summary, avgInputTokens, avgOutputTokens, avgReasoningTokens }) => ({
+    report.map(({ model, completed, summary, longFormat, avgInputTokens, avgOutputTokens, avgReasoningTokens }) => ({
       模型: model,
       完成題數: completed,
       引用正確率: percent(summary.citationAccuracy),
@@ -129,6 +134,9 @@ it('回答品質：引用正確率、拒答正確率', async () => {
       誤拒率: percent(summary.falseRefusalRate),
       部分查不到: percent(summary.partialRefusalRate),
       引用到預期條號: percent(summary.expectedCitationRate),
+      長問題分段: percent(longFormat.sectionedRate),
+      要確認的事: percent(longFormat.confirmSectionRate),
+      引用罰則: `${percent(longFormat.penaltyCitedRate)}（${longFormat.penaltyProvidedCount} 題有補）`,
       平均輸入: avgInputTokens,
       平均輸出: avgOutputTokens,
       平均思考: avgReasoningTokens,

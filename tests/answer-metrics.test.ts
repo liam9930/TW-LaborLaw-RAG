@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { scoreAnswer, summarizeAnswers, type AnswerSample } from '@/lib/answer-metrics';
+import { scoreAnswer, scoreFormat, summarizeAnswers, summarizeFormat, type AnswerSample } from '@/lib/answer-metrics';
 
 const answered: AnswerSample = {
   question: '特休有幾天',
@@ -37,5 +37,21 @@ describe('summarizeAnswers', () => {
 
   it('沒有對應題目時比例為 null', () => {
     expect(summarizeAnswers([refused])).toEqual({ questionCount: 1, citationAccuracy: null, refusalAccuracy: 1, falseRefusalRate: null, partialRefusalRate: null, expectedCitationRate: null });
+  });
+});
+
+describe('scoreFormat / summarizeFormat', () => {
+  const answer =
+    '1. 病假和考績掛鉤：\n雇主不得為不利之處分（勞工請假規則第 9-1 條）。\n\n2. 要求附證明：\n雇主得要求證明（勞工請假規則第 10 條）。違反時處罰鍰（勞基法第 79 條）。\n\n要確認的事：\n1. 今年病假是否未超過十日（勞工請假規則第 9-1 條）。';
+  const retrieved = ['勞工請假規則:9-1', '勞工請假規則:10', '勞動基準法:79'];
+
+  it('判斷分段、要確認的事、罰則引用', () => {
+    expect(scoreFormat(answer, retrieved, ['勞動基準法:79'])).toEqual({ sectioned: true, hasConfirmSection: true, penaltyProvided: true, penaltyCited: true });
+    expect(scoreFormat('雇主得要求證明（勞工請假規則第 10 條）。', retrieved, [])).toEqual({ sectioned: false, hasConfirmSection: false, penaltyProvided: false, penaltyCited: false });
+  });
+
+  it('罰則比例只算有補罰則的題目', () => {
+    const summary = summarizeFormat([scoreFormat(answer, retrieved, ['勞動基準法:79']), scoreFormat('沒有編號（勞工請假規則第 10 條）。', retrieved, [])]);
+    expect(summary).toEqual({ count: 2, sectionedRate: 0.5, confirmSectionRate: 0.5, penaltyCitedRate: 1, penaltyProvidedCount: 1 });
   });
 });

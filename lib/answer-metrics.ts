@@ -66,3 +66,46 @@ export function summarizeAnswers(samples: readonly AnswerSample[]): AnswerSummar
     expectedCitationRate: ratio(answerable.filter(({ score }) => score.citedExpected).length, answerable.length),
   };
 }
+
+/** 長問題的回答格式（PLAN.md §8 第 8 步）。 */
+export interface FormatScore {
+  /** 有編號列點（至少兩行以「1.」「2.」這類編號開頭） */
+  sectioned: boolean;
+  /** 有「要確認的事」段落 */
+  hasConfirmSection: boolean;
+  /** 這一題有補罰則條文 */
+  penaltyProvided: boolean;
+  /** 回答引用了補上的罰則條文 */
+  penaltyCited: boolean;
+}
+
+export function scoreFormat(answer: string, retrievedKeys: readonly string[], penaltyKeys: readonly string[]): FormatScore {
+  const numbered = answer.split('\n').filter((line) => /^\s*\d+\s*[.、．]/.test(line)).length;
+  const cited = new Set(findCitations(answer, new Set(retrievedKeys)).map((citation) => citation.key));
+  return {
+    sectioned: numbered >= 2,
+    hasConfirmSection: answer.includes('要確認的事'),
+    penaltyProvided: penaltyKeys.length > 0,
+    penaltyCited: penaltyKeys.some((key) => cited.has(key)),
+  };
+}
+
+export interface FormatSummary {
+  count: number;
+  sectionedRate: number | null;
+  confirmSectionRate: number | null;
+  /** 有補罰則條文的題目中，回答引用到罰則的比例 */
+  penaltyCitedRate: number | null;
+  penaltyProvidedCount: number;
+}
+
+export function summarizeFormat(scores: readonly FormatScore[]): FormatSummary {
+  const provided = scores.filter((score) => score.penaltyProvided);
+  return {
+    count: scores.length,
+    sectionedRate: ratio(scores.filter((score) => score.sectioned).length, scores.length),
+    confirmSectionRate: ratio(scores.filter((score) => score.hasConfirmSection).length, scores.length),
+    penaltyCitedRate: ratio(provided.filter((score) => score.penaltyCited).length, provided.length),
+    penaltyProvidedCount: provided.length,
+  };
+}
