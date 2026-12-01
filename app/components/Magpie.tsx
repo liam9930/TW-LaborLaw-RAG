@@ -106,8 +106,14 @@ function Perch() {
   return <path d="M80 202 L230 202" stroke="#D5DBE5" strokeWidth="6" strokeLinecap="round" />;
 }
 
+/** 腳：從腹部下方伸出，三根腳趾朝前、一根朝後抓住樹枝（停在輸入框上時就是抓著輸入框上緣） */
 function Legs() {
-  return <path d="M140 160 L137 198 M156 156 L158 198" stroke={BEAK} strokeWidth="5" strokeLinecap="round" />;
+  return (
+    <g stroke={BEAK} strokeLinecap="round" strokeLinejoin="round" fill="none">
+      <path d="M142 160 L139 198 M156 156 L157 198" strokeWidth="5" />
+      <path d="M139 198 L152 199.5 M139 198 L149 204 M139 198 L128 200 M157 198 L170 199.5 M157 198 L167 204 M157 198 L146 200" strokeWidth="3" />
+    </g>
+  );
 }
 
 /** 叼在嘴上的條文卡片 */
