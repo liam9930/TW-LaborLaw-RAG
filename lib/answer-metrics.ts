@@ -1,4 +1,5 @@
 import { findCitations } from '@/lib/citations';
+import { findFaqCitations } from '@/lib/faq';
 import { NOT_FOUND_PHRASE } from '@/lib/prompt';
 
 /** 回答評測的一題（PLAN.md §6.1）。 */
@@ -9,6 +10,8 @@ export interface AnswerSample {
   /** 這一輪的檢索結果（條號鍵，例如「勞動基準法:42」） */
   retrievedKeys: readonly string[];
   answer: string;
+  /** 這一輪送進 prompt 的勞動部問答代號（第 9 步）；沒有時省略 */
+  faqLabels?: readonly string[];
 }
 
 export interface AnswerScore {
@@ -20,6 +23,14 @@ export interface AnswerScore {
   partlyRefused: boolean;
   /** 回答至少引用了一條預期條號 */
   citedExpected: boolean;
+  /** 勞動部問答標註的數量與通過檢查的數量 */
+  faqCitationCount: number;
+  verifiedFaqCitationCount: number;
+}
+
+function countFaqCitations(sample: AnswerSample): Pick<AnswerScore, 'faqCitationCount' | 'verifiedFaqCitationCount'> {
+  const citations = findFaqCitations(sample.answer, new Set(sample.faqLabels ?? []));
+  return { faqCitationCount: citations.length, verifiedFaqCitationCount: citations.filter((citation) => citation.verified).length };
 }
 
 export function scoreAnswer(sample: AnswerSample): AnswerScore {
@@ -31,6 +42,7 @@ export function scoreAnswer(sample: AnswerSample): AnswerScore {
     refused: sample.answer.trim().startsWith(NOT_FOUND_PHRASE),
     partlyRefused: !sample.answer.trim().startsWith(NOT_FOUND_PHRASE) && sample.answer.includes(NOT_FOUND_PHRASE),
     citedExpected: sample.expected.some((key) => citedKeys.has(key)),
+    ...countFaqCitations(sample),
   };
 }
 
@@ -46,6 +58,10 @@ export interface AnswerSummary {
   partialRefusalRate: number | null;
   /** 應答題目中，回答引用到至少一條預期條號的比例 */
   expectedCitationRate: number | null;
+  /** 勞動部問答標註中，代號是這一輪送進去的比例；沒有任何問答標註時為 null */
+  faqCitationAccuracy: number | null;
+  /** 有送問答的題目中，回答引用了問答的比例 */
+  faqCitedRate: number | null;
 }
 
 const ratio = (numerator: number, denominator: number) => (denominator === 0 ? null : numerator / denominator);
@@ -64,6 +80,14 @@ export function summarizeAnswers(samples: readonly AnswerSample[]): AnswerSummar
     falseRefusalRate: ratio(answerable.filter(({ score }) => score.refused).length, answerable.length),
     partialRefusalRate: ratio(answerable.filter(({ score }) => score.partlyRefused).length, answerable.length),
     expectedCitationRate: ratio(answerable.filter(({ score }) => score.citedExpected).length, answerable.length),
+    faqCitationAccuracy: ratio(
+      scored.reduce((sum, { score }) => sum + score.verifiedFaqCitationCount, 0),
+      scored.reduce((sum, { score }) => sum + score.faqCitationCount, 0),
+    ),
+    faqCitedRate: ratio(
+      scored.filter(({ sample, score }) => (sample.faqLabels?.length ?? 0) > 0 && score.verifiedFaqCitationCount > 0).length,
+      scored.filter(({ sample }) => (sample.faqLabels?.length ?? 0) > 0).length,
+    ),
   };
 }
 

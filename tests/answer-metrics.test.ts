@@ -14,7 +14,7 @@ const partial: AnswerSample = { question: '例假', expected: ['勞動基準法:
 
 describe('scoreAnswer', () => {
   it('計算條號數、通過檢查數、是否引用預期條號', () => {
-    expect(scoreAnswer(answered)).toEqual({ citationCount: 3, verifiedCitationCount: 2, refused: false, partlyRefused: false, citedExpected: true });
+    expect(scoreAnswer(answered)).toEqual({ citationCount: 3, verifiedCitationCount: 2, refused: false, partlyRefused: false, citedExpected: true, faqCitationCount: 0, verifiedFaqCitationCount: 0 });
   });
 
   it('區分整題拒答與部分查不到', () => {
@@ -32,11 +32,31 @@ describe('summarizeAnswers', () => {
       falseRefusalRate: 1 / 3,
       partialRefusalRate: 1 / 3,
       expectedCitationRate: 2 / 3,
+      faqCitationAccuracy: null,
+      faqCitedRate: null,
     });
   });
 
   it('沒有對應題目時比例為 null', () => {
-    expect(summarizeAnswers([refused])).toEqual({ questionCount: 1, citationAccuracy: null, refusalAccuracy: 1, falseRefusalRate: null, partialRefusalRate: null, expectedCitationRate: null });
+    expect(summarizeAnswers([refused])).toEqual({
+      questionCount: 1,
+      citationAccuracy: null,
+      refusalAccuracy: 1,
+      falseRefusalRate: null,
+      partialRefusalRate: null,
+      expectedCitationRate: null,
+      faqCitationAccuracy: null,
+      faqCitedRate: null,
+    });
+  });
+});
+
+describe('勞動部問答標註', () => {
+  it('計算問答標註的正確率與引用比例', () => {
+    const withFaq: AnswerSample = { ...answered, answer: '收據可以（勞動部問答 A）。另見（勞動部問答 C）。', faqLabels: ['A', 'B'] };
+    const sentButUnused: AnswerSample = { ...answered, faqLabels: ['A'] };
+    expect(scoreAnswer(withFaq)).toMatchObject({ faqCitationCount: 2, verifiedFaqCitationCount: 1 });
+    expect(summarizeAnswers([withFaq, sentButUnused, refused])).toMatchObject({ faqCitationAccuracy: 1 / 2, faqCitedRate: 1 / 2 });
   });
 });
 

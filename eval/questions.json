@@ -506,7 +506,8 @@
     "molId": "7127",
     "molCategory": "工資",
     "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2290/7127/post",
-    "molUpdated": "2026-04-21"
+    "molUpdated": "2026-04-21",
+    "answerEval": true
   },
   {
     "q": "哪些行業的人有最低工資的保障？",
@@ -516,7 +517,8 @@
     "molId": "7127",
     "molCategory": "工資",
     "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2290/7127/post",
-    "molUpdated": "2026-04-21"
+    "molUpdated": "2026-04-21",
+    "answerEval": true
   },
   {
     "q": "工資如何認定?雇主發放之全勤獎金、績效獎金、依工作地點遠近支給之交通補助費、夜點費及誤餐費等項目是否為工資?",
@@ -666,7 +668,8 @@
     "molId": "7159",
     "molCategory": "工資",
     "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2290/7159/post",
-    "molUpdated": "2021-10-20"
+    "molUpdated": "2021-10-20",
+    "answerEval": true
   },
   {
     "q": "我已經請了半天特休，公司又叫我那段時間回來上班，薪水怎麼給？",
@@ -676,7 +679,8 @@
     "molId": "7159",
     "molCategory": "工資",
     "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2290/7159/post",
-    "molUpdated": "2021-10-20"
+    "molUpdated": "2021-10-20",
+    "answerEval": true
   },
   {
     "q": "適用勞動基準法第84條之1工作者（如社會福利服務機構之監護工、事業單位自行僱用之警衛人員、保全業之保全人員…等，得適用勞動基準法第84條之1規定之工作者詳見本部網站：https://www.mol.gov.tw/1607/28162/28166/28218/28222/30375/post），有關該等工作者之工資計算標準",
@@ -888,7 +892,8 @@
     "molId": "7199",
     "molCategory": "工時(休息、休假、請假)",
     "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2292/7199/post",
-    "molUpdated": "2024-10-15"
+    "molUpdated": "2024-10-15",
+    "answerEval": true
   },
   {
     "q": "公司一週上五天班，喪假、事假、產假要怎麼算天數？",
@@ -898,7 +903,8 @@
     "molId": "7199",
     "molCategory": "工時(休息、休假、請假)",
     "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2292/7199/post",
-    "molUpdated": "2024-10-15"
+    "molUpdated": "2024-10-15",
+    "answerEval": true
   },
   {
     "q": "勞工事假期間遇法定放假日工資應如何發給？",
@@ -1229,7 +1235,8 @@
     "molId": "7255",
     "molCategory": "工時(休息、休假、請假)",
     "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2292/7255/post",
-    "molUpdated": "2026-04-23"
+    "molUpdated": "2026-04-23",
+    "answerEval": true
   },
   {
     "q": "例假跟休息日差在哪裡？",
@@ -1239,7 +1246,8 @@
     "molId": "7255",
     "molCategory": "工時(休息、休假、請假)",
     "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2292/7255/post",
-    "molUpdated": "2026-04-23"
+    "molUpdated": "2026-04-23",
+    "answerEval": true
   },
   {
     "q": "休息日出勤是否需符合勞動基準法第32條第1項所定程序(工會或勞資會議同意)？休息日經過調移後，是否就不會產生休息日出勤工資的問題？",
@@ -1630,7 +1638,8 @@
     "molId": "7294",
     "molCategory": "工作規則",
     "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2298/7294/post",
-    "molUpdated": "2021-10-20"
+    "molUpdated": "2021-10-20",
+    "answerEval": true
   },
   {
     "q": "公司工作規則可以寫員工過世的撫卹規定嗎？",
@@ -1640,7 +1649,8 @@
     "molId": "7294",
     "molCategory": "工作規則",
     "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2298/7294/post",
-    "molUpdated": "2021-10-20"
+    "molUpdated": "2021-10-20",
+    "answerEval": true
   },
   {
     "q": "事業單位得否於工作規則中明定勞工過失或汽車駕駛肇事之損害賠償責任？",
@@ -1940,7 +1950,8 @@
     "molId": "7335",
     "molCategory": "勞動基準法退休要件",
     "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2302/2306/7335/post",
-    "molUpdated": "2022-05-01"
+    "molUpdated": "2022-05-01",
+    "answerEval": true
   },
   {
     "q": "我因為職災還在治療，公司可以叫我強制退休嗎？",
@@ -1950,7 +1961,8 @@
     "molId": "7335",
     "molCategory": "勞動基準法退休要件",
     "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2302/2306/7335/post",
-    "molUpdated": "2022-05-01"
+    "molUpdated": "2022-05-01",
+    "answerEval": true
   },
   {
     "q": "勞工心神喪失或身體殘廢(107年11月21日勞動基準法修正公布為勞工身心障礙)係因執行職務所致及不堪勝任工作如何認定?",
@@ -2190,7 +2202,8 @@
     "molId": "7352",
     "molCategory": "勞工退休準備金按月、足額提撥及動支",
     "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2302/86595/7352/post",
-    "molUpdated": "2026-06-23"
+    "molUpdated": "2026-06-23",
+    "answerEval": true
   },
   {
     "q": "事業單位勞工退休準備金監督委員會委員資格為何？",
@@ -2200,7 +2213,8 @@
     "molId": "7353",
     "molCategory": "勞工退休準備金監督委員會",
     "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2302/2314/7353/post",
-    "molUpdated": "2021-10-20"
+    "molUpdated": "2021-10-20",
+    "answerEval": true
   },
   {
     "q": "關係企業各公司仍應分別成立退休準備金監督委員會?",
@@ -2280,7 +2294,8 @@
     "molId": "7360",
     "molCategory": "新制勞工個人退休金專戶之提繳",
     "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2302/2316/7360/post",
-    "molUpdated": "2021-10-20"
+    "molUpdated": "2021-10-20",
+    "answerEval": true
   },
   {
     "q": "特休沒休完換成的錢，要算進勞退提繳的工資嗎？",
@@ -2290,7 +2305,8 @@
     "molId": "7360",
     "molCategory": "新制勞工個人退休金專戶之提繳",
     "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2302/2316/7360/post",
-    "molUpdated": "2021-10-20"
+    "molUpdated": "2021-10-20",
+    "answerEval": true
   },
   {
     "q": "如有申訴時，究應向各地方之就業歧視評議委員會提出或是性別平等工作會提出？",
@@ -2440,7 +2456,8 @@
     "molId": "7372",
     "molCategory": "性別平等工作",
     "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2320/7372/post",
-    "molUpdated": "2023-08-31"
+    "molUpdated": "2023-08-31",
+    "answerEval": true
   },
   {
     "q": "性別平等工作法有關產假之規定為何？",
@@ -2520,7 +2537,8 @@
     "molId": "7377",
     "molCategory": "性別平等工作",
     "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2320/7377/post",
-    "molUpdated": "2023-08-31"
+    "molUpdated": "2023-08-31",
+    "answerEval": true
   },
   {
     "q": "為什麼要制訂性別平等工作法？",
@@ -2651,7 +2669,8 @@
     "molId": "7388",
     "molCategory": "性騷擾防治",
     "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2322/7388/post",
-    "molUpdated": "2024-03-08"
+    "molUpdated": "2024-03-08",
+    "answerEval": true
   },
   {
     "q": "為了防止職場性騷擾，公司要做哪些事？",
@@ -2661,7 +2680,8 @@
     "molId": "7388",
     "molCategory": "性騷擾防治",
     "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2322/7388/post",
-    "molUpdated": "2024-03-08"
+    "molUpdated": "2024-03-08",
+    "answerEval": true
   },
   {
     "q": "工作場所性騷擾事件如何認定？",
@@ -3012,7 +3032,8 @@
     "molId": "81182",
     "molCategory": "工時(休息、休假、請假)",
     "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2292/81182/post",
-    "molUpdated": "2026-04-23"
+    "molUpdated": "2026-04-23",
+    "answerEval": true
   },
   {
     "q": "離職那一年不滿一年的月份，特休要照比例給嗎？留職停薪的期間怎麼算？",
@@ -3022,7 +3043,8 @@
     "molId": "81182",
     "molCategory": "工時(休息、休假、請假)",
     "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2292/81182/post",
-    "molUpdated": "2026-04-23"
+    "molUpdated": "2026-04-23",
+    "answerEval": true
   },
   {
     "q": "雇主是否可以規定特別休假要事先提出不能臨時請、要求預排全年特休，或未經同意將事（病）假改為特別休假？",
@@ -3253,7 +3275,8 @@
     "molId": "86564",
     "molCategory": "資遣費給付",
     "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2302/2310/86564/post",
-    "molUpdated": "2025-11-24"
+    "molUpdated": "2025-11-24",
+    "answerEval": true
   },
   {
     "q": "公司要在多久內給資遣費？可以分期付嗎？",
@@ -3263,7 +3286,8 @@
     "molId": "86564",
     "molCategory": "資遣費給付",
     "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2302/2310/86564/post",
-    "molUpdated": "2025-11-24"
+    "molUpdated": "2025-11-24",
+    "answerEval": true
   },
   {
     "q": "藍領移工適用之退休金制度為何？如轉為外國技術人力後，應適用何種退休金制度？",
