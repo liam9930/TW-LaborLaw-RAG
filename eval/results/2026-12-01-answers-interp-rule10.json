@@ -1,0 +1,2507 @@
+{
+  "date": "2026-12-01",
+  "retrieval": {
+    "useExact": true,
+    "useKeyword": false,
+    "candidateCount": 8,
+    "limit": 8,
+    "rrfK": 60,
+    "minSimilarity": 0.62,
+    "minKeywordScore": 0.3
+  },
+  "faq": {
+    "count": 2,
+    "minSimilarity": 0.7,
+    "maxAnswerChars": 800,
+    "maxMultiCount": 3
+  },
+  "interp": {
+    "count": 2,
+    "sourceArticleCount": 3,
+    "minLinkedSimilarity": 0.7,
+    "minSimilarity": 0.75,
+    "maxBodyChars": 400
+  },
+  "models": [
+    {
+      "model": "routed",
+      "error": null,
+      "completed": "44/44",
+      "summary": {
+        "questionCount": 44,
+        "citationAccuracy": 0.9912280701754386,
+        "refusalAccuracy": 1,
+        "falseRefusalRate": 0.05,
+        "partialRefusalRate": 0.15,
+        "expectedCitationRate": 0.675,
+        "faqCitationAccuracy": 1,
+        "faqCitedRate": 0.175,
+        "interpCitationAccuracy": 1,
+        "interpCitedRate": 0.53125
+      },
+      "longFormat": {
+        "count": 6,
+        "sectionedRate": 0.8333333333333334,
+        "confirmSectionRate": 0.8333333333333334,
+        "penaltyCitedRate": 0.8333333333333334,
+        "penaltyProvidedCount": 6
+      },
+      "llmCalls": 42,
+      "avgInputTokens": 3352,
+      "avgOutputTokens": 170,
+      "avgReasoningTokens": 0,
+      "answers": [
+        {
+          "answer": "勞工因健康或其他正當理由，不能接受正常工作時間以外之工作者，雇主不得強制其工作（勞基法第 42 條）。此外，雇主不得以強暴、脅迫、拘禁或其他非法之方法，強制勞工從事勞動（勞基法第 5 條）。",
+          "model": "gemini-3.5-flash-lite",
+          "inputTokens": 2611,
+          "outputTokens": 72,
+          "reasoningTokens": 0,
+          "question": "老闆要我加班可以拒絕嗎",
+          "type": "colloquial",
+          "expected": [
+            "勞動基準法:32",
+            "勞動基準法:42"
+          ],
+          "kind": "llm",
+          "retrievedKeys": [
+            "勞動基準法:42",
+            "勞動基準法:32",
+            "勞動基準法:5",
+            "勞動基準法:30",
+            "勞動基準法:32-1",
+            "勞動基準法施行細則:20-1",
+            "勞動基準法:26",
+            "勞動基準法:24"
+          ],
+          "faqLabels": [
+            "A"
+          ],
+          "faqIds": [
+            "7234"
+          ],
+          "interpLabels": [],
+          "interpIds": [],
+          "penaltyKeys": [],
+          "score": {
+            "citationCount": 2,
+            "verifiedCitationCount": 2,
+            "refused": false,
+            "partlyRefused": false,
+            "citedExpected": true,
+            "faqCitationCount": 0,
+            "verifiedFaqCitationCount": 0,
+            "interpCitationCount": 0,
+            "verifiedInterpCitationCount": 0
+          },
+          "format": {
+            "sectioned": false,
+            "hasConfirmSection": false,
+            "penaltyProvided": false,
+            "penaltyCited": false
+          }
+        },
+        {
+          "answer": "勞工繼續工作滿一定期間者，特別休假天數規定如下：\n一、六個月以上一年未滿者，三日。（勞基法第 38 條）\n二、一年以上二年未滿者，七日。（勞基法第 38 條）\n三、二年以上三年未滿者，十日。（勞基法第 38 條）\n四、三年以上五年未滿者，每年十四日。（勞基法第 38 條）\n五、五年以上十年未滿者，每年十五日。（勞基法第 38 條）\n六、十年以上者，每一年加給一日，加至三十日為止。（勞基法第 38 條）",
+          "model": "gemini-3.5-flash-lite",
+          "inputTokens": 3432,
+          "outputTokens": 165,
+          "reasoningTokens": 0,
+          "question": "特休有幾天",
+          "type": "term",
+          "expected": [
+            "勞動基準法:38"
+          ],
+          "kind": "llm",
+          "retrievedKeys": [
+            "勞動基準法:38",
+            "勞動基準法施行細則:24",
+            "勞動基準法施行細則:24-1",
+            "勞工請假規則:2",
+            "勞工請假規則:7",
+            "勞工請假規則:8",
+            "勞動基準法:39",
+            "勞動基準法施行細則:24-2"
+          ],
+          "faqLabels": [
+            "A",
+            "B"
+          ],
+          "faqIds": [
+            "7215",
+            "81173"
+          ],
+          "interpLabels": [
+            "A",
+            "B"
+          ],
+          "interpIds": [
+            "1993-02-01:04653",
+            "1987-01-15:469940"
+          ],
+          "penaltyKeys": [],
+          "score": {
+            "citationCount": 6,
+            "verifiedCitationCount": 6,
+            "refused": false,
+            "partlyRefused": false,
+            "citedExpected": true,
+            "faqCitationCount": 0,
+            "verifiedFaqCitationCount": 0,
+            "interpCitationCount": 0,
+            "verifiedInterpCitationCount": 0
+          },
+          "format": {
+            "sectioned": false,
+            "hasConfirmSection": false,
+            "penaltyProvided": false,
+            "penaltyCited": false
+          }
+        },
+        {
+          "answer": "條號 42 在 6 部法規都有：《勞動基準法》、《勞動基準法施行細則》、《勞工退休金條例》、《勞工保險條例》、《就業保險法》、《勞工職業災害保險及保護法》。請在條號前寫出法規名稱再查一次，例如「勞基法 42」。",
+          "question": "第 42 條",
+          "type": "article",
+          "expected": [
+            "勞動基準法:42"
+          ],
+          "kind": "direct",
+          "retrievedKeys": [],
+          "faqLabels": [],
+          "faqIds": [],
+          "interpLabels": [],
+          "interpIds": [],
+          "penaltyKeys": [],
+          "score": {
+            "citationCount": 0,
+            "verifiedCitationCount": 0,
+            "refused": false,
+            "partlyRefused": false,
+            "citedExpected": false,
+            "faqCitationCount": 0,
+            "verifiedFaqCitationCount": 0,
+            "interpCitationCount": 0,
+            "verifiedInterpCitationCount": 0
+          },
+          "format": {
+            "sectioned": false,
+            "hasConfirmSection": false,
+            "penaltyProvided": false,
+            "penaltyCited": false
+          }
+        },
+        {
+          "answer": "勞工一年內請普通傷病假日數未超過十日者，雇主不得因勞工請普通傷病假而為不利之處分（勞工請假規則第 9-1 條第 1 項）。如果請假超過十日，雇主做人事考核時，仍應以工作能力、工作態度及實際績效等綜合考量，不得僅以請普通傷病假日數作為考量因素（勞工請假規則第 9-1 條第 3 項）。雇主若違反上述規定，違反性別平等工作法第二十一條規定者，處新臺幣二萬元以上三十萬元以下罰鍰，並應公布姓名或名稱、負責人姓名及限期改善（性別平等工作法第 38 條）。",
+          "model": "gemini-3.5-flash-lite",
+          "inputTokens": 3310,
+          "outputTokens": 172,
+          "reasoningTokens": 0,
+          "question": "公司說我病假請太多要影響考績，這樣合法嗎",
+          "type": "colloquial",
+          "expected": [
+            "勞工請假規則:9-1"
+          ],
+          "kind": "llm",
+          "retrievedKeys": [
+            "勞工請假規則:9-1",
+            "勞工請假規則:4",
+            "勞工請假規則:9",
+            "性別平等工作法:21",
+            "勞工請假規則:6",
+            "勞工請假規則:5",
+            "勞動基準法:43",
+            "性別平等工作法:14",
+            "勞動基準法:79",
+            "性別平等工作法:38"
+          ],
+          "faqLabels": [
+            "A"
+          ],
+          "faqIds": [
+            "7205"
+          ],
+          "interpLabels": [
+            "A",
+            "B"
+          ],
+          "interpIds": [
+            "1987-09-08:0962",
+            "1990-01-10:00180"
+          ],
+          "penaltyKeys": [
+            "勞動基準法:79",
+            "性別平等工作法:38"
+          ],
+          "score": {
+            "citationCount": 4,
+            "verifiedCitationCount": 4,
+            "refused": false,
+            "partlyRefused": false,
+            "citedExpected": true,
+            "faqCitationCount": 0,
+            "verifiedFaqCitationCount": 0,
+            "interpCitationCount": 0,
+            "verifiedInterpCitationCount": 0
+          },
+          "format": {
+            "sectioned": false,
+            "hasConfirmSection": false,
+            "penaltyProvided": true,
+            "penaltyCited": true
+          }
+        },
+        {
+          "answer": "勞工請普通傷病假，雇主扣發全勤獎金應按請假日數依比例計算，但勞雇雙方另有優於法令之約定者，從其約定（勞工請假規則第 9 條）。\n\n勞動部函釋認為，事業單位若允許以小時為單位請病假，計算全勤獎金扣發比例時，應以全勤獎金數額除以 30 再除以 8 來核計每小時按比例扣發之金額（勞動部函釋 B）。",
+          "model": "gemini-3.5-flash-lite",
+          "inputTokens": 3363,
+          "outputTokens": 124,
+          "reasoningTokens": 0,
+          "question": "請病假會被扣全勤獎金嗎",
+          "type": "colloquial",
+          "expected": [
+            "勞工請假規則:9"
+          ],
+          "kind": "llm",
+          "retrievedKeys": [
+            "勞工請假規則:9",
+            "勞工請假規則:9-1",
+            "勞工請假規則:4",
+            "性別平等工作法:21",
+            "勞工保險條例:33",
+            "勞工請假規則:7",
+            "性別平等工作法:14",
+            "勞工請假規則:6"
+          ],
+          "faqLabels": [
+            "A",
+            "B"
+          ],
+          "faqIds": [
+            "7124",
+            "7270"
+          ],
+          "interpLabels": [
+            "A",
+            "B"
+          ],
+          "interpIds": [
+            "2025-12-16:1140149242",
+            "2026-01-09:1140149454"
+          ],
+          "penaltyKeys": [],
+          "score": {
+            "citationCount": 1,
+            "verifiedCitationCount": 1,
+            "refused": false,
+            "partlyRefused": false,
+            "citedExpected": true,
+            "faqCitationCount": 0,
+            "verifiedFaqCitationCount": 0,
+            "interpCitationCount": 1,
+            "verifiedInterpCitationCount": 1
+          },
+          "format": {
+            "sectioned": false,
+            "hasConfirmSection": false,
+            "penaltyProvided": false,
+            "penaltyCited": false
+          }
+        },
+        {
+          "answer": "延長工作時間的工資，在二小時以內者，按平日每小時工資額加給三分之一以上；再延長工作時間在二小時以內者，按平日每小時工資額加給三分之二以上（勞基法第 24 條）。\n\n因天災、事變或突發事件延長工作時間者，按平日每小時工資額加倍發給（勞基法第 24 條）。\n\n勞工於休息日工作，工作時間在二小時以內者，工資按平日每小時工資額另再加給一又三分之一以上；工作二小時後再繼續工作者，按平日每小時工資額另再加給一又三分之二以上（勞基法第 24 條）。",
+          "model": "gemini-3.5-flash-lite",
+          "inputTokens": 3570,
+          "outputTokens": 173,
+          "reasoningTokens": 0,
+          "question": "加班費怎麼算",
+          "type": "colloquial",
+          "expected": [
+            "勞動基準法:24"
+          ],
+          "kind": "llm",
+          "retrievedKeys": [
+            "勞動基準法:24",
+            "勞動基準法:32-1",
+            "勞動基準法:32",
+            "勞動基準法:39",
+            "勞動基準法施行細則:20-1",
+            "勞動基準法:30",
+            "勞動基準法施行細則:18",
+            "勞動基準法:70"
+          ],
+          "faqLabels": [
+            "A",
+            "B"
+          ],
+          "faqIds": [
+            "7119",
+            "7174"
+          ],
+          "interpLabels": [
+            "A",
+            "B"
+          ],
+          "interpIds": [
+            "1998-09-14:039675",
+            "1986-11-03:451501"
+          ],
+          "penaltyKeys": [],
+          "score": {
+            "citationCount": 3,
+            "verifiedCitationCount": 3,
+            "refused": false,
+            "partlyRefused": false,
+            "citedExpected": true,
+            "faqCitationCount": 0,
+            "verifiedFaqCitationCount": 0,
+            "interpCitationCount": 0,
+            "verifiedInterpCitationCount": 0
+          },
+          "format": {
+            "sectioned": false,
+            "hasConfirmSection": false,
+            "penaltyProvided": false,
+            "penaltyCited": false
+          }
+        },
+        {
+          "answer": "資遣費的發給規定如下：\n適用勞動基準法退休金規定之勞工，每滿一年發給相當於一個月平均工資之資遣費，剩餘月數或工作未滿一年者則以比例計給，未滿一個月者以一個月計（勞基法第 17 條）。勞動部函釋認為，計算時應先將未滿一個月之畸零工作年資以一個月計，再將未滿一年之畸零工作年資以月數換算成年之比例計算（勞動部函釋 B）。\n適用勞工退休金條例（勞退新制）之勞工，其適用新制後的工作年資，於契約終止時，由雇主按工作年資每滿一年發給二分之一個月平均工資，未滿一年以比例計給，最高以發給六個月平均工資為限（勞退條例第 12 條）。",
+          "model": "gemini-3.5-flash-lite",
+          "inputTokens": 3309,
+          "outputTokens": 215,
+          "reasoningTokens": 0,
+          "question": "被資遣可以拿多少資遣費",
+          "type": "term",
+          "expected": [
+            "勞動基準法:17"
+          ],
+          "kind": "llm",
+          "retrievedKeys": [
+            "勞動基準法:17",
+            "勞工退休金條例:12",
+            "勞工職業災害保險及保護法:86",
+            "性別平等工作法:11",
+            "勞動基準法:18",
+            "勞工職業災害保險及保護法:93",
+            "勞動基準法:20",
+            "勞動基準法:11"
+          ],
+          "faqLabels": [
+            "A",
+            "B"
+          ],
+          "faqIds": [
+            "86552",
+            "86567"
+          ],
+          "interpLabels": [
+            "A",
+            "B"
+          ],
+          "interpIds": [
+            "1995-09-27:134376",
+            "2012-09-12:1010132306"
+          ],
+          "penaltyKeys": [
+            "勞工職業災害保險及保護法:93"
+          ],
+          "score": {
+            "citationCount": 2,
+            "verifiedCitationCount": 2,
+            "refused": false,
+            "partlyRefused": false,
+            "citedExpected": true,
+            "faqCitationCount": 0,
+            "verifiedFaqCitationCount": 0,
+            "interpCitationCount": 1,
+            "verifiedInterpCitationCount": 1
+          },
+          "format": {
+            "sectioned": false,
+            "hasConfirmSection": false,
+            "penaltyProvided": true,
+            "penaltyCited": false
+          }
+        },
+        {
+          "answer": "雇主若因歇業、轉讓、虧損、業務緊縮、不可抗力暫停工作在一個月以上、業務性質變更且無適當工作可安置，或是勞工對於所擔任工作確不能勝任而終止勞動契約時，其預告期間規定如下：繼續工作三個月以上一年未滿者，於十日前預告；繼續工作一年以上三年未滿者，於二十日前預告；繼續工作三年以上者，於三十日前預告（勞基法第 11 條、勞基法第 16 條第 1 項）。",
+          "model": "gemini-3.5-flash-lite",
+          "inputTokens": 3633,
+          "outputTokens": 133,
+          "reasoningTokens": 0,
+          "question": "公司要資遣我要提前多久通知",
+          "type": "term",
+          "expected": [
+            "勞動基準法:16"
+          ],
+          "kind": "llm",
+          "retrievedKeys": [
+            "勞動基準法:17",
+            "勞動基準法:16",
+            "勞動基準法:11",
+            "性別平等工作法:11",
+            "勞動基準法:20",
+            "勞工退休金條例:12",
+            "勞動基準法:12",
+            "勞工職業災害保險及保護法:86"
+          ],
+          "faqLabels": [
+            "A",
+            "B"
+          ],
+          "faqIds": [
+            "86567",
+            "86552"
+          ],
+          "interpLabels": [
+            "A",
+            "B"
+          ],
+          "interpIds": [
+            "2006-11-09:0950042546",
+            "1995-09-27:134376"
+          ],
+          "penaltyKeys": [],
+          "score": {
+            "citationCount": 2,
+            "verifiedCitationCount": 2,
+            "refused": false,
+            "partlyRefused": false,
+            "citedExpected": true,
+            "faqCitationCount": 0,
+            "verifiedFaqCitationCount": 0,
+            "interpCitationCount": 0,
+            "verifiedInterpCitationCount": 0
+          },
+          "format": {
+            "sectioned": false,
+            "hasConfirmSection": false,
+            "penaltyProvided": false,
+            "penaltyCited": false
+          }
+        },
+        {
+          "answer": "勞工正常工作時間每日不得超過八小時（勞基法第 30 條）。雇主延長勞工工作時間連同正常工作時間，一日不得超過十二小時（勞基法第 32 條）。因天災、事變或突發事件延長工作時間者，則依該規定辦理（勞基法第 32 條）。",
+          "model": "gemini-3.5-flash-lite",
+          "inputTokens": 3212,
+          "outputTokens": 82,
+          "reasoningTokens": 0,
+          "question": "一天最多可以上班幾小時",
+          "type": "colloquial",
+          "expected": [
+            "勞動基準法:30"
+          ],
+          "kind": "llm",
+          "retrievedKeys": [
+            "勞動基準法:30",
+            "勞動基準法:32",
+            "勞動基準法:47",
+            "勞動基準法:30-1",
+            "勞動基準法施行細則:20-1",
+            "勞動基準法:31",
+            "勞動基準法施行細則:18",
+            "勞動基準法:34"
+          ],
+          "faqLabels": [
+            "A",
+            "B"
+          ],
+          "faqIds": [
+            "7268",
+            "7241"
+          ],
+          "interpLabels": [
+            "A",
+            "B"
+          ],
+          "interpIds": [
+            "1994-01-28:04080",
+            "1992-11-11:39848"
+          ],
+          "penaltyKeys": [],
+          "score": {
+            "citationCount": 3,
+            "verifiedCitationCount": 3,
+            "refused": false,
+            "partlyRefused": false,
+            "citedExpected": true,
+            "faqCitationCount": 0,
+            "verifiedFaqCitationCount": 0,
+            "interpCitationCount": 0,
+            "verifiedInterpCitationCount": 0
+          },
+          "format": {
+            "sectioned": false,
+            "hasConfirmSection": false,
+            "penaltyProvided": false,
+            "penaltyCited": false
+          }
+        },
+        {
+          "answer": "勞工每七日中應有二日之休息，其中一日為例假，另一日為休息日（勞基法第 36 條）。\n\n勞動部說明，例假與休息日均為每週應有之休息，兩者與彈性工時的配套規範及日數各有不同（勞動部問答 A）。",
+          "model": "gemini-3.5-flash-lite",
+          "inputTokens": 2684,
+          "outputTokens": 78,
+          "reasoningTokens": 0,
+          "question": "例假和休息日有什麼不同",
+          "type": "term",
+          "expected": [
+            "勞動基準法:36"
+          ],
+          "kind": "llm",
+          "retrievedKeys": [
+            "勞動基準法:36",
+            "勞動基準法施行細則:23-1",
+            "勞動基準法施行細則:22-3",
+            "勞動基準法:37",
+            "勞動基準法:39",
+            "勞動基準法施行細則:24-3",
+            "勞動基準法:40",
+            "勞動基準法:35"
+          ],
+          "faqLabels": [
+            "A",
+            "B"
+          ],
+          "faqIds": [
+            "7248",
+            "7241"
+          ],
+          "interpLabels": [],
+          "interpIds": [],
+          "penaltyKeys": [],
+          "score": {
+            "citationCount": 1,
+            "verifiedCitationCount": 1,
+            "refused": false,
+            "partlyRefused": false,
+            "citedExpected": true,
+            "faqCitationCount": 1,
+            "verifiedFaqCitationCount": 1,
+            "interpCitationCount": 0,
+            "verifiedInterpCitationCount": 0
+          },
+          "format": {
+            "sectioned": false,
+            "hasConfirmSection": false,
+            "penaltyProvided": false,
+            "penaltyCited": false
+          }
+        },
+        {
+          "answer": "勞工結婚者，雇主應給予婚假十四日，且工資照給（勞工請假規則第 2 條）。勞動部說明，婚假可得分次請休（勞動部問答 A）。",
+          "model": "gemini-3.5-flash-lite",
+          "inputTokens": 2986,
+          "outputTokens": 52,
+          "reasoningTokens": 0,
+          "question": "結婚可以請幾天婚假",
+          "type": "term",
+          "expected": [
+            "勞工請假規則:2"
+          ],
+          "kind": "llm",
+          "retrievedKeys": [
+            "勞工請假規則:2",
+            "勞工請假規則:3",
+            "勞工請假規則:8",
+            "勞動基準法:43",
+            "性別平等工作法:15",
+            "勞工請假規則:7",
+            "勞工請假規則:9",
+            "勞動基準法:50"
+          ],
+          "faqLabels": [
+            "A",
+            "B"
+          ],
+          "faqIds": [
+            "7235",
+            "7380"
+          ],
+          "interpLabels": [
+            "A",
+            "B"
+          ],
+          "interpIds": [
+            "2015-10-07:1040130270",
+            "1985-06-28:321282"
+          ],
+          "penaltyKeys": [],
+          "score": {
+            "citationCount": 1,
+            "verifiedCitationCount": 1,
+            "refused": false,
+            "partlyRefused": false,
+            "citedExpected": true,
+            "faqCitationCount": 1,
+            "verifiedFaqCitationCount": 1,
+            "interpCitationCount": 0,
+            "verifiedInterpCitationCount": 0
+          },
+          "format": {
+            "sectioned": false,
+            "hasConfirmSection": false,
+            "penaltyProvided": false,
+            "penaltyCited": false
+          }
+        },
+        {
+          "answer": "雇主與勞工約定離職後競業禁止，須符合下列規定：雇主有應受保護之正當營業利益；勞工擔任之職位或職務，能接觸或使用雇主之營業秘密；競業禁止之期間、區域、職業活動之範圍及就業對象，未逾合理範疇；雇主對勞工因不從事競業行為所受損失有合理補償（勞基法第 9-1 條）。\n\n上述合理補償不包括勞工於工作期間所受領之給付（勞基法第 9-1 條）。違反上述規定之一者，其約定無效；競業禁止期間最長不得逾二年，超過者縮短為二年（勞基法第 9-1 條）。\n\n離職後競業禁止之約定應以書面為之，詳細記載期間、區域、職業活動範圍、就業對象及合理補償之內容，並由雇主與勞工簽章，各執一份（勞基法施行細則第 7-1 條）。期間、區域、職業活動範圍及就業對象之合理範疇，另有具體條件限制（勞基法施行細則第 7-2 條）。合理補償應綜合考量每月補償金額不低於勞工離職時一個月平均工資百分之五十等事項，並約定離職後一次預為給付或按月給付（勞基法施行細則第 7-3 條）。依現有條文查不到",
+          "model": "gemini-3.5-flash-lite",
+          "inputTokens": 2313,
+          "outputTokens": 345,
+          "reasoningTokens": 0,
+          "question": "離職後公司要我簽競業禁止，有什麼限制",
+          "type": "term",
+          "expected": [
+            "勞動基準法:9-1"
+          ],
+          "kind": "llm",
+          "retrievedKeys": [
+            "勞動基準法:9-1",
+            "勞動基準法施行細則:7-1",
+            "勞動基準法施行細則:7-2",
+            "勞動基準法施行細則:7-3",
+            "勞動基準法:15-1",
+            "勞動基準法:26",
+            "性別平等工作法:11",
+            "勞工退休金條例:30"
+          ],
+          "faqLabels": [],
+          "faqIds": [],
+          "interpLabels": [],
+          "interpIds": [],
+          "penaltyKeys": [],
+          "score": {
+            "citationCount": 6,
+            "verifiedCitationCount": 6,
+            "refused": false,
+            "partlyRefused": true,
+            "citedExpected": true,
+            "faqCitationCount": 0,
+            "verifiedFaqCitationCount": 0,
+            "interpCitationCount": 0,
+            "verifiedInterpCitationCount": 0
+          },
+          "format": {
+            "sectioned": false,
+            "hasConfirmSection": false,
+            "penaltyProvided": false,
+            "penaltyCited": false
+          }
+        },
+        {
+          "answer": "雇主不得預扣勞工工資作為違約金或賠償費用（勞基法第 26 條）。勞工離職時，雇主也不能因勞工離職而扣留工資作為賠償或要求繳回（勞退條例第 30 條）。違反上述規定，扣留勞工工資者，處新臺幣一萬元以上五萬元以下罰鍰（勞退條例第 51 條）。\n\n勞動部函釋認為，如果勞工在工作中損壞物品，民事賠償應由雇主與勞工協商決定金額及清償方式；如果未能達成協議，賠償金額非雇主單方面所能認定，應循司法途徑解決，雇主不得逕自扣發工資（勞動部函釋 A）。",
+          "model": "gemini-3.5-flash-lite",
+          "inputTokens": 2795,
+          "outputTokens": 180,
+          "reasoningTokens": 0,
+          "question": "公司可以扣我薪水當作賠償嗎",
+          "type": "colloquial",
+          "expected": [
+            "勞動基準法:26"
+          ],
+          "kind": "llm",
+          "retrievedKeys": [
+            "勞動基準法:26",
+            "勞工退休金條例:30",
+            "勞動基準法:60",
+            "性別平等工作法:26",
+            "勞工退休金條例:51",
+            "勞工職業災害保險及保護法:91",
+            "性別平等工作法:28",
+            "性別平等工作法:27"
+          ],
+          "faqLabels": [
+            "A",
+            "B"
+          ],
+          "faqIds": [
+            "7146",
+            "7296"
+          ],
+          "interpLabels": [
+            "A",
+            "B"
+          ],
+          "interpIds": [
+            "1986-09-02:432567",
+            "2000-07-28:0031343"
+          ],
+          "penaltyKeys": [
+            "勞工退休金條例:51"
+          ],
+          "score": {
+            "citationCount": 3,
+            "verifiedCitationCount": 3,
+            "refused": false,
+            "partlyRefused": false,
+            "citedExpected": true,
+            "faqCitationCount": 0,
+            "verifiedFaqCitationCount": 0,
+            "interpCitationCount": 1,
+            "verifiedInterpCitationCount": 1
+          },
+          "format": {
+            "sectioned": false,
+            "hasConfirmSection": false,
+            "penaltyProvided": true,
+            "penaltyCited": true
+          }
+        },
+        {
+          "answer": "勞保老年給付可分為老年年金給付、老年一次金給付及一次請領老年給付，金額計算方式如下：\n\n一、老年年金給付依下列兩種方式擇優發給：\n1. 保險年資合計每滿一年，按平均月投保薪資的百分之零點七七五計算，並加計新臺幣三千元（勞保條例第 58-1 條）。\n2. 保險年資合計每滿一年，按平均月投保薪資的百分之一點五五計算（勞保條例第 58-1 條）。\n※符合條件而延後請領者，每延後一年依上述計算金額增給百分之四，最多增給百分之二十；未達請領年齡而提前請領者，每提前一年減給百分之四，最多減給百分之二十（勞保條例第 58-2 條）。\n\n二、老年一次金給付或符合特定條件的一次請領老年給付：\n保險年資每滿一年發給一個月；年資超過十五年者，超過部分每滿一年發給二個月，最高以四十五個月為限。被保險人逾六十歲繼續工作者，逾六十歲以後的年資最多以五年計，合併六十歲以前的一次請領老年給付，最高以五十個月為限（勞保條例第 59 條）。",
+          "model": "gemini-3.5-flash-lite",
+          "inputTokens": 3845,
+          "outputTokens": 325,
+          "reasoningTokens": 0,
+          "question": "勞保老年給付可以領多少錢",
+          "type": "term",
+          "expected": [
+            "勞工保險條例:58-1",
+            "勞工保險條例:59"
+          ],
+          "kind": "llm",
+          "retrievedKeys": [
+            "勞工保險條例:58-1",
+            "勞工保險條例:59",
+            "勞工保險條例:58",
+            "勞工保險條例:58-2",
+            "勞工保險條例:76",
+            "勞工保險條例:63-2",
+            "勞工保險條例:62",
+            "勞工保險條例:63-1"
+          ],
+          "faqLabels": [
+            "A",
+            "B"
+          ],
+          "faqIds": [
+            "7426",
+            "7423"
+          ],
+          "interpLabels": [],
+          "interpIds": [],
+          "penaltyKeys": [],
+          "score": {
+            "citationCount": 4,
+            "verifiedCitationCount": 4,
+            "refused": false,
+            "partlyRefused": false,
+            "citedExpected": true,
+            "faqCitationCount": 0,
+            "verifiedFaqCitationCount": 0,
+            "interpCitationCount": 0,
+            "verifiedInterpCitationCount": 0
+          },
+          "format": {
+            "sectioned": true,
+            "hasConfirmSection": false,
+            "penaltyProvided": false,
+            "penaltyCited": false
+          }
+        },
+        {
+          "answer": "被保險人於離職退保後二年內，應檢附離職或定期契約證明文件及國民身分證或其他足資證明身分之證件，親自向公立就業服務機構辦理求職登記、申請失業認定及接受就業諮詢，並填寫失業認定、失業給付申請書及給付收據（就業保險法第 25 條第 1 項）。\n\n離職證明文件應由投保單位或主管機關發給，若取得有困難，得經公立就業服務機構同意，以書面釋明理由代替；文件或書回應載明申請人姓名、投保單位名稱及離職原因（就業保險法第 25 條第 3 項、第 4 項）。未檢齊規定文件者應於七日內補正，屆期未補正視為未申請（就業保險法第 25 條第 5 項）。",
+          "model": "gemini-3.5-flash-lite",
+          "inputTokens": 3076,
+          "outputTokens": 218,
+          "reasoningTokens": 0,
+          "question": "失業給付要怎麼申請",
+          "type": "term",
+          "expected": [
+            "就業保險法:25",
+            "就業保險法:11"
+          ],
+          "kind": "llm",
+          "retrievedKeys": [
+            "就業保險法:25",
+            "就業保險法:20",
+            "就業保險法:29",
+            "就業保險法:16",
+            "就業保險法:11",
+            "就業保險法:30",
+            "就業保險法:19-1",
+            "就業保險法:15"
+          ],
+          "faqLabels": [
+            "A",
+            "B"
+          ],
+          "faqIds": [
+            "7410",
+            "7408"
+          ],
+          "interpLabels": [],
+          "interpIds": [],
+          "penaltyKeys": [],
+          "score": {
+            "citationCount": 3,
+            "verifiedCitationCount": 3,
+            "refused": false,
+            "partlyRefused": false,
+            "citedExpected": true,
+            "faqCitationCount": 0,
+            "verifiedFaqCitationCount": 0,
+            "interpCitationCount": 0,
+            "verifiedInterpCitationCount": 0
+          },
+          "format": {
+            "sectioned": false,
+            "hasConfirmSection": false,
+            "penaltyProvided": false,
+            "penaltyCited": false
+          }
+        },
+        {
+          "answer": "勞動部函釋對於加班費的解釋如下：\n一、勞工奉命出差，工作時間已超過平時工作時間且有正當理由證明者，得要求雇主發給延長工作時間工資（勞動部函釋 A）。\n二、勞資雙方若約定延長工作時間的工資一律按平日每小時工資額加給二分之一，只要延長三小時以內之平均每小時所得工資優於勞基法規定、延長四小時者與規定相等，則屬可行；但若是因天災、事變或突發事件延長工作時間，工資應按平日每小時工資額加倍發給，若僅加給二分之一則違反規定（勞動部函釋 B）。",
+          "model": "gemini-3.5-flash-lite",
+          "inputTokens": 3374,
+          "outputTokens": 167,
+          "reasoningTokens": 0,
+          "question": "勞動部函釋對於加班費有什麼解釋",
+          "type": "term",
+          "expected": [
+            "勞動基準法:24"
+          ],
+          "kind": "llm",
+          "retrievedKeys": [
+            "勞動基準法:24",
+            "勞動基準法:32-1",
+            "勞動基準法施行細則:20-1",
+            "勞動基準法:32",
+            "勞動基準法:39",
+            "勞動基準法:30",
+            "勞動基準法施行細則:22-2",
+            "勞動基準法:40"
+          ],
+          "faqLabels": [
+            "A",
+            "B"
+          ],
+          "faqIds": [
+            "7174",
+            "7234"
+          ],
+          "interpLabels": [
+            "A",
+            "B"
+          ],
+          "interpIds": [
+            "1986-11-03:451501",
+            "1991-09-02:22393"
+          ],
+          "penaltyKeys": [],
+          "score": {
+            "citationCount": 0,
+            "verifiedCitationCount": 0,
+            "refused": false,
+            "partlyRefused": false,
+            "citedExpected": false,
+            "faqCitationCount": 0,
+            "verifiedFaqCitationCount": 0,
+            "interpCitationCount": 2,
+            "verifiedInterpCitationCount": 2
+          },
+          "format": {
+            "sectioned": false,
+            "hasConfirmSection": false,
+            "penaltyProvided": false,
+            "penaltyCited": false
+          }
+        },
+        {
+          "answer": "依現有條文查不到外籍移工如何轉換雇主的相關規定，但雇主如有業務緊縮之情形，勞動部函釋認為，可依勞基法規定預告終止勞動契約，並得依相關規定專案核准辦理轉換外勞（勞動部函釋 A）。",
+          "model": "gemini-3.5-flash-lite",
+          "inputTokens": 2508,
+          "outputTokens": 71,
+          "reasoningTokens": 0,
+          "question": "外籍移工可以轉換雇主嗎",
+          "type": "unanswerable",
+          "expected": [],
+          "kind": "llm",
+          "retrievedKeys": [
+            "勞動基準法:10-1",
+            "勞動基準法:11",
+            "勞動基準法:51",
+            "勞動基準法:34",
+            "勞工退休金條例:35-2",
+            "勞工職業災害保險及保護法:85",
+            "勞工職業災害保險及保護法:87",
+            "勞工職業災害保險及保護法:11"
+          ],
+          "faqLabels": [
+            "A"
+          ],
+          "faqIds": [
+            "7422"
+          ],
+          "interpLabels": [
+            "A"
+          ],
+          "interpIds": [
+            "1996-01-19:023"
+          ],
+          "penaltyKeys": [],
+          "score": {
+            "citationCount": 0,
+            "verifiedCitationCount": 0,
+            "refused": true,
+            "partlyRefused": false,
+            "citedExpected": false,
+            "faqCitationCount": 0,
+            "verifiedFaqCitationCount": 0,
+            "interpCitationCount": 1,
+            "verifiedInterpCitationCount": 1
+          },
+          "format": {
+            "sectioned": false,
+            "hasConfirmSection": false,
+            "penaltyProvided": false,
+            "penaltyCited": false
+          }
+        },
+        {
+          "answer": "依現有條文查不到相關規定。目前只收錄《勞動基準法》、《勞動基準法施行細則》、《勞工請假規則》、《最低工資法》、《性別平等工作法》、《勞工職業災害保險及保護法》、《勞工保險條例》、《就業保險法》、《勞工退休金條例》的條文本文，以及勞動部常見問答與部分勞動部函釋，不含判決，建議換個說法再問，或洽詢勞動部 1955 專線。",
+          "question": "推薦好吃的拉麵",
+          "type": "unanswerable",
+          "expected": [],
+          "kind": "direct",
+          "retrievedKeys": [],
+          "faqLabels": [],
+          "faqIds": [],
+          "interpLabels": [],
+          "interpIds": [],
+          "penaltyKeys": [],
+          "score": {
+            "citationCount": 0,
+            "verifiedCitationCount": 0,
+            "refused": true,
+            "partlyRefused": false,
+            "citedExpected": false,
+            "faqCitationCount": 0,
+            "verifiedFaqCitationCount": 0,
+            "interpCitationCount": 0,
+            "verifiedInterpCitationCount": 0
+          },
+          "format": {
+            "sectioned": false,
+            "hasConfirmSection": false,
+            "penaltyProvided": false,
+            "penaltyCited": false
+          }
+        },
+        {
+          "answer": "針對您提到的情況，依相關法規說明如下：\n\n1. 出缺勤與績效晉升掛鉤：\n勞工一年內請普通傷病假日數未超過十日者，除規則或其他法律另有規定外，雇主不得因勞工請普通傷病假而為不利之處分（勞工請假規則第 9-1 條）。勞工因請普通傷病假而受有不利處分者，雇主對於該不利處分與其請假行為無關之事實，負舉證責任（勞工請假規則第 9-1 條）。若請普通傷病假超過十日，雇主為相關人事考核時，仍應以工作能力、工作態度及實際績效等綜合考量，不得僅以請假日數作為考量因素（勞工請假規則第 9-1 條）。若請生理假，雇主不得視為缺勤而影響其考績或為其他不利處分（性別平等工作法第 21 條）。違反上述性別平等工作法規定者，處新臺幣二萬元以上三十萬元以下罰鍰，並應公布姓名或名稱、負責人姓名及限期令其改善（性別平等工作法第 38 條）。\n\n2. 每次請病假都要求提供證明：\n勞工請假時，應於事前親自以口頭或書面敘明請假理由及日數（勞工請假規則第 10 條）。但遇有急病或緊急事故，得委託他人代辦請假手續（勞工請假規則第 10 條）。辦理請假手續時，雇主得要求勞工提出有關證明文件（勞工請假規則第 10 條）。\n\n3. 訂立考勤、請假及升遷規則：\n雇主僱用勞工人數在三十人以上者，應依其事業性質，就考勤、請假、獎懲及升遷等事項訂立工作規則，報請主管機關核備後並公開揭示之（勞基法第 70 條）。違反上述規定，處新臺幣二萬元以上三十萬元以下罰鍰（勞基法第 79 條）。\n\n要確認的事：\n1. 請病假的總日數是否在一年未超過十日的範圍內，或是否超過十日（勞工請假規則第 9-1 條）。\n2. 公司僱用勞工人數是否在三十人以上（勞基法第 70 條）。",
+          "model": "gemini-3.8-flash",
+          "inputTokens": 4381,
+          "outputTokens": 570,
+          "reasoningTokens": 0,
+          "question": "公司人資在群組佈達出缺勤與績效晉升掛鉤，並提到單位健康率不佳、平均一年病假2.5天，表示若病假降不下來，有可能要求每次請病假都要提供證明。這樣公司可以規定每次請病假都要提供證明嗎？",
+          "type": "colloquial",
+          "expected": [
+            "勞工請假規則:9-1",
+            "勞工請假規則:10"
+          ],
+          "kind": "llm",
+          "retrievedKeys": [
+            "勞工請假規則:9-1",
+            "勞工請假規則:9",
+            "勞工請假規則:4",
+            "勞工請假規則:10",
+            "性別平等工作法:21",
+            "性別平等工作法:14",
+            "勞工請假規則:5",
+            "勞動基準法:70",
+            "勞動基準法:79",
+            "性別平等工作法:38"
+          ],
+          "faqLabels": [
+            "A",
+            "B"
+          ],
+          "faqIds": [
+            "7205",
+            "7124"
+          ],
+          "interpLabels": [
+            "A",
+            "B"
+          ],
+          "interpIds": [
+            "1987-09-08:0962",
+            "2025-12-16:1140149242"
+          ],
+          "penaltyKeys": [
+            "勞動基準法:79",
+            "性別平等工作法:38"
+          ],
+          "score": {
+            "citationCount": 12,
+            "verifiedCitationCount": 12,
+            "refused": false,
+            "partlyRefused": false,
+            "citedExpected": true,
+            "faqCitationCount": 0,
+            "verifiedFaqCitationCount": 0,
+            "interpCitationCount": 0,
+            "verifiedInterpCitationCount": 0
+          },
+          "format": {
+            "sectioned": true,
+            "hasConfirmSection": true,
+            "penaltyProvided": true,
+            "penaltyCited": true
+          }
+        },
+        {
+          "answer": "針對你提到的情形，依規定說明如下：\n\n1. 扣發全勤獎金：勞工請普通傷病假（因妊娠未滿三個月流產而請者除外），其全勤獎金之扣發，應按請普通傷病假日數依比例計算，但雙方另有優於法令之約定者從其約定（勞工請假規則第 9 條）。雇主若直接扣掉全部全勤獎金而未依比例計算，違反中央主管機關依規定所定標準，處新臺幣二萬元以上一百萬元以下罰鍰（勞基法第 79 條）。\n\n2. 請病假影響考績：勞工一年內請普通傷病假日數未超過十日者，除法規另有規定外，雇主不得因勞工請普通傷病假而為不利之處分（勞工請假規則第 9-1 條）。若請普通傷病假超過十日，雇主為相關人事考核時，仍應以工作能力、工作態度及實際績效等綜合考量，不得僅以請假日數作為考量因素（勞工請假規則第 9-1 條）。\n\n3. 要求離職：依現有條文查不到。\n\n要確認的事：\n- 請普通傷病假的日數：一年內是否未超過十日，將影響雇主是否完全不得為不利處分，或考核時不得僅以請假日數為考量因素（勞工請假規則第 9-1 條）。\n- 請假原因是否為妊娠未滿三個月流產：若是，依法不得視為缺勤而影響全勤獎金（勞工請假規則第 9 條）。",
+          "model": "gemini-3.8-flash",
+          "inputTokens": 4261,
+          "outputTokens": 385,
+          "reasoningTokens": 0,
+          "question": "我是公司的正職人員。我這個月已經請了 4 天病假，人資跟我說再請下去年終考績會打丙等，全勤獎金也會被扣掉，即使我有醫生證明，人資還是回覆公司規定就是這樣、有意見可以離職。請問公司因為我請病假而扣發全勤獎金、影響年終考績，這樣合法嗎？",
+          "type": "colloquial",
+          "expected": [
+            "勞工請假規則:9-1",
+            "勞工請假規則:9"
+          ],
+          "kind": "llm",
+          "retrievedKeys": [
+            "勞工請假規則:9",
+            "勞工請假規則:9-1",
+            "勞工請假規則:4",
+            "性別平等工作法:21",
+            "勞工請假規則:5",
+            "勞工請假規則:7",
+            "性別平等工作法:14",
+            "勞動基準法:43",
+            "勞動基準法:79",
+            "性別平等工作法:38"
+          ],
+          "faqLabels": [
+            "A",
+            "B"
+          ],
+          "faqIds": [
+            "7124",
+            "7205"
+          ],
+          "interpLabels": [
+            "A",
+            "B"
+          ],
+          "interpIds": [
+            "2025-12-16:1140149242",
+            "1987-09-08:0962"
+          ],
+          "penaltyKeys": [
+            "勞動基準法:79",
+            "性別平等工作法:38"
+          ],
+          "score": {
+            "citationCount": 6,
+            "verifiedCitationCount": 6,
+            "refused": false,
+            "partlyRefused": true,
+            "citedExpected": true,
+            "faqCitationCount": 0,
+            "verifiedFaqCitationCount": 0,
+            "interpCitationCount": 0,
+            "verifiedInterpCitationCount": 0
+          },
+          "format": {
+            "sectioned": true,
+            "hasConfirmSection": true,
+            "penaltyProvided": true,
+            "penaltyCited": true
+          }
+        },
+        {
+          "answer": "最低工資法的適用對象為適用勞基法的勞工（最低工資法第 3 條）。勞基法適用於農、林、漁、牧業，礦業及土石採取業，製造業，營造業，水電、煤氣業，運輸、倉儲及通信業，大眾傳播業，以及其他經中央主管機關指定之事業，且適用於一切勞雇關係，但因經營型態、管理制度及工作特性等因素適用確有窒礙難行，並經中央主管機關指定公告之行業或工作者，不適用之（勞基法第 3 條）。",
+          "model": "gemini-3.5-flash-lite",
+          "inputTokens": 3127,
+          "outputTokens": 142,
+          "reasoningTokens": 0,
+          "question": "有那些行業的工作者適用最低工資之規定？",
+          "type": "official",
+          "expected": [
+            "最低工資法:5",
+            "最低工資法:3",
+            "勞動基準法:3"
+          ],
+          "kind": "llm",
+          "retrievedKeys": [
+            "最低工資法:3",
+            "勞動基準法:3",
+            "最低工資法:1",
+            "最低工資法:18",
+            "最低工資法:5",
+            "最低工資法:15",
+            "最低工資法:4",
+            "最低工資法:2"
+          ],
+          "faqLabels": [
+            "A",
+            "B"
+          ],
+          "faqIds": [
+            "7123",
+            "7134"
+          ],
+          "interpLabels": [
+            "A",
+            "B"
+          ],
+          "interpIds": [
+            "1997-09-01:037288",
+            "1997-09-01:037287"
+          ],
+          "penaltyKeys": [],
+          "score": {
+            "citationCount": 2,
+            "verifiedCitationCount": 2,
+            "refused": false,
+            "partlyRefused": false,
+            "citedExpected": true,
+            "faqCitationCount": 0,
+            "verifiedFaqCitationCount": 0,
+            "interpCitationCount": 0,
+            "verifiedInterpCitationCount": 0
+          },
+          "format": {
+            "sectioned": false,
+            "hasConfirmSection": false,
+            "penaltyProvided": false,
+            "penaltyCited": false
+          }
+        },
+        {
+          "answer": "最低工資的適用對象為適用勞基法的勞工（最低工資法第 3 條）。勞基法適用於農、林、漁、牧業，礦業及土石採取業，製造業，營造業，水電、煤氣業，運輸、倉儲及通信業，大眾傳播業，以及其他經中央主管機關指定之事業，且適用於一切勞雇關係（勞基法第 3 條）。勞動部說明，凡是適用勞基法的勞工，不分本國勞工或移工，都一體適用最低工資相關規定（勞動部問答 B）。",
+          "model": "gemini-3.5-flash-lite",
+          "inputTokens": 2475,
+          "outputTokens": 144,
+          "reasoningTokens": 0,
+          "question": "哪些行業的人有最低工資的保障？",
+          "type": "colloquial",
+          "expected": [
+            "最低工資法:5",
+            "最低工資法:3",
+            "勞動基準法:3"
+          ],
+          "kind": "llm",
+          "retrievedKeys": [
+            "最低工資法:3",
+            "最低工資法:1",
+            "最低工資法:5",
+            "最低工資法:4",
+            "最低工資法:15",
+            "勞動基準法:3",
+            "最低工資法:2",
+            "勞動基準法:21"
+          ],
+          "faqLabels": [
+            "A",
+            "B"
+          ],
+          "faqIds": [
+            "7123",
+            "7134"
+          ],
+          "interpLabels": [],
+          "interpIds": [],
+          "penaltyKeys": [],
+          "score": {
+            "citationCount": 2,
+            "verifiedCitationCount": 2,
+            "refused": false,
+            "partlyRefused": false,
+            "citedExpected": true,
+            "faqCitationCount": 1,
+            "verifiedFaqCitationCount": 1,
+            "interpCitationCount": 0,
+            "verifiedInterpCitationCount": 0
+          },
+          "format": {
+            "sectioned": false,
+            "hasConfirmSection": false,
+            "penaltyProvided": false,
+            "penaltyCited": false
+          }
+        },
+        {
+          "answer": "勞資雙方若合意特別休假以半日實施，縱經勞工同意於該半日出勤，不論其出勤時數，雇主均應加倍發給半日之工資（勞動部函釋 A）。",
+          "model": "gemini-3.5-flash-lite",
+          "inputTokens": 3393,
+          "outputTokens": 57,
+          "reasoningTokens": 0,
+          "question": "事業單位特別休假以半日為單位，嗣後要求勞工於該時段出勤工作，工資如何給付？",
+          "type": "official",
+          "expected": [
+            "勞動基準法施行細則:7",
+            "勞動基準法:38",
+            "勞動基準法:39"
+          ],
+          "kind": "llm",
+          "retrievedKeys": [
+            "勞動基準法:38",
+            "勞動基準法施行細則:24-1",
+            "勞動基準法:39",
+            "勞動基準法施行細則:24",
+            "勞動基準法施行細則:24-3",
+            "勞工請假規則:8",
+            "勞動基準法:41",
+            "勞動基準法:37"
+          ],
+          "faqLabels": [
+            "A",
+            "B"
+          ],
+          "faqIds": [
+            "7215",
+            "81202"
+          ],
+          "interpLabels": [
+            "A",
+            "B"
+          ],
+          "interpIds": [
+            "2016-02-03:1050130162",
+            "1988-08-08:15946"
+          ],
+          "penaltyKeys": [],
+          "score": {
+            "citationCount": 0,
+            "verifiedCitationCount": 0,
+            "refused": false,
+            "partlyRefused": false,
+            "citedExpected": false,
+            "faqCitationCount": 0,
+            "verifiedFaqCitationCount": 0,
+            "interpCitationCount": 1,
+            "verifiedInterpCitationCount": 1
+          },
+          "format": {
+            "sectioned": false,
+            "hasConfirmSection": false,
+            "penaltyProvided": false,
+            "penaltyCited": false
+          }
+        },
+        {
+          "answer": "勞資雙方若合意特別休假以半日實施，縱經勞工同意於該半日出勤，不論其出勤時數，雇主均應加倍發給半日之工資（勞動部函釋 A）。",
+          "model": "gemini-3.5-flash-lite",
+          "inputTokens": 3142,
+          "outputTokens": 57,
+          "reasoningTokens": 0,
+          "question": "我已經請了半天特休，公司又叫我那段時間回來上班，薪水怎麼給？",
+          "type": "colloquial",
+          "expected": [
+            "勞動基準法施行細則:7",
+            "勞動基準法:38",
+            "勞動基準法:39"
+          ],
+          "kind": "llm",
+          "retrievedKeys": [
+            "勞動基準法:39",
+            "勞工請假規則:8",
+            "勞動基準法:38",
+            "勞工請假規則:4",
+            "勞動基準法:32-1",
+            "勞工請假規則:7",
+            "性別平等工作法:14",
+            "勞動基準法:24"
+          ],
+          "faqLabels": [
+            "A",
+            "B"
+          ],
+          "faqIds": [
+            "7198",
+            "7169"
+          ],
+          "interpLabels": [
+            "A",
+            "B"
+          ],
+          "interpIds": [
+            "2016-02-03:1050130162",
+            "1988-08-08:15946"
+          ],
+          "penaltyKeys": [],
+          "score": {
+            "citationCount": 0,
+            "verifiedCitationCount": 0,
+            "refused": false,
+            "partlyRefused": false,
+            "citedExpected": false,
+            "faqCitationCount": 0,
+            "verifiedFaqCitationCount": 0,
+            "interpCitationCount": 1,
+            "verifiedInterpCitationCount": 1
+          },
+          "format": {
+            "sectioned": false,
+            "hasConfirmSection": false,
+            "penaltyProvided": false,
+            "penaltyCited": false
+          }
+        },
+        {
+          "answer": "1. 景氣不好實施無薪假，薪水是否可以低於最低工資：\n勞動部說明，事業單位受景氣影響協商減班休息，對支領月薪資者仍不得低於最低工資，且不得逕自實施（勞動部問答 A）。雇主未經勞工同意逕自排定減班休息屬無效變更，雇主仍應依原約定給付報酬（勞動部問答 A）。勞動部說明，勞工每月在正常工作時間內所得之工資，不得低於每月最低工資扣除因請假未發之每日最低工資後之餘額（勞動部問答 C）。\n\n2. 在放假日回來上班，是否能以補休代替加班費：\n雇主經徵得勞工同意於休假日工作者，工資應加倍發給（勞基法第 39 條）。因天災、事變或突發事件，雇主認有繼續工作之必要時，得停止例假、休息日或休假等假期，但工資應加倍發給，並應於事後補假休息（勞基法第 40 條）。至於無薪假當日出勤能否以補休代替加班費，依現有條文查不到。雇主若違反休假日工資加倍發給之規定，處新臺幣二萬元以上一百萬元以下罰鍰（勞基法第 79 條）。\n\n要確認的事：\n1. 雇主停止假期是否符合天災、事變或突發事件之要件，且須於事後二十四小時內詳述理由報請當地主管機關核備（勞基法第 40 條）。",
+          "model": "gemini-3.8-flash",
+          "inputTokens": 3768,
+          "outputTokens": 391,
+          "reasoningTokens": 0,
+          "question": "公司說景氣不好要放無薪假，薪水可以低於最低工資嗎？叫我在放假的日子回來上班，可以用補休代替加班費嗎？",
+          "type": "colloquial",
+          "expected": [
+            "勞動基準法:22",
+            "勞動基準法:24"
+          ],
+          "kind": "llm",
+          "retrievedKeys": [
+            "勞動基準法:39",
+            "勞工請假規則:8",
+            "勞動基準法:40",
+            "勞動基準法:26",
+            "勞動基準法施行細則:23-1",
+            "勞動基準法:37",
+            "勞工請假規則:4",
+            "勞動基準法:43",
+            "勞動基準法:79",
+            "勞動基準法:78"
+          ],
+          "faqLabels": [
+            "A",
+            "B",
+            "C"
+          ],
+          "faqIds": [
+            "7181",
+            "7223",
+            "7124"
+          ],
+          "interpLabels": [
+            "A",
+            "B"
+          ],
+          "interpIds": [
+            "2002-04-29:0910020730",
+            "1988-02-13:02276"
+          ],
+          "penaltyKeys": [
+            "勞動基準法:79",
+            "勞動基準法:78"
+          ],
+          "score": {
+            "citationCount": 4,
+            "verifiedCitationCount": 4,
+            "refused": false,
+            "partlyRefused": true,
+            "citedExpected": false,
+            "faqCitationCount": 3,
+            "verifiedFaqCitationCount": 3,
+            "interpCitationCount": 0,
+            "verifiedInterpCitationCount": 0
+          },
+          "format": {
+            "sectioned": true,
+            "hasConfirmSection": true,
+            "penaltyProvided": true,
+            "penaltyCited": true
+          }
+        },
+        {
+          "answer": "勞工喪假依親屬關係給予八日、六日或三日，工資照給（勞工請假規則第 3 條）。事假一年內合計不得超過十四日，事假期間不給工資，並得擇定以小時為請假單位（勞工請假規則第 7 條）。女性勞工分娩前後應停止工作給予產假八星期，妊娠三個月以上流產者給予產假四星期，妊娠二個月以上未滿三個月流產者給予產假一星期，妊娠未滿二個月流產者給予產假五日（性別平等工作法第 15 條）。產假期間工資依相關法令規定，受僱工作在六個月以上者工資照給，未滿六個月者減半發給（勞基法第 50 條）。勞動部問答補充，產假期間之計算，應依曆連續計算（勞動部問答 A）。勞動部函釋另認為，喪假得因禮俗原因申請分次給假（勞動部函釋 B）。",
+          "model": "gemini-3.5-flash-lite",
+          "inputTokens": 3014,
+          "outputTokens": 247,
+          "reasoningTokens": 0,
+          "question": "事業單位實施五天工作制時，如何計給喪假、事假及產假？",
+          "type": "official",
+          "expected": [
+            "勞動基準法:30"
+          ],
+          "kind": "llm",
+          "retrievedKeys": [
+            "勞工請假規則:3",
+            "勞工請假規則:7",
+            "勞工請假規則:8",
+            "勞動基準法:50",
+            "性別平等工作法:15",
+            "勞工請假規則:2",
+            "勞動基準法施行細則:2",
+            "勞工請假規則:9"
+          ],
+          "faqLabels": [
+            "A"
+          ],
+          "faqIds": [
+            "7373"
+          ],
+          "interpLabels": [
+            "A",
+            "B"
+          ],
+          "interpIds": [
+            "1987-09-08:0962",
+            "1985-06-28:321282"
+          ],
+          "penaltyKeys": [],
+          "score": {
+            "citationCount": 4,
+            "verifiedCitationCount": 4,
+            "refused": false,
+            "partlyRefused": false,
+            "citedExpected": false,
+            "faqCitationCount": 1,
+            "verifiedFaqCitationCount": 1,
+            "interpCitationCount": 1,
+            "verifiedInterpCitationCount": 1
+          },
+          "format": {
+            "sectioned": false,
+            "hasConfirmSection": false,
+            "penaltyProvided": false,
+            "penaltyCited": false
+          }
+        },
+        {
+          "answer": "關於公司實施一週上五天班時的天數計算方式如下：\n喪假、事假及病假可以每日八小時乘以應給假日數計給（勞動部函釋 A）。\n產假無論勞工每日工作時數多寡，均應以曆日之一日為計算單位（勞動部函釋 A）。",
+          "model": "gemini-3.5-flash-lite",
+          "inputTokens": 3342,
+          "outputTokens": 76,
+          "reasoningTokens": 0,
+          "question": "公司一週上五天班，喪假、事假、產假要怎麼算天數？",
+          "type": "colloquial",
+          "expected": [
+            "勞動基準法:30"
+          ],
+          "kind": "llm",
+          "retrievedKeys": [
+            "勞工請假規則:3",
+            "勞工請假規則:2",
+            "勞動基準法:50",
+            "勞工請假規則:8",
+            "性別平等工作法:15",
+            "勞工請假規則:9",
+            "勞工請假規則:7",
+            "勞動基準法施行細則:2"
+          ],
+          "faqLabels": [
+            "A",
+            "B"
+          ],
+          "faqIds": [
+            "7373",
+            "7380"
+          ],
+          "interpLabels": [
+            "A",
+            "B"
+          ],
+          "interpIds": [
+            "1993-04-26:22319",
+            "1985-06-28:321282"
+          ],
+          "penaltyKeys": [],
+          "score": {
+            "citationCount": 0,
+            "verifiedCitationCount": 0,
+            "refused": false,
+            "partlyRefused": false,
+            "citedExpected": false,
+            "faqCitationCount": 0,
+            "verifiedFaqCitationCount": 0,
+            "interpCitationCount": 2,
+            "verifiedInterpCitationCount": 2
+          },
+          "format": {
+            "sectioned": false,
+            "hasConfirmSection": false,
+            "penaltyProvided": false,
+            "penaltyCited": false
+          }
+        },
+        {
+          "answer": "勞工每七日中應有二日之休息，其中一日為例假，一日為休息日（勞基法第 36 條）。例假、休息日及休假之工資，均應由雇主照給（勞基法第 39 條）。\n\n雇主除因天災、事變或突發事件等法定原因外，縱使勞工同意，亦不得使勞工在例假工作（勞基法第 36 條、勞動部函釋 B）。若勞工已有於例假日出勤之事實，當日工資應加倍發給（勞動部函釋 B）。\n\n至於休息日，雇主經徵得勞工同意得使勞工於休息日工作（勞基法第 39 條），且雇主使勞工於休息日工作之時間，計入延長工作時間總數，但因天災、事變或突發事件之必要者，不受延長工作時間總數之限制（勞基法第 36 條）。勞工於休息日工作後，亦可依意願選擇補休並經雇主同意（勞基法第 32-1 條）。",
+          "model": "gemini-3.5-flash-lite",
+          "inputTokens": 3166,
+          "outputTokens": 266,
+          "reasoningTokens": 0,
+          "question": "例假與休息日之差別為何？",
+          "type": "official",
+          "expected": [
+            "勞動基準法:40",
+            "勞動基準法:24",
+            "勞動基準法:32",
+            "勞動基準法:36"
+          ],
+          "kind": "llm",
+          "retrievedKeys": [
+            "勞動基準法:36",
+            "勞動基準法施行細則:23-1",
+            "勞動基準法施行細則:22-3",
+            "勞動基準法:39",
+            "勞動基準法:37",
+            "勞動基準法施行細則:24-3",
+            "勞動基準法:35",
+            "勞動基準法:32-1"
+          ],
+          "faqLabels": [
+            "A",
+            "B"
+          ],
+          "faqIds": [
+            "7248",
+            "7241"
+          ],
+          "interpLabels": [
+            "A",
+            "B"
+          ],
+          "interpIds": [
+            "1992-08-18:25381",
+            "1987-09-25:1742"
+          ],
+          "penaltyKeys": [],
+          "score": {
+            "citationCount": 6,
+            "verifiedCitationCount": 6,
+            "refused": false,
+            "partlyRefused": false,
+            "citedExpected": true,
+            "faqCitationCount": 0,
+            "verifiedFaqCitationCount": 0,
+            "interpCitationCount": 2,
+            "verifiedInterpCitationCount": 2
+          },
+          "format": {
+            "sectioned": false,
+            "hasConfirmSection": false,
+            "penaltyProvided": false,
+            "penaltyCited": false
+          }
+        },
+        {
+          "answer": "勞工每七日中應有二日之休息，其中一日為例假，一日為休息日（勞基法第 36 條）。兩者的差別在於工作限制與工資規定：\n\n例假與休息日之工資均應由雇主照給（勞基法第 39 條）。\n例假除因天災、事變或突發事件等法定原因外，不得隨意讓勞工出勤（勞基法第 36 條、第 40 條）；休息日則可經勞工同意後出勤，但工資應加倍發給，且工作時間須計入延長工作時間總數（勞基法第 36 條、第 39 條）。",
+          "model": "gemini-3.5-flash-lite",
+          "inputTokens": 3045,
+          "outputTokens": 168,
+          "reasoningTokens": 0,
+          "question": "例假跟休息日差在哪裡？",
+          "type": "colloquial",
+          "expected": [
+            "勞動基準法:40",
+            "勞動基準法:24",
+            "勞動基準法:32",
+            "勞動基準法:36"
+          ],
+          "kind": "llm",
+          "retrievedKeys": [
+            "勞動基準法:36",
+            "勞動基準法施行細則:23-1",
+            "勞動基準法施行細則:22-3",
+            "勞動基準法:37",
+            "勞動基準法:39",
+            "勞動基準法施行細則:24-3",
+            "勞動基準法:35",
+            "勞動基準法:40"
+          ],
+          "faqLabels": [
+            "A",
+            "B"
+          ],
+          "faqIds": [
+            "7248",
+            "7241"
+          ],
+          "interpLabels": [
+            "A",
+            "B"
+          ],
+          "interpIds": [
+            "1990-04-14:09069",
+            "1987-11-19:6664"
+          ],
+          "penaltyKeys": [],
+          "score": {
+            "citationCount": 6,
+            "verifiedCitationCount": 6,
+            "refused": false,
+            "partlyRefused": false,
+            "citedExpected": true,
+            "faqCitationCount": 0,
+            "verifiedFaqCitationCount": 0,
+            "interpCitationCount": 0,
+            "verifiedInterpCitationCount": 0
+          },
+          "format": {
+            "sectioned": false,
+            "hasConfirmSection": false,
+            "penaltyProvided": false,
+            "penaltyCited": false
+          }
+        },
+        {
+          "answer": "勞基法規定，雇主僱用勞工人數在三十人以上者，應就災害傷病補償及撫卹等事項訂立工作規則（勞基法第 70 條）。勞動部函釋認為，所稱「撫卹」係指非職業災害之一般災害撫卹；事業單位如未依規定將撫卹事項訂入工作規則，於工作規則送請主管機關核備時應通知補正（勞動部函釋 A）。",
+          "model": "gemini-3.5-flash-lite",
+          "inputTokens": 2610,
+          "outputTokens": 115,
+          "reasoningTokens": 0,
+          "question": "事業單位訂立工作規則之撫卹事項疑義?",
+          "type": "official",
+          "expected": [
+            "勞動基準法:70"
+          ],
+          "kind": "llm",
+          "retrievedKeys": [
+            "勞動基準法:70",
+            "勞動基準法施行細則:33",
+            "勞動基準法施行細則:38",
+            "勞動基準法施行細則:37",
+            "勞動基準法施行細則:40",
+            "勞動基準法施行細則:16",
+            "勞工請假規則:3",
+            "勞動基準法:71"
+          ],
+          "faqLabels": [
+            "A",
+            "B"
+          ],
+          "faqIds": [
+            "7308",
+            "7306"
+          ],
+          "interpLabels": [
+            "A",
+            "B"
+          ],
+          "interpIds": [
+            "1991-12-12:32323",
+            "1985-08-27:337567"
+          ],
+          "penaltyKeys": [],
+          "score": {
+            "citationCount": 1,
+            "verifiedCitationCount": 1,
+            "refused": false,
+            "partlyRefused": false,
+            "citedExpected": true,
+            "faqCitationCount": 0,
+            "verifiedFaqCitationCount": 0,
+            "interpCitationCount": 1,
+            "verifiedInterpCitationCount": 1
+          },
+          "format": {
+            "sectioned": false,
+            "hasConfirmSection": false,
+            "penaltyProvided": false,
+            "penaltyCited": false
+          }
+        },
+        {
+          "answer": "雇主僱用勞工人數在三十人以上者，應訂立工作規則，其內容應包括災害傷病補償及撫卹事項（勞基法第 70 條）。勞動部函釋認為，工作規則所稱的「撫卹」是指非職業災害之一般災害撫卹（勞動部函釋 A）。",
+          "model": "gemini-3.5-flash-lite",
+          "inputTokens": 2708,
+          "outputTokens": 82,
+          "reasoningTokens": 0,
+          "question": "公司工作規則可以寫員工過世的撫卹規定嗎？",
+          "type": "colloquial",
+          "expected": [
+            "勞動基準法:70"
+          ],
+          "kind": "llm",
+          "retrievedKeys": [
+            "勞動基準法施行細則:33",
+            "勞動基準法:70",
+            "勞工請假規則:3",
+            "勞動基準法施行細則:16",
+            "勞動基準法施行細則:38",
+            "勞動基準法施行細則:37",
+            "勞動基準法施行細則:40",
+            "勞工保險條例:62"
+          ],
+          "faqLabels": [
+            "A",
+            "B"
+          ],
+          "faqIds": [
+            "7308",
+            "7290"
+          ],
+          "interpLabels": [
+            "A",
+            "B"
+          ],
+          "interpIds": [
+            "1991-12-12:32323",
+            "1994-01-04:80275"
+          ],
+          "penaltyKeys": [],
+          "score": {
+            "citationCount": 1,
+            "verifiedCitationCount": 1,
+            "refused": false,
+            "partlyRefused": false,
+            "citedExpected": true,
+            "faqCitationCount": 0,
+            "verifiedFaqCitationCount": 0,
+            "interpCitationCount": 1,
+            "verifiedInterpCitationCount": 1
+          },
+          "format": {
+            "sectioned": false,
+            "hasConfirmSection": false,
+            "penaltyProvided": false,
+            "penaltyCited": false
+          }
+        },
+        {
+          "answer": "勞動部函釋認為，勞工於職業災害醫療期間，勞工因執行職務致心神喪失或身體殘廢不堪勝任工作者，仍應符合職業災害勞工保護法第 23 條第 2 款規定，經治療終止後，經公立醫療機構認定心神喪失或身體殘廢不堪勝任工作，雇主始得終止勞動契約，尚不得逕依勞基法第 54 條第 1 項規定強制該勞工退休（勞動部函釋 A）。",
+          "model": "gemini-3.5-flash-lite",
+          "inputTokens": 4024,
+          "outputTokens": 123,
+          "reasoningTokens": 0,
+          "question": "勞工於職業災害醫療期間，事業單位不得依勞動基準法第54條第1項規定予以強制退休?",
+          "type": "official",
+          "expected": [
+            "勞工職業災害保險及保護法:84",
+            "勞動基準法:54"
+          ],
+          "kind": "llm",
+          "retrievedKeys": [
+            "勞動基準法:54",
+            "勞工職業災害保險及保護法:84",
+            "勞工職業災害保險及保護法:86",
+            "勞工職業災害保險及保護法:85",
+            "勞動基準法:53",
+            "勞工職業災害保險及保護法:77",
+            "勞動基準法:55",
+            "勞工職業災害保險及保護法:48"
+          ],
+          "faqLabels": [
+            "A",
+            "B"
+          ],
+          "faqIds": [
+            "7331",
+            "7271"
+          ],
+          "interpLabels": [
+            "A",
+            "B"
+          ],
+          "interpIds": [
+            "2015-01-13:1030136648",
+            "2000-04-25:0015888"
+          ],
+          "penaltyKeys": [],
+          "score": {
+            "citationCount": 2,
+            "verifiedCitationCount": 1,
+            "refused": false,
+            "partlyRefused": false,
+            "citedExpected": true,
+            "faqCitationCount": 0,
+            "verifiedFaqCitationCount": 0,
+            "interpCitationCount": 1,
+            "verifiedInterpCitationCount": 1
+          },
+          "format": {
+            "sectioned": false,
+            "hasConfirmSection": false,
+            "penaltyProvided": false,
+            "penaltyCited": false
+          }
+        },
+        {
+          "answer": "勞工於職業災害醫療期間，雇主不得逕依強制退休規定將勞工強制退休（勞動部函釋 B）。\n\n勞動部函釋認為，勞工因執行職務致心神喪失或身體殘廢不堪勝任工作者，仍應符合經醫療終止後，由醫院評鑑合格醫院認定身心障礙不堪勝任工作之規定，雇主始得終止勞動契約，不得在職業災害醫療期間直接強制勞工退休（勞動部函釋 B）。",
+          "model": "gemini-3.5-flash-lite",
+          "inputTokens": 3044,
+          "outputTokens": 114,
+          "reasoningTokens": 0,
+          "question": "我因為職災還在治療，公司可以叫我強制退休嗎？",
+          "type": "colloquial",
+          "expected": [
+            "勞工職業災害保險及保護法:84",
+            "勞動基準法:54"
+          ],
+          "kind": "llm",
+          "retrievedKeys": [
+            "勞動基準法:54",
+            "勞工職業災害保險及保護法:84",
+            "勞工請假規則:6",
+            "勞動基準法:53",
+            "勞工職業災害保險及保護法:48",
+            "勞工職業災害保險及保護法:85",
+            "勞工職業災害保險及保護法:88",
+            "勞工職業災害保險及保護法:77"
+          ],
+          "faqLabels": [
+            "A",
+            "B"
+          ],
+          "faqIds": [
+            "7336",
+            "7331"
+          ],
+          "interpLabels": [
+            "A",
+            "B"
+          ],
+          "interpIds": [
+            "1990-03-16:05747",
+            "2015-01-13:1030136648"
+          ],
+          "penaltyKeys": [],
+          "score": {
+            "citationCount": 0,
+            "verifiedCitationCount": 0,
+            "refused": false,
+            "partlyRefused": false,
+            "citedExpected": false,
+            "faqCitationCount": 0,
+            "verifiedFaqCitationCount": 0,
+            "interpCitationCount": 2,
+            "verifiedInterpCitationCount": 2
+          },
+          "format": {
+            "sectioned": false,
+            "hasConfirmSection": false,
+            "penaltyProvided": false,
+            "penaltyCited": false
+          }
+        },
+        {
+          "answer": "依現有條文查不到。",
+          "model": "gemini-3.8-flash",
+          "inputTokens": 5114,
+          "outputTokens": 8,
+          "reasoningTokens": 0,
+          "question": "有關雇主發給勞工因年度終結未休之特別休假工資，應否計入工資範疇計算提繳勞退新制退休金？",
+          "type": "official",
+          "expected": [
+            "勞工退休金條例:14",
+            "勞動基準法:2",
+            "勞動基準法:38"
+          ],
+          "kind": "llm",
+          "retrievedKeys": [
+            "勞動基準法施行細則:24-1",
+            "勞動基準法:38",
+            "勞工退休金條例:15",
+            "勞動基準法施行細則:24",
+            "勞工退休金條例:16",
+            "勞工退休金條例:20",
+            "勞動基準法施行細則:29-1",
+            "勞工退休金條例:30",
+            "勞動基準法:79",
+            "勞工退休金條例:52"
+          ],
+          "faqLabels": [
+            "A",
+            "B"
+          ],
+          "faqIds": [
+            "7171",
+            "7358"
+          ],
+          "interpLabels": [
+            "A",
+            "B"
+          ],
+          "interpIds": [
+            "1987-04-03:486544",
+            "2017-03-03:1060047055"
+          ],
+          "penaltyKeys": [
+            "勞動基準法:79",
+            "勞工退休金條例:52"
+          ],
+          "score": {
+            "citationCount": 0,
+            "verifiedCitationCount": 0,
+            "refused": true,
+            "partlyRefused": false,
+            "citedExpected": false,
+            "faqCitationCount": 0,
+            "verifiedFaqCitationCount": 0,
+            "interpCitationCount": 0,
+            "verifiedInterpCitationCount": 0
+          },
+          "format": {
+            "sectioned": false,
+            "hasConfirmSection": false,
+            "penaltyProvided": true,
+            "penaltyCited": false
+          }
+        },
+        {
+          "answer": "依現有條文查不到。",
+          "model": "gemini-3.5-flash-lite",
+          "inputTokens": 4344,
+          "outputTokens": 8,
+          "reasoningTokens": 0,
+          "question": "特休沒休完換成的錢，要算進勞退提繳的工資嗎？",
+          "type": "colloquial",
+          "expected": [
+            "勞工退休金條例:14",
+            "勞動基準法:2",
+            "勞動基準法:38"
+          ],
+          "kind": "llm",
+          "retrievedKeys": [
+            "勞動基準法施行細則:24-1",
+            "勞動基準法:38",
+            "勞工退休金條例:30",
+            "勞工退休金條例:16",
+            "勞工退休金條例:15",
+            "勞工退休金條例:31",
+            "勞動基準法:26",
+            "勞工退休金條例:20"
+          ],
+          "faqLabels": [
+            "A",
+            "B"
+          ],
+          "faqIds": [
+            "7171",
+            "7358"
+          ],
+          "interpLabels": [
+            "A",
+            "B"
+          ],
+          "interpIds": [
+            "1987-04-03:486544",
+            "2020-11-13:1090130982"
+          ],
+          "penaltyKeys": [],
+          "score": {
+            "citationCount": 0,
+            "verifiedCitationCount": 0,
+            "refused": true,
+            "partlyRefused": false,
+            "citedExpected": false,
+            "faqCitationCount": 0,
+            "verifiedFaqCitationCount": 0,
+            "interpCitationCount": 0,
+            "verifiedInterpCitationCount": 0
+          },
+          "format": {
+            "sectioned": false,
+            "hasConfirmSection": false,
+            "penaltyProvided": false,
+            "penaltyCited": false
+          }
+        },
+        {
+          "answer": "雇主應採取適當之措施防治性騷擾之發生，並依僱用人數規定訂定申訴管道或性騷擾防治措施、申訴及懲戒規範，並在工作場所公開揭示（性別平等工作法第 13 條）。雇主接獲被害人申訴時，應通知地方主管機關；調查認定屬性騷擾之案件，也應將處理結果通知地方主管機關（性別平等工作法第 13 條）。雇主知悉性騷擾情形時，應採取立即有效之糾正及補救措施（性別平等工作法第 13 條）。",
+          "model": "gemini-3.5-flash-lite",
+          "inputTokens": 3702,
+          "outputTokens": 143,
+          "reasoningTokens": 0,
+          "question": "為防治工作場所性騷擾，雇主應做哪些事？",
+          "type": "official",
+          "expected": [
+            "性別平等工作法:13",
+            "性別平等工作法:32-1"
+          ],
+          "kind": "llm",
+          "retrievedKeys": [
+            "性別平等工作法:13",
+            "性別平等工作法:12",
+            "性別平等工作法:1",
+            "性別平等工作法:13-1",
+            "性別平等工作法:27",
+            "性別平等工作法:32",
+            "性別平等工作法:32-2",
+            "性別平等工作法:6-1"
+          ],
+          "faqLabels": [
+            "A",
+            "B"
+          ],
+          "faqIds": [
+            "88008",
+            "88013"
+          ],
+          "interpLabels": [],
+          "interpIds": [],
+          "penaltyKeys": [],
+          "score": {
+            "citationCount": 3,
+            "verifiedCitationCount": 3,
+            "refused": false,
+            "partlyRefused": false,
+            "citedExpected": true,
+            "faqCitationCount": 0,
+            "verifiedFaqCitationCount": 0,
+            "interpCitationCount": 0,
+            "verifiedInterpCitationCount": 0
+          },
+          "format": {
+            "sectioned": false,
+            "hasConfirmSection": false,
+            "penaltyProvided": false,
+            "penaltyCited": false
+          }
+        },
+        {
+          "answer": "雇主應採取適當之措施防治性騷擾之發生，並依僱用人數辦理下列事項：\n一、僱用受僱者十人以上未達三十人者，應訂定申訴管道，並在工作場所公開揭示（性別平等工作法第 13 條）。\n二、僱用受僱者三十人以上者，應訂定性騷擾防治措施、申訴及懲戒規範，並在工作場所公開揭示（性別平等工作法第 13 條）。防治措施內容應包含性騷擾樣態、防治原則、教育訓練、申訴管道、申訴調查程序、應設申訴處理單位之基準與其組成、懲戒處理及其他相關措施（性別平等工作法第 13 條）。",
+          "model": "gemini-3.5-flash-lite",
+          "inputTokens": 3675,
+          "outputTokens": 176,
+          "reasoningTokens": 0,
+          "question": "為了防止職場性騷擾，公司要做哪些事？",
+          "type": "colloquial",
+          "expected": [
+            "性別平等工作法:13",
+            "性別平等工作法:32-1"
+          ],
+          "kind": "llm",
+          "retrievedKeys": [
+            "性別平等工作法:13",
+            "性別平等工作法:13-1",
+            "性別平等工作法:27",
+            "性別平等工作法:12",
+            "性別平等工作法:36",
+            "性別平等工作法:1",
+            "性別平等工作法:9",
+            "性別平等工作法:32"
+          ],
+          "faqLabels": [
+            "A",
+            "B"
+          ],
+          "faqIds": [
+            "88008",
+            "88523"
+          ],
+          "interpLabels": [],
+          "interpIds": [],
+          "penaltyKeys": [],
+          "score": {
+            "citationCount": 3,
+            "verifiedCitationCount": 3,
+            "refused": false,
+            "partlyRefused": false,
+            "citedExpected": true,
+            "faqCitationCount": 0,
+            "verifiedFaqCitationCount": 0,
+            "interpCitationCount": 0,
+            "verifiedInterpCitationCount": 0
+          },
+          "format": {
+            "sectioned": false,
+            "hasConfirmSection": false,
+            "penaltyProvided": false,
+            "penaltyCited": false
+          }
+        },
+        {
+          "answer": "依現有條文查不到",
+          "model": "gemini-3.5-flash-lite",
+          "inputTokens": 2278,
+          "outputTokens": 7,
+          "reasoningTokens": 0,
+          "question": "禁止就業歧視適用範圍的保護對象為何?",
+          "type": "unanswerable",
+          "expected": [],
+          "kind": "llm",
+          "retrievedKeys": [
+            "性別平等工作法:7",
+            "性別平等工作法:9",
+            "性別平等工作法:2",
+            "性別平等工作法:10",
+            "性別平等工作法:1",
+            "性別平等工作法:36",
+            "性別平等工作法:8",
+            "性別平等工作法:6-1"
+          ],
+          "faqLabels": [
+            "A",
+            "B"
+          ],
+          "faqIds": [
+            "7394",
+            "7378"
+          ],
+          "interpLabels": [],
+          "interpIds": [],
+          "penaltyKeys": [],
+          "score": {
+            "citationCount": 0,
+            "verifiedCitationCount": 0,
+            "refused": true,
+            "partlyRefused": false,
+            "citedExpected": false,
+            "faqCitationCount": 0,
+            "verifiedFaqCitationCount": 0,
+            "interpCitationCount": 0,
+            "verifiedInterpCitationCount": 0
+          },
+          "format": {
+            "sectioned": false,
+            "hasConfirmSection": false,
+            "penaltyProvided": false,
+            "penaltyCited": false
+          }
+        },
+        {
+          "answer": "依現有條文查不到",
+          "model": "gemini-3.5-flash-lite",
+          "inputTokens": 2908,
+          "outputTokens": 7,
+          "reasoningTokens": 0,
+          "question": "職業病種類表",
+          "type": "unanswerable",
+          "expected": [],
+          "kind": "llm",
+          "retrievedKeys": [
+            "勞工職業災害保險及保護法:73",
+            "勞工職業災害保險及保護法:78",
+            "勞工職業災害保險及保護法:75",
+            "勞工保險條例:42-1",
+            "勞工職業災害保險及保護法:63",
+            "勞工職業災害保險及保護法:74",
+            "勞工職業災害保險及保護法:76",
+            "勞工職業災害保險及保護法:27"
+          ],
+          "faqLabels": [],
+          "faqIds": [],
+          "interpLabels": [],
+          "interpIds": [],
+          "penaltyKeys": [],
+          "score": {
+            "citationCount": 0,
+            "verifiedCitationCount": 0,
+            "refused": true,
+            "partlyRefused": false,
+            "citedExpected": false,
+            "faqCitationCount": 0,
+            "verifiedFaqCitationCount": 0,
+            "interpCitationCount": 0,
+            "verifiedInterpCitationCount": 0
+          },
+          "format": {
+            "sectioned": false,
+            "hasConfirmSection": false,
+            "penaltyProvided": false,
+            "penaltyCited": false
+          }
+        },
+        {
+          "answer": "針對您詢問的三個問題，依現有法規及函釋說明如下：\n\n1. 離職當年畸零月數是否按比例計給特別休假：\n勞工在同一雇主或事業單位，繼續工作滿一定期間者，即取得特別休假權利（勞基法第 38 條）。勞工每繼續工作滿一定期間後即享有法定日數，不因年度中終止勞動契約而影響其權益（勞動部函釋 B）。若採曆年制等方式給假，勞動契約終止時，雇主應依勞工到職日（週年制）計算給予實際工作年資之特別休假日數，未休之日數應發給工資（勞基法第 38 條）（勞動部問答 A）。至於離職當年度未做滿整年的畸零月數是否須依比例再額外折算給假，依現有條文查不到。違反特別休假或未發給未休日數工資之規定，處新臺幣二萬元以上一百萬元以下罰鍰（勞基法第 79 條）。\n\n2. 留職停薪期間年資與特別休假之計算：\n勞工因普通傷病假逾期經事假或特休抵充後未痊癒者，得予留職停薪（勞工請假規則第 5 條）。勞工因故留職停薪，其留職停薪前後之工作年資應合併計算（勞動部函釋 A）。復職當年度之特別休假，依合併後之工作年資及法定日數規定計給（勞動部函釋 A）。\n\n3. 滿一年的 7 天特別休假是否包含滿半年的 3 天：\n依現有條文查不到。\n\n要確認的事：\n- 勞工在同一雇主或事業單位的繼續工作年資，是否已達法定各階段之給假期間（勞基法第 38 條）。\n- 普通傷病假申請留職停薪，期間是否在一年上限之內（勞工請假規則第 5 條）。",
+          "model": "gemini-3.8-flash",
+          "inputTokens": 4326,
+          "outputTokens": 484,
+          "reasoningTokens": 0,
+          "question": "勞工離職當年畸零月數是否須依比例計給特別休假，又留職停薪應如何計算?另如滿一年有7天特別休假是否包含滿半年的3天?",
+          "type": "official",
+          "expected": [
+            "勞動基準法:38",
+            "勞動基準法施行細則:5"
+          ],
+          "kind": "llm",
+          "retrievedKeys": [
+            "勞動基準法:38",
+            "勞動基準法施行細則:24",
+            "勞動基準法施行細則:24-1",
+            "勞工請假規則:5",
+            "勞動基準法施行細則:2",
+            "勞工請假規則:12",
+            "勞動基準法施行細則:24-3",
+            "勞工請假規則:7",
+            "勞動基準法:79"
+          ],
+          "faqLabels": [
+            "A",
+            "B",
+            "C"
+          ],
+          "faqIds": [
+            "81173",
+            "81202",
+            "7215"
+          ],
+          "interpLabels": [
+            "A",
+            "B"
+          ],
+          "interpIds": [
+            "2003-01-15:0920002588",
+            "1994-01-15:01664"
+          ],
+          "penaltyKeys": [
+            "勞動基準法:79"
+          ],
+          "score": {
+            "citationCount": 6,
+            "verifiedCitationCount": 6,
+            "refused": false,
+            "partlyRefused": true,
+            "citedExpected": true,
+            "faqCitationCount": 1,
+            "verifiedFaqCitationCount": 1,
+            "interpCitationCount": 3,
+            "verifiedInterpCitationCount": 3
+          },
+          "format": {
+            "sectioned": true,
+            "hasConfirmSection": true,
+            "penaltyProvided": true,
+            "penaltyCited": true
+          }
+        },
+        {
+          "answer": "勞工離職時，特別休假不因年度中終止勞動契約而影響權益，雇主應依到職日計算給予實際工作年資的特別休假日數（（勞動部問答 A）、（勞動部函釋 B））。\n\n勞工因故留職停薪期間，其前後的工作年資應合併計算，復職當年度的特別休假，依工作年資及相關規定計給（（勞動部函釋 A））。",
+          "model": "gemini-3.5-flash-lite",
+          "inputTokens": 4031,
+          "outputTokens": 108,
+          "reasoningTokens": 0,
+          "question": "離職那一年不滿一年的月份，特休要照比例給嗎？留職停薪的期間怎麼算？",
+          "type": "colloquial",
+          "expected": [
+            "勞動基準法:38",
+            "勞動基準法施行細則:5"
+          ],
+          "kind": "llm",
+          "retrievedKeys": [
+            "勞動基準法:38",
+            "勞工請假規則:5",
+            "勞動基準法施行細則:24",
+            "勞動基準法施行細則:24-1",
+            "勞動基準法施行細則:2",
+            "勞工請假規則:9-1",
+            "勞工請假規則:7",
+            "勞動基準法:17"
+          ],
+          "faqLabels": [
+            "A",
+            "B",
+            "C"
+          ],
+          "faqIds": [
+            "81173",
+            "7370",
+            "86396"
+          ],
+          "interpLabels": [
+            "A",
+            "B"
+          ],
+          "interpIds": [
+            "2003-01-15:0920002588",
+            "1994-01-15:01664"
+          ],
+          "penaltyKeys": [],
+          "score": {
+            "citationCount": 0,
+            "verifiedCitationCount": 0,
+            "refused": false,
+            "partlyRefused": false,
+            "citedExpected": false,
+            "faqCitationCount": 1,
+            "verifiedFaqCitationCount": 1,
+            "interpCitationCount": 2,
+            "verifiedInterpCitationCount": 2
+          },
+          "format": {
+            "sectioned": false,
+            "hasConfirmSection": false,
+            "penaltyProvided": false,
+            "penaltyCited": false
+          }
+        },
+        {
+          "answer": "針對您詢問的各項問題，依規定說明如下：\n\n1. 規定特別休假要事先提出不能臨時請：\n特別休假期日由勞工排定，雇主基於企業經營上急迫需求或勞工因個人因素，得與他方協商調整（勞基法第 38 條）。雖然勞工請假原則上應於事前辦理，但遇急病或緊急事故得委託他人代辦（勞工請假規則第 10 條）。至於雇主能否硬性規定特休一律不得臨時請，依現有條文查不到。違反特別休假排定規定，處新臺幣二萬元以上一百萬元以下罰鍰（勞基法第 79 條）。\n\n2. 要求預排全年特休：\n特別休假期日由勞工排定（勞基法第 38 條）。雇主應於勞工符合條件時告知排定特休（勞基法第 38 條）。勞動部函釋認為，雇主可提醒或促請勞工排定休假，但不得限制勞工僅得一次預為排定或排定於特定期日（勞動部函釋 A）。違反上述特別休假排定規定，處新臺幣二萬元以上一百萬元以下罰鍰（勞基法第 79 條）。\n\n3. 未經同意將事假或病假改為特別休假：\n特別休假期日應由勞工排定（勞基法第 38 條）。勞動部函釋僅提到勞工全年請事假超過十四日之部分得以特別休假抵充，並未允許雇主未經同意逕自將事病假改為特休（勞動部函釋 B）。雇主未經同意逕自排定特休，違反由勞工排定之規定，處新臺幣二萬元以上一百萬元以下罰鍰（勞基法第 79 條）。\n\n要確認的事：\n勞工在同一雇主或事業單位需繼續工作滿一定期間（如六個月以上），始取得法定特別休假權利（勞基法第 38 條）。",
+          "model": "gemini-3.8-flash",
+          "inputTokens": 4384,
+          "outputTokens": 485,
+          "reasoningTokens": 0,
+          "question": "雇主是否可以規定特別休假要事先提出不能臨時請、要求預排全年特休，或未經同意將事（病）假改為特別休假？",
+          "type": "official",
+          "expected": [
+            "勞動基準法施行細則:7",
+            "勞動基準法:38"
+          ],
+          "kind": "llm",
+          "retrievedKeys": [
+            "勞動基準法:38",
+            "勞動基準法施行細則:24",
+            "勞工請假規則:7",
+            "勞工請假規則:9-1",
+            "勞工請假規則:10",
+            "勞動基準法施行細則:24-1",
+            "勞動基準法:39",
+            "勞工請假規則:4",
+            "勞動基準法:79"
+          ],
+          "faqLabels": [
+            "A",
+            "B"
+          ],
+          "faqIds": [
+            "7215",
+            "81173"
+          ],
+          "interpLabels": [
+            "A",
+            "B"
+          ],
+          "interpIds": [
+            "2017-03-03:1060047055",
+            "1985-05-13:315047"
+          ],
+          "penaltyKeys": [
+            "勞動基準法:79"
+          ],
+          "score": {
+            "citationCount": 9,
+            "verifiedCitationCount": 9,
+            "refused": false,
+            "partlyRefused": true,
+            "citedExpected": true,
+            "faqCitationCount": 0,
+            "verifiedFaqCitationCount": 0,
+            "interpCitationCount": 2,
+            "verifiedInterpCitationCount": 2
+          },
+          "format": {
+            "sectioned": true,
+            "hasConfirmSection": true,
+            "penaltyProvided": true,
+            "penaltyCited": true
+          }
+        },
+        {
+          "answer": "雇主應於終止勞動契約後三十日內發給資遣費（勞基法第 17 條、勞退條例第 12 條）。不適用勞動基準法之勞工依相關規定終止勞動契約者，雇主也應於終止勞動契約後三十日內發給離職金（災保法第 86 條）。依現有條文查不到資遣費可以分期給付的規定。",
+          "model": "gemini-3.5-flash-lite",
+          "inputTokens": 3117,
+          "outputTokens": 105,
+          "reasoningTokens": 0,
+          "question": "資遣費給付期限為何？是否可以分期給付？",
+          "type": "official",
+          "expected": [
+            "勞動基準法:78",
+            "勞工退休金條例:45-1"
+          ],
+          "kind": "llm",
+          "retrievedKeys": [
+            "勞動基準法:17",
+            "勞工職業災害保險及保護法:86",
+            "勞動基準法施行細則:29",
+            "勞工退休金條例:12",
+            "勞動基準法施行細則:33",
+            "勞工職業災害保險及保護法:93",
+            "勞動基準法施行細則:9",
+            "勞動基準法施行細則:15"
+          ],
+          "faqLabels": [
+            "A",
+            "B",
+            "C"
+          ],
+          "faqIds": [
+            "86555",
+            "86567",
+            "86552"
+          ],
+          "interpLabels": [
+            "A",
+            "B"
+          ],
+          "interpIds": [
+            "1995-09-27:134376",
+            "1985-04-26:306914"
+          ],
+          "penaltyKeys": [
+            "勞工職業災害保險及保護法:93"
+          ],
+          "score": {
+            "citationCount": 3,
+            "verifiedCitationCount": 3,
+            "refused": false,
+            "partlyRefused": true,
+            "citedExpected": false,
+            "faqCitationCount": 0,
+            "verifiedFaqCitationCount": 0,
+            "interpCitationCount": 0,
+            "verifiedInterpCitationCount": 0
+          },
+          "format": {
+            "sectioned": false,
+            "hasConfirmSection": false,
+            "penaltyProvided": true,
+            "penaltyCited": false
+          }
+        },
+        {
+          "answer": "雇主應於終止勞動契約後三十日內發給資遣費（勞基法第 17 條、勞工退休金條例第 12 條）。至於分期付款，僅限於雇主依法提撥之退休準備金不敷支付或事業之經營或財務確有困難時，雇主得報經主管機關核定分期給付勞工退休金（勞基法施行細則第 29 條）。",
+          "model": "gemini-3.5-flash-lite",
+          "inputTokens": 3386,
+          "outputTokens": 103,
+          "reasoningTokens": 0,
+          "question": "公司要在多久內給資遣費？可以分期付嗎？",
+          "type": "colloquial",
+          "expected": [
+            "勞動基準法:78",
+            "勞工退休金條例:45-1"
+          ],
+          "kind": "llm",
+          "retrievedKeys": [
+            "勞動基準法:17",
+            "勞工職業災害保險及保護法:86",
+            "勞工退休金條例:12",
+            "勞動基準法施行細則:9",
+            "勞動基準法施行細則:33",
+            "勞工職業災害保險及保護法:93",
+            "勞動基準法施行細則:29",
+            "勞動基準法:23"
+          ],
+          "faqLabels": [
+            "A",
+            "B",
+            "C"
+          ],
+          "faqIds": [
+            "86555",
+            "86567",
+            "86396"
+          ],
+          "interpLabels": [
+            "A",
+            "B"
+          ],
+          "interpIds": [
+            "1995-09-27:134376",
+            "2012-09-12:1010132306"
+          ],
+          "penaltyKeys": [
+            "勞工職業災害保險及保護法:93"
+          ],
+          "score": {
+            "citationCount": 3,
+            "verifiedCitationCount": 3,
+            "refused": false,
+            "partlyRefused": false,
+            "citedExpected": false,
+            "faqCitationCount": 0,
+            "verifiedFaqCitationCount": 0,
+            "interpCitationCount": 0,
+            "verifiedInterpCitationCount": 0
+          },
+          "format": {
+            "sectioned": false,
+            "hasConfirmSection": false,
+            "penaltyProvided": true,
+            "penaltyCited": false
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -106,8 +106,8 @@
   },
   {
     "q": "勞動部函釋對於加班費有什麼解釋",
-    "expected": [],
-    "type": "unanswerable",
+    "expected": ["勞動基準法:24"],
+    "type": "term",
     "answerEval": true,
     "source": "self"
   },
@@ -313,7 +313,8 @@
     "q": "外籍移工可以轉換雇主嗎",
     "expected": [],
     "type": "unanswerable",
-    "source": "self"
+    "source": "self",
+    "answerEval": true
   },
   {
     "q": "勞退新制自提 6% 怎麼申請",
@@ -325,7 +326,8 @@
     "q": "推薦好吃的拉麵",
     "expected": [],
     "type": "unanswerable",
-    "source": "self"
+    "source": "self",
+    "answerEval": true
   },
   {
     "q": "現在的基本工資是多少",
@@ -2202,8 +2204,7 @@
     "molId": "7352",
     "molCategory": "勞工退休準備金按月、足額提撥及動支",
     "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2302/86595/7352/post",
-    "molUpdated": "2026-06-23",
-    "answerEval": true
+    "molUpdated": "2026-06-23"
   },
   {
     "q": "事業單位勞工退休準備金監督委員會委員資格為何？",
@@ -2213,8 +2214,7 @@
     "molId": "7353",
     "molCategory": "勞工退休準備金監督委員會",
     "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2302/2314/7353/post",
-    "molUpdated": "2021-10-20",
-    "answerEval": true
+    "molUpdated": "2021-10-20"
   },
   {
     "q": "關係企業各公司仍應分別成立退休準備金監督委員會?",
@@ -3286,5 +3286,196 @@
     "molCategory": "性騷擾防治",
     "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2322/88520/post",
     "molUpdated": "2026-04-15"
+  },
+  {
+    "q": "員工不來上班要怎麼做",
+    "expected": ["勞動基準法:12"],
+    "type": "colloquial",
+    "answerEval": true,
+    "source": "self",
+    "perspective": "employer"
+  },
+  {
+    "q": "老闆不讓我下班怎麼辦",
+    "expected": ["勞動基準法:42"],
+    "type": "colloquial",
+    "answerEval": true,
+    "source": "self"
+  },
+  {
+    "q": "員工試用期表現不好可以直接辭退嗎",
+    "expected": ["勞動基準法:11", "勞動基準法:16", "勞動基準法:17"],
+    "type": "colloquial",
+    "answerEval": true,
+    "source": "self",
+    "perspective": "employer"
+  },
+  {
+    "q": "我想資遣員工要提前多久通知",
+    "expected": ["勞動基準法:16"],
+    "type": "colloquial",
+    "answerEval": true,
+    "source": "self",
+    "perspective": "employer"
+  },
+  {
+    "q": "資遣員工要付多少錢",
+    "expected": ["勞工退休金條例:12", "勞動基準法:17"],
+    "type": "colloquial",
+    "answerEval": true,
+    "source": "self",
+    "perspective": "employer"
+  },
+  {
+    "q": "員工偷公司東西可以馬上開除嗎",
+    "expected": ["勞動基準法:12"],
+    "type": "colloquial",
+    "answerEval": true,
+    "source": "self",
+    "perspective": "employer"
+  },
+  {
+    "q": "員工說要離職，要提前多久跟我講",
+    "expected": ["勞動基準法:15"],
+    "type": "colloquial",
+    "answerEval": true,
+    "source": "self",
+    "perspective": "employer"
+  },
+  {
+    "q": "我要叫員工加班要注意什麼",
+    "expected": ["勞動基準法:32", "勞動基準法:24"],
+    "type": "colloquial",
+    "answerEval": true,
+    "source": "self",
+    "perspective": "employer"
+  },
+  {
+    "q": "員工病假請太多可以扣全勤獎金嗎",
+    "expected": ["勞工請假規則:9"],
+    "type": "colloquial",
+    "answerEval": true,
+    "source": "self",
+    "perspective": "employer"
+  },
+  {
+    "q": "員工要請產假我可以不准嗎",
+    "expected": ["勞動基準法:50", "性別平等工作法:15"],
+    "type": "colloquial",
+    "answerEval": true,
+    "source": "self",
+    "perspective": "employer"
+  },
+  {
+    "q": "公司只有三個人要幫員工保勞保嗎",
+    "expected": ["勞工保險條例:6", "勞工保險條例:8"],
+    "type": "colloquial",
+    "answerEval": true,
+    "source": "self",
+    "perspective": "employer"
+  },
+  {
+    "q": "我每個月要幫員工提撥多少勞退",
+    "expected": ["勞工退休金條例:14"],
+    "type": "colloquial",
+    "answerEval": true,
+    "source": "self",
+    "perspective": "employer"
+  },
+  {
+    "q": "員工上班時受傷老闆要負什麼責任",
+    "expected": ["勞動基準法:59"],
+    "type": "colloquial",
+    "answerEval": true,
+    "source": "self",
+    "perspective": "employer"
+  },
+  {
+    "q": "可以要求員工簽競業禁止嗎",
+    "expected": ["勞動基準法:9-1"],
+    "type": "colloquial",
+    "answerEval": true,
+    "source": "self",
+    "perspective": "employer"
+  },
+  {
+    "q": "員工的出勤紀錄要保存多久",
+    "expected": ["勞動基準法:30"],
+    "type": "colloquial",
+    "answerEval": true,
+    "source": "self",
+    "perspective": "hr"
+  },
+  {
+    "q": "發薪水時要給員工薪資明細嗎",
+    "expected": ["勞動基準法:23"],
+    "type": "colloquial",
+    "answerEval": true,
+    "source": "self",
+    "perspective": "hr"
+  },
+  {
+    "q": "公司的工作規則一定要送勞工局嗎",
+    "expected": ["勞動基準法:70"],
+    "type": "colloquial",
+    "answerEval": true,
+    "source": "self",
+    "perspective": "hr"
+  },
+  {
+    "q": "員工年底特休沒休完，要怎麼處理",
+    "expected": ["勞動基準法:38", "勞動基準法施行細則:24-1"],
+    "type": "colloquial",
+    "answerEval": true,
+    "source": "self",
+    "perspective": "hr"
+  },
+  {
+    "q": "員工請病假可以要求他交診斷證明嗎",
+    "expected": ["勞工請假規則:10"],
+    "type": "colloquial",
+    "answerEval": true,
+    "source": "self",
+    "perspective": "hr"
+  },
+  {
+    "q": "員工申請育嬰留停，要符合什麼條件",
+    "expected": ["性別平等工作法:16"],
+    "type": "colloquial",
+    "answerEval": true,
+    "source": "self",
+    "perspective": "hr"
+  },
+  {
+    "q": "離職員工要我們開服務證明可以拒絕嗎",
+    "expected": ["勞動基準法:19"],
+    "type": "colloquial",
+    "answerEval": true,
+    "source": "self",
+    "perspective": "hr"
+  },
+  {
+    "q": "國定假日叫員工來上班，薪水怎麼算",
+    "expected": ["勞動基準法:39"],
+    "type": "colloquial",
+    "answerEval": true,
+    "source": "self",
+    "perspective": "hr"
+  },
+  {
+    "q": "公司營業稅要怎麼申報",
+    "expected": [],
+    "type": "unanswerable",
+    "answerEval": true,
+    "source": "self",
+    "perspective": "hr"
+  },
+  {
+    "q": "員工的所得稅扣繳憑單什麼時候要給",
+    "expected": [],
+    "type": "unanswerable",
+    "answerEval": true,
+    "source": "self",
+    "perspective": "hr"
   }
 ]

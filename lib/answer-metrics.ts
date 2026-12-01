@@ -1,5 +1,6 @@
 import { findCitations } from '@/lib/citations';
 import { findFaqCitations } from '@/lib/faq';
+import { findInterpCitations } from '@/lib/interp';
 import { NOT_FOUND_PHRASE } from '@/lib/prompt';
 
 /** 回答評測的一題（PLAN.md §6.1）。 */
@@ -12,6 +13,8 @@ export interface AnswerSample {
   answer: string;
   /** 這一輪送進 prompt 的勞動部問答代號（第 9 步）；沒有時省略 */
   faqLabels?: readonly string[];
+  /** 這一輪送進 prompt 的勞動部函釋代號（第 10 步）；沒有時省略 */
+  interpLabels?: readonly string[];
 }
 
 export interface AnswerScore {
@@ -26,11 +29,19 @@ export interface AnswerScore {
   /** 勞動部問答標註的數量與通過檢查的數量 */
   faqCitationCount: number;
   verifiedFaqCitationCount: number;
+  /** 勞動部函釋標註的數量與通過檢查的數量 */
+  interpCitationCount: number;
+  verifiedInterpCitationCount: number;
 }
 
 function countFaqCitations(sample: AnswerSample): Pick<AnswerScore, 'faqCitationCount' | 'verifiedFaqCitationCount'> {
   const citations = findFaqCitations(sample.answer, new Set(sample.faqLabels ?? []));
   return { faqCitationCount: citations.length, verifiedFaqCitationCount: citations.filter((citation) => citation.verified).length };
+}
+
+function countInterpCitations(sample: AnswerSample): Pick<AnswerScore, 'interpCitationCount' | 'verifiedInterpCitationCount'> {
+  const citations = findInterpCitations(sample.answer, new Set(sample.interpLabels ?? []));
+  return { interpCitationCount: citations.length, verifiedInterpCitationCount: citations.filter((citation) => citation.verified).length };
 }
 
 export function scoreAnswer(sample: AnswerSample): AnswerScore {
@@ -43,6 +54,7 @@ export function scoreAnswer(sample: AnswerSample): AnswerScore {
     partlyRefused: !sample.answer.trim().startsWith(NOT_FOUND_PHRASE) && sample.answer.includes(NOT_FOUND_PHRASE),
     citedExpected: sample.expected.some((key) => citedKeys.has(key)),
     ...countFaqCitations(sample),
+    ...countInterpCitations(sample),
   };
 }
 
@@ -62,6 +74,10 @@ export interface AnswerSummary {
   faqCitationAccuracy: number | null;
   /** 有送問答的題目中，回答引用了問答的比例 */
   faqCitedRate: number | null;
+  /** 勞動部函釋標註中，代號是這一輪送進去的比例；沒有任何函釋標註時為 null */
+  interpCitationAccuracy: number | null;
+  /** 有送函釋的題目中，回答引用了函釋的比例 */
+  interpCitedRate: number | null;
 }
 
 const ratio = (numerator: number, denominator: number) => (denominator === 0 ? null : numerator / denominator);
@@ -87,6 +103,14 @@ export function summarizeAnswers(samples: readonly AnswerSample[]): AnswerSummar
     faqCitedRate: ratio(
       scored.filter(({ sample, score }) => (sample.faqLabels?.length ?? 0) > 0 && score.verifiedFaqCitationCount > 0).length,
       scored.filter(({ sample }) => (sample.faqLabels?.length ?? 0) > 0).length,
+    ),
+    interpCitationAccuracy: ratio(
+      scored.reduce((sum, { score }) => sum + score.verifiedInterpCitationCount, 0),
+      scored.reduce((sum, { score }) => sum + score.interpCitationCount, 0),
+    ),
+    interpCitedRate: ratio(
+      scored.filter(({ sample, score }) => (sample.interpLabels?.length ?? 0) > 0 && score.verifiedInterpCitationCount > 0).length,
+      scored.filter(({ sample }) => (sample.interpLabels?.length ?? 0) > 0).length,
     ),
   };
 }
