@@ -106,11 +106,11 @@ function Delivered({ index, revealed, children }: { index: number; revealed: boo
   );
 }
 
-/** 回答旁的小鵲頭像 */
+/** 回答旁的小鵲頭像（手機寬度也顯示，縮小一點） */
 function AnswerAvatar() {
   return (
-    <span className="mt-1 hidden shrink-0 rounded-full bg-surface p-1 ring-1 ring-line sm:block">
-      <MagpieMark size={28} detailed={false} />
+    <span className="mt-1 shrink-0 rounded-full bg-surface p-1 ring-1 ring-line">
+      <MagpieMark size={28} detailed={false} className="size-6 sm:size-7" />
     </span>
   );
 }
@@ -132,7 +132,7 @@ function PendingAnswer({ articles = [], faqCount = 0, interpCount = 0 }: { artic
   const found = articles.length > 0;
   const extras = [faqCount > 0 && `勞動部問答 ${faqCount} 則`, interpCount > 0 && `函釋 ${interpCount} 則`].filter(Boolean).join('、');
   return (
-    <li className="flex items-start gap-3">
+    <li className="flex items-start gap-2 sm:gap-3">
       <AnswerAvatar />
       <div className="flex min-w-0 flex-1 flex-col gap-4 rounded-2xl rounded-tl-sm border border-line bg-surface px-4 py-4 sm:px-5">
         <p className="flex items-center gap-2 text-sm font-bold text-primary-strong">
@@ -195,7 +195,7 @@ function AssistantMessage({ message, streaming }: { message: ChatUIMessage; stre
   let deliverIndex = 0;
 
   return (
-    <li className="flex items-start gap-3">
+    <li className="flex items-start gap-2 sm:gap-3">
       <AnswerAvatar />
       <div className="flex min-w-0 flex-1 flex-col gap-4 rounded-2xl rounded-tl-sm border border-line bg-surface px-4 py-4 sm:px-5">
         {answer}
@@ -506,7 +506,7 @@ export function Chat({ popularQuestions }: { popularQuestions: readonly string[]
               }
             }}
             maxLength={MAX_QUESTION_LENGTH}
-            placeholder={busy ? '小鵲正在找條文…' : '例如：特休有幾天？或輸入「勞基法第 38 條」'}
+            placeholder={busy ? '小鵲正在找條文…' : '問小鵲：特休有幾天？'}
             className="min-w-0 flex-1 bg-transparent px-3 py-2 outline-none placeholder:text-muted/70"
           />
           <ScreenshotUpload
@@ -521,7 +521,7 @@ export function Chat({ popularQuestions }: { popularQuestions: readonly string[]
             送出
           </button>
         </div>
-        <p className="text-xs leading-5 text-muted">也可以按「截圖」上傳對話或公告的截圖，輸入框的文字會當作補充說明；上傳前請先遮住姓名、電話等個人資料。</p>
+        <p className="text-xs leading-5 text-muted">也可以直接輸入條號，例如「勞基法第 38 條」；或按「截圖」上傳對話或公告的截圖，輸入框的文字會當作補充說明；上傳前請先遮住姓名、電話等個人資料。</p>
       </form>
     </section>
   );

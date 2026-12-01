@@ -2,7 +2,7 @@
 
 /*
  * 小鵲配色（PLAN.md §8 第 11 步）：取自台灣藍鵲。
- * 藍鵲藍是主色、夜藍用在強調，嘴紅只用在條號標籤，眼黃只用在小鵲的眼睛（寫在 Magpie.tsx）。
+ * 藍鵲藍是主色、夜藍用在強調，淡藍（primary-tint）只用在手機版的頁首與首頁首屏，嘴紅只用在條號標籤，眼黃只用在小鵲的眼睛（寫在 Magpie.tsx）。
  */
 :root {
   --background: #f4f6f9;
@@ -12,6 +12,7 @@
   --line: #dce2eb;
   --primary: #2e63b8;
   --primary-strong: #1e3f78;
+  --primary-tint: #e3ecf8;
   --on-primary: #fff;
   --cite-bg: #fbe9e5;
   --cite-bg-hover: #f6d5cd;
@@ -27,6 +28,7 @@
     --line: #2a3445;
     --primary: #7fa6e3;
     --primary-strong: #a9c4ee;
+    --primary-tint: #18243a;
     --on-primary: #0f141c;
     --cite-bg: #4a1e17;
     --cite-bg-hover: #5e271e;
@@ -42,6 +44,7 @@
   --color-line: var(--line);
   --color-primary: var(--primary);
   --color-primary-strong: var(--primary-strong);
+  --color-primary-tint: var(--primary-tint);
   --color-on-primary: var(--on-primary);
   --color-cite: var(--cite-bg);
   --color-cite-hover: var(--cite-bg-hover);
