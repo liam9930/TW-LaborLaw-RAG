@@ -82,8 +82,10 @@ describe('buildMolQuestions', () => {
       [
         entry('1', '2290', '依勞動基準法第24條加給。'),
         entry('2', '2290', '依就業服務法第5條。'),
-        entry('3', '2320', '請向主管機關申訴。'),
+        entry('3', '2324', '請向主管機關申訴。'),
         entry('4', '2290', '依函釋辦理。'),
+        // 性別平等工作法已收錄：沒寫條號時和其他類一樣不列入，不當作刻意查不到
+        entry('5', '2320', '雇主應給予陪產檢及陪產假七日。'),
         entry('7086', '2286', '勞動基準法第24條、第38條。'),
       ],
       { '1': '加班費怎麼算？' },
@@ -98,6 +100,7 @@ describe('buildMolQuestions', () => {
     expect(result.questions[0]).toMatchObject({ source: 'mol', molCategory: '工資', sourceUrl: 'https://www.mol.gov.tw/1607/28690/2282/2284/2290/1/post', molUpdated: '2021-10-20' });
     expect(result.excluded).toEqual([
       { id: '4', reason: 'uncited' },
+      { id: '5', reason: 'uncited' },
       { id: '7086', reason: 'omnibus' },
     ]);
   });

@@ -2319,16 +2319,6 @@
     "molUpdated": "2023-08-31"
   },
   {
-    "q": "雇主違反性別平等工作規定時，受僱者及求職者應如何申訴？",
-    "expected": [],
-    "type": "unanswerable",
-    "source": "mol",
-    "molId": "7363",
-    "molCategory": "性別平等工作",
-    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2320/7363/post",
-    "molUpdated": "2026-04-14"
-  },
-  {
     "q": "雇主若不依性別平等工作法給假，勞工是否不受保障？",
     "expected": ["性別平等工作法:21"],
     "type": "official",
@@ -2369,16 +2359,6 @@
     "molUpdated": "2026-04-15"
   },
   {
-    "q": "性別平等工作法有關家庭照顧假之規定為何？",
-    "expected": [],
-    "type": "unanswerable",
-    "source": "mol",
-    "molId": "7366",
-    "molCategory": "性別平等工作",
-    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2320/7366/post",
-    "molUpdated": "2026-07-30"
-  },
-  {
     "q": "有關育兒減少工時或調整工作時間之規定為何？",
     "expected": ["性別平等工作法:19"],
     "type": "official",
@@ -2396,36 +2376,6 @@
     "molId": "7367",
     "molCategory": "性別平等工作",
     "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2320/7367/post",
-    "molUpdated": "2023-08-31"
-  },
-  {
-    "q": "性別平等工作法有關哺乳時間之規定為何？",
-    "expected": [],
-    "type": "unanswerable",
-    "source": "mol",
-    "molId": "7368",
-    "molCategory": "性別平等工作",
-    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2320/7368/post",
-    "molUpdated": "2023-08-31"
-  },
-  {
-    "q": "育嬰留職停薪期間，雇主僱用之替代人力是否可定定期契約?",
-    "expected": [],
-    "type": "unanswerable",
-    "source": "mol",
-    "molId": "7369",
-    "molCategory": "性別平等工作",
-    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2320/7369/post",
-    "molUpdated": "2021-10-20"
-  },
-  {
-    "q": "育嬰留職停薪期間投保勞、健、公、軍保等社會保險之規定為何？",
-    "expected": [],
-    "type": "unanswerable",
-    "source": "mol",
-    "molId": "7370",
-    "molCategory": "性別平等工作",
-    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2320/7370/post",
     "molUpdated": "2023-08-31"
   },
   {
@@ -2447,17 +2397,6 @@
     "molCategory": "性別平等工作",
     "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2320/7371/post",
     "molUpdated": "2026-04-14"
-  },
-  {
-    "q": "性別平等工作法所定「陪產檢及陪產假」之規定為何？",
-    "expected": [],
-    "type": "unanswerable",
-    "source": "mol",
-    "molId": "7372",
-    "molCategory": "性別平等工作",
-    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2320/7372/post",
-    "molUpdated": "2023-08-31",
-    "answerEval": true
   },
   {
     "q": "性別平等工作法有關產假之規定為何？",
@@ -2500,16 +2439,6 @@
     "molUpdated": "2023-08-31"
   },
   {
-    "q": "性別平等工作法規定哪些情形雇主不得因性別或性傾向而有差別待遇？",
-    "expected": [],
-    "type": "unanswerable",
-    "source": "mol",
-    "molId": "7375",
-    "molCategory": "性別平等工作",
-    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2320/7375/post",
-    "molUpdated": "2023-08-31"
-  },
-  {
     "q": "性別平等工作法是否適用軍公教人員?",
     "expected": ["性別平等工作法:2"],
     "type": "official",
@@ -2528,37 +2457,6 @@
     "molCategory": "性別平等工作",
     "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2320/7376/post",
     "molUpdated": "2023-08-31"
-  },
-  {
-    "q": "性別平等工作法之適用範圍為何？",
-    "expected": [],
-    "type": "unanswerable",
-    "source": "mol",
-    "molId": "7377",
-    "molCategory": "性別平等工作",
-    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2320/7377/post",
-    "molUpdated": "2023-08-31",
-    "answerEval": true
-  },
-  {
-    "q": "為什麼要制訂性別平等工作法？",
-    "expected": [],
-    "type": "unanswerable",
-    "source": "mol",
-    "molId": "7378",
-    "molCategory": "性別平等工作",
-    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2320/7378/post",
-    "molUpdated": "2023-08-31"
-  },
-  {
-    "q": "事業單位採四班二輪制，其夜班受僱者之工作時間為晚上8時至翌日上午6時止，其中女性受僱者因生理日致工作有困難欲請生理假一日，應如何計算及請休?",
-    "expected": [],
-    "type": "unanswerable",
-    "source": "mol",
-    "molId": "7379",
-    "molCategory": "性別平等工作",
-    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2320/7379/post",
-    "molUpdated": "2021-10-20"
   },
   {
     "q": "受僱者於安胎休養請假期間內結婚、產前檢查需求或遭遇親屬身亡，是否可改請婚假、產檢假或喪假？薪資該如何給付？",
@@ -2622,16 +2520,6 @@
     "molUpdated": "2023-08-31"
   },
   {
-    "q": "請問7日「陪產檢及陪產假」，該如何請假？",
-    "expected": [],
-    "type": "unanswerable",
-    "source": "mol",
-    "molId": "7383",
-    "molCategory": "性別平等工作",
-    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2320/7383/post",
-    "molUpdated": "2022-01-18"
-  },
-  {
     "q": "請問家庭照顧假之「家庭成員」範疇為何?",
     "expected": [],
     "type": "unanswerable",
@@ -2640,16 +2528,6 @@
     "molCategory": "性別平等工作",
     "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2320/7385/post",
     "molUpdated": "2022-09-23"
-  },
-  {
-    "q": "雇主可不可以因為員工申請育嬰留職停薪而不發給三節獎金呢?",
-    "expected": [],
-    "type": "unanswerable",
-    "source": "mol",
-    "molId": "7386",
-    "molCategory": "性別平等工作",
-    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2320/7386/post",
-    "molUpdated": "2021-10-20"
   },
   {
     "q": "受僱者或求職者提出性騷擾之申訴時，雇主應如何處理？",
@@ -2682,26 +2560,6 @@
     "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2322/7388/post",
     "molUpdated": "2024-03-08",
     "answerEval": true
-  },
-  {
-    "q": "工作場所性騷擾事件如何認定？",
-    "expected": [],
-    "type": "unanswerable",
-    "source": "mol",
-    "molId": "7389",
-    "molCategory": "性騷擾防治",
-    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2322/7389/post",
-    "molUpdated": "2026-02-05"
-  },
-  {
-    "q": "性別平等工作法所稱之性騷擾所指情形為何？",
-    "expected": [],
-    "type": "unanswerable",
-    "source": "mol",
-    "molId": "7390",
-    "molCategory": "性騷擾防治",
-    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2322/7390/post",
-    "molUpdated": "2026-02-05"
   },
   {
     "q": "於網路平台刊登限制年齡之徵才訊息究否違反就業服務法第5條第1項規定?",
@@ -3390,86 +3248,6 @@
     "molUpdated": "2026-05-22"
   },
   {
-    "q": "執行職務時遭遇同一公司員工性騷擾怎麼辦？",
-    "expected": [],
-    "type": "unanswerable",
-    "source": "mol",
-    "molId": "87989",
-    "molCategory": "性騷擾防治",
-    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2322/87989/post",
-    "molUpdated": "2026-03-05"
-  },
-  {
-    "q": "執行職務時遭遇具共同作業或業務往來關係的不同公司員工性騷擾怎麼辦？",
-    "expected": [],
-    "type": "unanswerable",
-    "source": "mol",
-    "molId": "87992",
-    "molCategory": "性騷擾防治",
-    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2322/87992/post",
-    "molUpdated": "2026-03-05"
-  },
-  {
-    "q": "遭遇老闆性騷擾怎麼辦？",
-    "expected": [],
-    "type": "unanswerable",
-    "source": "mol",
-    "molId": "87995",
-    "molCategory": "性騷擾防治",
-    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2322/87995/post",
-    "molUpdated": "2026-02-05"
-  },
-  {
-    "q": "執行職務時遭遇不特定人性騷擾怎麼辦？",
-    "expected": [],
-    "type": "unanswerable",
-    "source": "mol",
-    "molId": "87998",
-    "molCategory": "性騷擾防治",
-    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2322/87998/post",
-    "molUpdated": "2026-03-24"
-  },
-  {
-    "q": "職場性騷擾被害人可以主張的民、刑事責任為何？",
-    "expected": [],
-    "type": "unanswerable",
-    "source": "mol",
-    "molId": "88001",
-    "molCategory": "性騷擾防治",
-    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2322/88001/post",
-    "molUpdated": "2026-02-05"
-  },
-  {
-    "q": "職場性騷擾申訴流程為何？",
-    "expected": [],
-    "type": "unanswerable",
-    "source": "mol",
-    "molId": "88005",
-    "molCategory": "性騷擾防治",
-    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2322/88005/post",
-    "molUpdated": "2026-02-05"
-  },
-  {
-    "q": "雇主知悉性騷擾情形，但被害人沒有提出申訴，雇主應如何處理？",
-    "expected": [],
-    "type": "unanswerable",
-    "source": "mol",
-    "molId": "88008",
-    "molCategory": "性騷擾防治",
-    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2322/88008/post",
-    "molUpdated": "2026-07-29"
-  },
-  {
-    "q": "雇主未盡職場性騷擾防治義務罰則為何？",
-    "expected": [],
-    "type": "unanswerable",
-    "source": "mol",
-    "molId": "88013",
-    "molCategory": "性騷擾防治",
-    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2322/88013/post",
-    "molUpdated": "2026-02-05"
-  },
-  {
     "q": "職場性騷擾被害人出席調解，可以請公假嗎？",
     "expected": ["性別平等工作法:27"],
     "type": "official",
@@ -3508,35 +3286,5 @@
     "molCategory": "性騷擾防治",
     "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2322/88520/post",
     "molUpdated": "2026-04-15"
-  },
-  {
-    "q": "有關職場性騷擾之申訴處理單位，如何組成？",
-    "expected": [],
-    "type": "unanswerable",
-    "source": "mol",
-    "molId": "88523",
-    "molCategory": "性騷擾防治",
-    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2322/88523/post",
-    "molUpdated": "2026-03-24"
-  },
-  {
-    "q": "實習生被老闆兼實習指導人員性騷擾了，應該向誰申訴？",
-    "expected": [],
-    "type": "unanswerable",
-    "source": "mol",
-    "molId": "88526",
-    "molCategory": "性騷擾防治",
-    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2322/88526/post",
-    "molUpdated": "2026-03-24"
-  },
-  {
-    "q": "公司內的董監事有兼任其他公司董監事，並已經接受性騷擾防治教育訓練，公司仍需要求董監事參加內部教育訓練嗎？",
-    "expected": [],
-    "type": "unanswerable",
-    "source": "mol",
-    "molId": "88529",
-    "molCategory": "性騷擾防治",
-    "sourceUrl": "https://www.mol.gov.tw/1607/28690/2282/2284/2322/88529/post",
-    "molUpdated": "2026-03-24"
   }
 ]

@@ -44,8 +44,12 @@ export const MOL_SUBCATEGORIES: Readonly<Record<string, string>> = {
   '86595': '勞工退休準備金按月、足額提撥及動支',
 };
 
-/** 勞動部本身歸在其他法規的次分類：題目一律當作刻意查不到 */
-export const OTHER_LAW_CATEGORIES: ReadonlySet<string> = new Set(['性別平等工作', '性騷擾防治', '就業歧視']);
+/**
+ * 勞動部本身歸在其他法規的次分類：題目一律當作刻意查不到。
+ * 「就業歧視」屬就業服務法（沒有收錄）。「性別平等工作」「性騷擾防治」原本也在這裡，2026-11-30 加入性別平等工作法後漏改，
+ * 2026-12-01 移除：這兩類答案有引用條號的出應答題，沒引用條號的和其他類一樣不列入（不自行補條號）。
+ */
+export const OTHER_LAW_CATEGORIES: ReadonlySet<string> = new Set(['就業歧視']);
 
 /** 整頁的「常見問答專區」，不是單一問題（一題引用二十幾條），不列入評測 */
 export const OMNIBUS_IDS: ReadonlySet<string> = new Set(['7086', '7087', '7238', '7288', '81413']);
