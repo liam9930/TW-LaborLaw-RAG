@@ -6,6 +6,7 @@
  *   pnpm sync --dry-run  只列出會做什麼，不呼叫 embedding、不寫入資料庫
  *
  * 可重複執行：內容沒變的條文不重算 embedding；資料裡已經沒有的條文會被刪除。
+ * 正式同步成功後會在 sync_runs 寫一筆紀錄（說明頁與頁尾的「最後核對」日期），--dry-run 不寫。
  */
 import { mkdir, writeFile } from 'node:fs/promises';
 import { chunkLaw } from '@/lib/chunk';
@@ -133,6 +134,16 @@ async function main(): Promise<void> {
     }
     console.log(`核對 ${law.name}：${count} 個 chunk，與原始資料一致，且都有向量`);
   }
+
+  // 6. 記錄這次同步（說明頁與頁尾的「最後核對」日期）
+  const { error: runError } = await supabase.from('sync_runs').insert({
+    source: 'laws',
+    embedded: plan.toEmbed.length,
+    updated: plan.toUpdate.length,
+    unchanged: plan.unchanged.length,
+    deleted: plan.toDelete.length,
+  });
+  if (runError) throw new Error(`寫入同步紀錄失敗：${runError.message}`);
   console.log('同步完成。');
 }
 

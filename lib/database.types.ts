@@ -180,11 +180,50 @@ export type Database = {
         };
         Relationships: [];
       };
+      sync_runs: {
+        Row: {
+          deleted: number;
+          embedded: number;
+          finished_at: string;
+          id: number;
+          source: string;
+          unchanged: number;
+          updated: number;
+        };
+        Insert: {
+          deleted: number;
+          embedded: number;
+          finished_at?: string;
+          id?: never;
+          source: string;
+          unchanged: number;
+          updated: number;
+        };
+        Update: {
+          deleted?: number;
+          embedded?: number;
+          finished_at?: string;
+          id?: never;
+          source?: string;
+          unchanged?: number;
+          updated?: number;
+        };
+        Relationships: [];
+      };
     };
     Views: {
       [_ in never]: never;
     };
     Functions: {
+      law_versions: {
+        Args: never;
+        Returns: {
+          article_count: number;
+          law_code: string;
+          law_modified_at: string;
+          law_name: string;
+        }[];
+      };
       match_articles_keyword: {
         Args: { match_count?: number; query_text: string };
         Returns: {

@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { LastCheckedNote } from './DataVersion';
 
 /** 頁尾（Server Component）：固定顯示資料來源、勞動部問答與函釋的授權與免責聲明（CLAUDE.md RAG 硬規則）。 */
 export function Footer() {
@@ -29,6 +30,7 @@ export function Footer() {
           ）
         </p>
         <p>依法條本文、勞動部常見問答與部分勞動部函釋，非法律意見。個案問題請洽勞動部 1955 專線或各縣市勞工局。</p>
+        <LastCheckedNote />
         <p>
           <Link href="/" className="underline underline-offset-2">
             首頁
