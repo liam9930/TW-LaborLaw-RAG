@@ -3,7 +3,8 @@
 用日常用語問勞動法規，系統從條文中找出相關條文，再根據這些條文串流回答。**回答的每一句都標出條號**，下方列出引用的條文卡片，可以點開法務部原文與勞動部的說明頁。
 
 - 收錄 9 部法規的現行條文本文：《勞動基準法》、《勞動基準法施行細則》、《勞工請假規則》、《最低工資法》、《性別平等工作法》、《勞工職業災害保險及保護法》、《勞工保險條例》、《就業保險法》、《勞工退休金條例》
-- 不做：勞動部函釋、法院判決、法律意見
+- 另外收錄勞動部常見問答（約七成放進資料庫，其餘用來評測），回答時和條文分開標示
+- 不做：勞動部函釋（規劃中）、法院判決、法律意見
 
 **線上網址：https://tw-labor-law-rag-s7fr.vercel.app**
 
@@ -107,19 +108,20 @@ pnpm dev                     # http://localhost:4000
 | `SUPABASE_SECRET_KEY`          | Supabase secret key（`sb_secret_` 開頭），只在 server 端使用 |
 | `GOOGLE_GENERATIVE_AI_API_KEY` | Gemini API 金鑰                                              |
 
-| 指令                                        | 說明                                                         |
-| ------------------------------------------- | ------------------------------------------------------------ |
-| `pnpm lint` / `typecheck` / `test`          | ESLint、型別檢查、Vitest 單元測試（不連資料庫）              |
-| `pnpm format:check` / `lint:style`          | Prettier、Stylelint                                          |
-| `pnpm sync` / `pnpm sync --dry-run`         | 同步法規到 Supabase（會寫資料庫、花 embedding 額度）／只比對 |
-| `pnpm eval retrieval` / `pnpm eval answers` | 檢索評測（只算問題向量）／回答評測（呼叫 LLM）               |
-| `pnpm eval:questions`                       | 從勞動部常見問答重新產生評測題目                             |
-| `pnpm popular`                              | 預先產生熱門問題的回答（呼叫 LLM，產生後要人工審閱）         |
+| 指令                                        | 說明                                                                |
+| ------------------------------------------- | ------------------------------------------------------------------- |
+| `pnpm lint` / `typecheck` / `test`          | ESLint、型別檢查、Vitest 單元測試（不連資料庫）                     |
+| `pnpm format:check` / `lint:style`          | Prettier、Stylelint                                                 |
+| `pnpm sync` / `pnpm sync --dry-run`         | 同步法規到 Supabase（會寫資料庫、花 embedding 額度）／只比對        |
+| `pnpm eval retrieval` / `pnpm eval answers` | 檢索評測（只算問題向量）／回答評測（呼叫 LLM）                      |
+| `pnpm eval:questions`                       | 從勞動部常見問答重新產生評測題目                                    |
+| `pnpm sync:faq` / `pnpm penalties`          | 同步勞動部常見問答（會寫資料庫、花 embedding 額度）／更新罰則對照表 |
+| `pnpm popular`                              | 預先產生熱門問題的回答（呼叫 LLM，產生後要人工審閱）                |
 
 資料庫 schema 與 RPC 都在 [supabase/migrations/](supabase/migrations/)，用 Supabase CLI 套用（`pnpm exec supabase db push --remote`）。
 
 ## 資料來源與聲明
 
 - 法規資料：[歐噴資料庫（data.openfun.tw）](https://data.openfun.tw/)／[法務部全國法規資料庫](https://law.moj.gov.tw/)
-- 勞動部說明連結與評測題目：[勞動部常見問答](https://www.mol.gov.tw/1607/28690/2282/2284/)（只顯示連結，不把頁面內容送進 LLM）
-- 本網站僅依法條本文，不含勞動部函釋，非法律意見。
+- 勞動部常見問答（回答的第二種資料來源、條文卡片上的說明連結、評測題目）：[勞動部常見問答](https://www.mol.gov.tw/1607/28690/2282/)，依[政府資料開放授權條款第 1 版](https://www.mol.gov.tw/2578/2584/3276/)使用
+- 本網站依法條本文與勞動部常見問答，不含勞動部函釋，非法律意見。

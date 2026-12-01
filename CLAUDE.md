@@ -17,7 +17,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 技術棧：Next.js 16（App Router）、React 19、Tailwind CSS 4、Supabase Postgres + pgvector、Vercel AI SDK、Vitest、部署在 Vercel。
 
 - 資料範圍：勞動基準法、勞工請假規則、最低工資法，以及 2026-11-30 加入的勞基法施行細則、性別平等工作法、勞工職業災害保險及保護法、勞工保險條例、就業保險法、勞工退休金條例（清單在 `lib/laws.ts`）；之後再擴充要先跟使用者確認
-- 不做：勞動部函釋、判決、法律意見
+- 第二種資料來源（2026-11-30 加入，PLAN §8 第 9 步）：勞動部常見問答，存在 `mol_faqs` 表；依問答編號固定拆分，約 30% 只當評測題目、不放進資料庫（`lib/mol-faq.ts` 的 `isHeldOut`）
+- 不做：勞動部函釋（PLAN §8 第 10 步規劃中）、判決、法律意見
 
 ## 開發進度
 
@@ -35,7 +36,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - 型別檢查：`pnpm typecheck`（即 `next typegen && tsc --noEmit`；`LayoutProps`、`PageProps` 這類全域型別由 Next 產生在 `.next/types`，CI 是全新環境，要先跑 `next typegen`）
 - 格式化：`pnpm format`（寫入）／`pnpm format:check`（只檢查）；Prettier 設定在 `.prettierrc`（單引號、`printWidth` 200、`prettier-plugin-tailwindcss` 排序 class）
 - CSS Lint：`pnpm lint:style`（Stylelint，設定在 `.stylelintrc.json`）
-- 同步法規：`pnpm sync`（`scripts/sync-laws.ts`，用 tsx 執行，會讀 `.env.local`）／`pnpm sync --dry-run`（只比對，不呼叫 embedding、不寫資料庫）。會寫入遠端資料庫並花 Gemini 額度，正式執行前先跟使用者確認
+- 同步法規：`pnpm sync`（`scripts/sync-laws.ts`，用 tsx 執行，會讀 `.env.local`）／`pnpm sync --dry-run`（只比對，不呼叫 embedding、不寫資料庫）。會寫入遠端資料庫並花 Gemini 額度，正式執行前先跟使用者確認；同步時也會更新罰則對照表 `data/penalties.json`（只更新對照表：`pnpm penalties`，不連網、不花額度）
+- 同步勞動部問答：`pnpm sync:faq`（`scripts/sync-mol-faq.ts`，抓勞動部網站、存原始頁面到 `data/raw/mol-faq/`、排除 held-out）／`pnpm sync:faq --dry-run`／`--cached`（用已下載的頁面）。會寫資料庫並花 embedding 額度，正式執行前先跟使用者確認
 - 資料庫型別：`pnpm exec supabase gen types typescript --remote > lib/database.types.ts`（每次套用 migration 後重新產生）
 - 測試：`pnpm test`（Vitest 單元測試，不連資料庫；設定在 `vitest.config.mts`，測試檔放 `tests/**/*.test.ts`）／`pnpm test:watch`
 - 評測：`pnpm eval`（`vitest.eval.config.mts`，跑 `eval/**/*.eval.ts`；連真實資料庫、會呼叫 Gemini 花額度，跟 `pnpm test` 分開）／`pnpm eval answers` 只跑回答評測，`EVAL_MODELS=<模型>` 只跑指定模型，`EVAL_LABEL=<名稱>` 讓檢索與回答評測的結果檔名加上這次改動的名稱（避免蓋掉前一次結果）。執行前先跟使用者確認
@@ -74,12 +76,14 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - 檢索結果為空或分數全部過低時，直接回覆查不到，**不呼叫 LLM**
 - 引用卡片與原文連結只能由檢索結果產生（透過 AI SDK 的 data/metadata 送到前端），不讓 LLM 產生連結或卡片內容
 - 回答中的條號要經過引用檢查（`lib/citations.ts`）：不在這一輪檢索結果裡的條號標示為「無法驗證」，不做成可點的標籤
-- 勞動部說明連結只能來自人工整理的 `data/official-links.json`；只顯示連結，不把勞動部頁面的內容送進 LLM
-- 頁尾固定顯示資料來源（歐噴資料庫 data.openfun.tw／法務部）與「僅依法條本文，不含勞動部函釋，非法律意見」
+- 條文卡片上的勞動部說明連結只能來自人工整理的 `data/official-links.json`，只顯示連結
+- 勞動部常見問答的內容只能來自 `pnpm sync:faq` 同步進 `mol_faqs` 的資料；送進 LLM 時和條文分開，用這一輪的代號標註（「（勞動部問答 A）」），不能寫成「法律規定」，和條文不一致時以條文為準；代號一樣要經過引用檢查（`lib/faq.ts` 的 `findFaqCitations`），問答卡片只由檢索結果產生、連到勞動部原頁面
+- 勞動部函釋仍不收錄、不送進 LLM
+- 頁尾固定顯示資料來源（歐噴資料庫 data.openfun.tw／法務部、勞動部常見問答與其授權條款）與「依法條本文與勞動部常見問答，不含勞動部函釋，非法律意見」
 
 ## 評測
 
-- 評測集在 `eval/questions.json`（「問題 → 預期條號」，格式 `"勞動基準法:42"`），題型涵蓋口語、精確條號、專有名詞、刻意查不到的問題
+- 評測集在 `eval/questions.json`（「問題 → 預期條號」，格式 `"勞動基準法:42"`），題型涵蓋口語、精確條號、專有名詞、刻意查不到的問題；勞動部問答放進資料庫後，回答評測只用自擬題與 held-out 的勞動部題目（`EVAL_FAQ=off` 跑不送問答的對照組）
 - 出題要有根據（PLAN §6.2）：勞動部常見問答的預期條號取自勞動部答案引用的條號，每題記錄來源網址；自擬題標 `source: self`
 - 評測直接呼叫檢索函式（不經過 LLM），算 Recall@5、Recall@8、MRR，結果寫入 `eval/results/<日期>-<設定>.json`
 - 改到切分、檢索、RRF 參數或 embedding 模型時，要重跑 `pnpm eval` 並跟前一次結果比較
