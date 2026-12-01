@@ -1,4 +1,4 @@
-import type { RetrievedArticle } from '@/lib/chat-types';
+import type { RetrievedArticle, RetrievedFaq } from '@/lib/chat-types';
 
 /**
  * 熱門問題（PLAN.md §5.4）：回答由 scripts/generate-popular-answers.ts 預先產生，存在 data/popular-answers.json，
@@ -28,6 +28,8 @@ export interface PopularAnswer {
   answer: string;
   /** 產生回答時檢索到的條文（引用卡片與引用檢查用） */
   articles: RetrievedArticle[];
+  /** 產生回答時送進 prompt 的勞動部問答（問答卡片與代號檢查用；第 9 步之前產生的回答沒有） */
+  faqs: RetrievedFaq[];
   model: string | null;
   generatedAt: string;
 }
@@ -44,6 +46,19 @@ const isArticle = (value: unknown): value is RetrievedArticle =>
   typeof value.sourceUrl === 'string' &&
   (value.similarity === null || typeof value.similarity === 'number');
 
+const isFaq = (value: unknown): value is RetrievedFaq =>
+  isRecord(value) &&
+  typeof value.label === 'string' &&
+  typeof value.id === 'string' &&
+  (value.subcategory === null || typeof value.subcategory === 'string') &&
+  typeof value.question === 'string' &&
+  typeof value.answer === 'string' &&
+  // 問答卡片的連結只能是勞動部原頁面
+  typeof value.sourceUrl === 'string' &&
+  value.sourceUrl.startsWith('https://www.mol.gov.tw/') &&
+  (value.updated === null || typeof value.updated === 'string') &&
+  typeof value.similarity === 'number';
+
 /** 驗證 data/popular-answers.json；格式不符時丟出錯誤。 */
 export function parsePopularAnswers(raw: unknown): PopularAnswer[] {
   if (!Array.isArray(raw)) throw new Error('popular-answers.json 必須是陣列');
@@ -52,8 +67,10 @@ export function parsePopularAnswers(raw: unknown): PopularAnswer[] {
       throw new Error(`popular-answers.json 第 ${index} 筆缺少 question、answer 或 generatedAt`);
     }
     if (!Array.isArray(item.articles) || !item.articles.every(isArticle)) throw new Error(`popular-answers.json 第 ${index} 筆的 articles 格式不符`);
+    const faqs: unknown = item.faqs ?? [];
+    if (!Array.isArray(faqs) || !faqs.every(isFaq)) throw new Error(`popular-answers.json 第 ${index} 筆的 faqs 格式不符`);
     if (item.model !== null && typeof item.model !== 'string') throw new Error(`popular-answers.json 第 ${index} 筆的 model 格式不符`);
-    return { question: item.question, answer: item.answer, articles: item.articles, model: item.model, generatedAt: item.generatedAt };
+    return { question: item.question, answer: item.answer, articles: item.articles, faqs, model: item.model, generatedAt: item.generatedAt };
   });
 }
 

@@ -4,7 +4,8 @@ import { CANDIDATE_MODELS } from '@/lib/llm';
 import { findPopularAnswer, parsePopularAnswers, POPULAR_MODEL_OVERRIDES, POPULAR_QUESTIONS } from '@/lib/popular';
 
 const article = { lawName: '勞動基準法', lawCode: 'N0030001', articleNo: '38', chapter: null, content: '特別休假…', sourceUrl: 'https://law.moj.gov.tw/', similarity: 0.8 };
-const answer = { question: '特休有幾天？', answer: '三日（勞基法第 38 條）。', articles: [article], model: 'gemini-3.5-flash-lite', generatedAt: '2026-11-27T00:00:00.000Z' };
+const faq = { label: 'A', id: '7270', subcategory: '工資', question: '問題', answer: '答案', sourceUrl: 'https://www.mol.gov.tw/1607/x/7270/post', updated: '2026-04-15', similarity: 0.8 };
+const answer = { question: '特休有幾天？', answer: '三日（勞基法第 38 條）。', articles: [article], faqs: [], model: 'gemini-3.5-flash-lite', generatedAt: '2026-11-27T00:00:00.000Z' };
 
 describe('parsePopularAnswers', () => {
   it('專案內的 data/popular-answers.json 格式正確，且每題都在熱門問題清單裡', () => {
@@ -16,11 +17,19 @@ describe('parsePopularAnswers', () => {
     expect(parsePopularAnswers([{ ...answer, model: null }])[0].model).toBeNull();
   });
 
+  it('接受勞動部問答；第 9 步之前產生、沒有 faqs 的回答當作空陣列', () => {
+    expect(parsePopularAnswers([{ ...answer, faqs: [faq] }])[0].faqs).toEqual([faq]);
+    const legacy: Record<string, unknown> = { ...answer };
+    delete legacy.faqs;
+    expect(parsePopularAnswers([legacy])[0].faqs).toEqual([]);
+  });
+
   it.each([
     [{}, '必須是陣列'],
     [[{ question: 'x' }], '缺少'],
     [[{ ...answer, articles: [{ lawName: '勞動基準法' }] }], 'articles 格式不符'],
     [[{ ...answer, model: 1 }], 'model 格式不符'],
+    [[{ ...answer, faqs: [{ ...faq, sourceUrl: 'https://example.com/' }] }], 'faqs 格式不符'],
   ])('格式不符時丟出錯誤：%j', (raw, message) => {
     expect(() => parsePopularAnswers(raw)).toThrow(message);
   });

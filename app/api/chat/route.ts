@@ -36,7 +36,11 @@ export async function POST(request: Request): Promise<Response> {
         OFFICIAL_LINKS,
         plan.articles.map((article) => articleKey(article.lawName, article.articleNo)),
       );
-      writer.write({ type: 'data-articles', id: 'articles', data: { articles: plan.articles, officialLinks, showNextSteps: plan.kind === 'llm', faqs: plan.kind === 'llm' ? plan.faqs : [] } });
+      writer.write({
+        type: 'data-articles',
+        id: 'articles',
+        data: { articles: plan.articles, officialLinks, showNextSteps: plan.kind === 'llm', faqs: plan.kind === 'llm' ? plan.faqs : (popular?.faqs ?? []) },
+      });
 
       if (plan.kind === 'direct') {
         // 條號直查或查不到：不呼叫 LLM
