@@ -87,6 +87,51 @@ export type Database = {
         };
         Relationships: [];
       };
+      mol_faqs: {
+        Row: {
+          answer: string;
+          category: string;
+          content_hash: string;
+          embedding: string | null;
+          embedding_model: string | null;
+          id: string;
+          mol_updated_at: string | null;
+          question: string;
+          search_text: string;
+          source_url: string;
+          subcategory: string | null;
+          updated_at: string;
+        };
+        Insert: {
+          answer: string;
+          category: string;
+          content_hash: string;
+          embedding?: string | null;
+          embedding_model?: string | null;
+          id: string;
+          mol_updated_at?: string | null;
+          question: string;
+          search_text: string;
+          source_url: string;
+          subcategory?: string | null;
+          updated_at?: string;
+        };
+        Update: {
+          answer?: string;
+          category?: string;
+          content_hash?: string;
+          embedding?: string | null;
+          embedding_model?: string | null;
+          id?: string;
+          mol_updated_at?: string | null;
+          question?: string;
+          search_text?: string;
+          source_url?: string;
+          subcategory?: string | null;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
     };
     Views: {
       [_ in never]: never;
@@ -114,6 +159,18 @@ export type Database = {
           law_name: string;
           similarity: number;
           source_url: string;
+        }[];
+      };
+      match_faqs_vector: {
+        Args: { match_count?: number; query_embedding: string };
+        Returns: {
+          answer: string;
+          id: string;
+          mol_updated_at: string;
+          question: string;
+          similarity: number;
+          source_url: string;
+          subcategory: string;
         }[];
       };
     };
