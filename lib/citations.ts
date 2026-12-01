@@ -1,5 +1,6 @@
 import { articleKey, buildArticleNo, NUMBER_PATTERN } from '@/lib/article-ref';
 import type { FaqCitation } from '@/lib/faq';
+import type { InterpCitation } from '@/lib/interp';
 import { findLaw, LAW_NAME_PATTERN } from '@/lib/laws';
 
 /**
@@ -48,13 +49,14 @@ export function findCitations(answer: string, retrievedKeys: ReadonlySet<string>
   return citations;
 }
 
-export type AnswerSegment = { type: 'text'; text: string } | { type: 'citation'; citation: Citation } | { type: 'faq'; citation: FaqCitation };
+export type AnswerSegment = { type: 'text'; text: string } | { type: 'citation'; citation: Citation } | { type: 'faq'; citation: FaqCitation } | { type: 'interp'; citation: InterpCitation };
 
-/** 把回答切成一般文字、條號標註與勞動部問答標註，前端據此畫出標籤。 */
-export function segmentAnswer(answer: string, citations: readonly Citation[], faqCitations: readonly FaqCitation[] = []): AnswerSegment[] {
+/** 把回答切成一般文字、條號標註、勞動部問答與函釋標註，前端據此畫出標籤。 */
+export function segmentAnswer(answer: string, citations: readonly Citation[], faqCitations: readonly FaqCitation[] = [], interpCitations: readonly InterpCitation[] = []): AnswerSegment[] {
   const marks: (AnswerSegment & { start: number; end: number })[] = [
     ...citations.map((citation) => ({ type: 'citation' as const, citation, start: citation.start, end: citation.end })),
     ...faqCitations.map((citation) => ({ type: 'faq' as const, citation, start: citation.start, end: citation.end })),
+    ...interpCitations.map((citation) => ({ type: 'interp' as const, citation, start: citation.start, end: citation.end })),
   ].sort((a, b) => a.start - b.start);
   const segments: AnswerSegment[] = [];
   let cursor = 0;

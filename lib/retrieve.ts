@@ -1,6 +1,8 @@
-import type { RetrievedArticle, RetrievedFaq } from '@/lib/chat-types';
+import { articleKey } from '@/lib/article-ref';
+import type { RetrievedArticle, RetrievedFaq, RetrievedInterp } from '@/lib/chat-types';
 import { embedQuery, toPgVector } from '@/lib/embed';
 import { selectFaqsForParts, type FaqRow, type FaqSettings } from '@/lib/faq';
+import { selectInterps, type InterpRow, type InterpSettings } from '@/lib/interp';
 import { combineResults, type KeywordResult, type RetrievalSettings, type RetrievalSources } from '@/lib/hybrid';
 import type { LawSource } from '@/lib/laws';
 import { extractArticleRefs, type ArticleRef } from '@/lib/query-refs';
@@ -113,9 +115,65 @@ export async function searchFaqs(question: string, embedding: readonly number[],
   return selectFaqsForParts(lists, settings);
 }
 
-/** 條文與勞動部問答一起檢索，整句的問題向量只算一次。 */
-export async function retrieveWithFaqs(question: string, settings: RetrievalSettings, faqSettings: FaqSettings): Promise<{ articles: RetrievedArticle[]; faqs: RetrievedFaq[] }> {
+interface InterpRpcRow {
+  id: string;
+  doc_no: string;
+  issuer: string;
+  issued_on: string | null;
+  subject: string;
+  body: string;
+  related_keys: string[];
+  source_url: string;
+  similarity: number;
+}
+
+const toInterpRow = (row: InterpRpcRow): InterpRow => ({
+  id: row.id,
+  docNo: row.doc_no,
+  issuer: row.issuer,
+  issuedOn: row.issued_on,
+  subject: row.subject,
+  body: row.body,
+  relatedKeys: row.related_keys,
+  sourceUrl: row.source_url,
+  similarity: row.similarity,
+});
+
+/** 勞動部函釋的整體向量檢索（PLAN.md §8 第 10 步）。 */
+async function searchInterpsGlobal(embedding: readonly number[], matchCount: number): Promise<InterpRow[]> {
+  const { data, error } = await createAdminClient().rpc('match_interps_vector', { query_embedding: toPgVector(embedding), match_count: matchCount });
+  if (error) throw new Error(`函釋檢索失敗：${error.message}`);
+  return data.map(toInterpRow);
+}
+
+/** 檢索到的條文帶出函釋：相關法條包含這些條文的函釋，依和問題的相似度排序。 */
+async function searchInterpsForArticles(embedding: readonly number[], keys: readonly string[], matchCount: number): Promise<InterpRow[]> {
+  if (keys.length === 0) return [];
+  const { data, error } = await createAdminClient().rpc('match_interps_for_articles', { query_embedding: toPgVector(embedding), article_keys: [...keys], match_count: matchCount });
+  if (error) throw new Error(`函釋檢索失敗：${error.message}`);
+  return data.map(toInterpRow);
+}
+
+export interface RetrievalResult {
+  articles: RetrievedArticle[];
+  faqs: RetrievedFaq[];
+  interps: RetrievedInterp[];
+}
+
+/**
+ * 條文、勞動部問答、勞動部函釋一起檢索，整句的問題向量只算一次。
+ * 函釋有兩種來源（PLAN.md §8 第 10 步）：排名前幾的條文帶出的函釋優先，不足再補整體向量檢索的結果。
+ */
+export async function retrieveWithSupplements(question: string, settings: RetrievalSettings, faqSettings: FaqSettings, interpSettings: InterpSettings): Promise<RetrievalResult> {
   const embedding = await embedQuery(question);
-  const [sources, faqs] = await Promise.all([fetchSources(question, settings, embedding), searchFaqs(question, embedding, faqSettings)]);
-  return { articles: combineResults(sources, settings), faqs };
+  const useInterps = interpSettings.count > 0;
+  const [sources, faqs, globalInterps] = await Promise.all([
+    fetchSources(question, settings, embedding),
+    searchFaqs(question, embedding, faqSettings),
+    useInterps ? searchInterpsGlobal(embedding, interpSettings.count) : Promise.resolve([]),
+  ]);
+  const articles = combineResults(sources, settings);
+  const sourceKeys = articles.slice(0, interpSettings.sourceArticleCount).map((article) => articleKey(article.lawName, article.articleNo));
+  const linkedInterps = useInterps ? await searchInterpsForArticles(embedding, sourceKeys, interpSettings.count) : [];
+  return { articles, faqs, interps: selectInterps(linkedInterps, globalInterps, interpSettings) };
 }

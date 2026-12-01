@@ -2,7 +2,7 @@ import { createUIMessageStream, createUIMessageStreamResponse, streamText, toUIM
 import type { ChatUIMessage } from '@/lib/chat-types';
 import { extractHistory, extractQuestion } from '@/lib/chat-request';
 import { articleKey } from '@/lib/article-ref';
-import { chatModelSettings, chooseChatModel } from '@/lib/llm';
+import { CHAT_MODEL, chatModelSettings } from '@/lib/llm';
 import { linksForKeys } from '@/lib/official-links';
 import { OFFICIAL_LINKS } from '@/lib/official-links-data';
 import { findPopularAnswer } from '@/lib/popular';
@@ -39,7 +39,13 @@ export async function POST(request: Request): Promise<Response> {
       writer.write({
         type: 'data-articles',
         id: 'articles',
-        data: { articles: plan.articles, officialLinks, showNextSteps: plan.kind === 'llm', faqs: plan.kind === 'llm' ? plan.faqs : (popular?.faqs ?? []) },
+        data: {
+          articles: plan.articles,
+          officialLinks,
+          showNextSteps: plan.kind === 'llm',
+          faqs: plan.kind === 'llm' ? plan.faqs : (popular?.faqs ?? []),
+          interps: plan.kind === 'llm' ? plan.interps : (popular?.interps ?? []),
+        },
       });
 
       if (plan.kind === 'direct') {
@@ -52,8 +58,7 @@ export async function POST(request: Request): Promise<Response> {
         return;
       }
 
-      // 描述情況的長問題用 3.8 Flash，其餘用 Flash-Lite（PLAN.md §8 第 7 步）
-      const model = chooseChatModel(parsed.question);
+      const model = CHAT_MODEL;
       const result = streamText({
         ...chatModelSettings(model),
         system: plan.system,

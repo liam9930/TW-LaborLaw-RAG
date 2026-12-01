@@ -1,5 +1,5 @@
 /**
- * 抓勞動部常見問答（列表與單題頁面）。pnpm sync:faq 與 pnpm eval:questions 共用。
+ * 抓勞動部常見問答（列表與單題頁面）。pnpm sync:faq 與 pnpm eval:questions 共用；頁面快取的 loader 也給 pnpm sync:interp 用。
  * 每個請求間隔 1 秒，避免造成勞動部網站負擔。
  */
 import { existsSync } from 'node:fs';
@@ -9,12 +9,14 @@ import { MOL_FAQ_CATEGORIES, MOL_ORIGIN, parseFaqLinks, parseFaqPage, type MolFa
 const PAGE_SIZE = 40;
 const MAX_LIST_PAGES = 20;
 const REQUEST_DELAY_MS = 1_000;
+const ERROR_RETRIES = 3;
+const ERROR_RETRY_DELAY_MS = 5_000;
 
 const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
-async function fetchText(path: string): Promise<string> {
+async function fetchText(origin: string, path: string): Promise<string> {
   await sleep(REQUEST_DELAY_MS);
-  const response = await fetch(`${MOL_ORIGIN}${path}`, { headers: { 'user-agent': 'Mozilla/5.0' } });
+  const response = await fetch(`${origin}${path}`, { headers: { 'user-agent': 'Mozilla/5.0' } });
   if (!response.ok) throw new Error(`抓取 ${path} 失敗：HTTP ${response.status}`);
   return response.text();
 }
@@ -27,15 +29,28 @@ export type CacheMode = 'refresh' | 'prefer-cache' | 'offline';
  * - prefer-cache：有快取就用，沒有才下載（產生評測題目用）
  * - offline：只用快取
  */
-export function createPageLoader(cacheDir: string, mode: CacheMode): (name: string, path: string) => Promise<string> {
+export function createPageLoader(
+  cacheDir: string,
+  mode: CacheMode,
+  origin: string = MOL_ORIGIN,
+  /** 對方回了錯誤頁（HTTP 200）時回傳 true：不存快取，稍等後重試 */
+  isErrorPage: (html: string) => boolean = () => false,
+): (name: string, path: string) => Promise<string> {
   return async (name, path) => {
     const file = `${cacheDir}/${name}.html`;
     if (mode !== 'refresh' && existsSync(file)) return readFile(file, 'utf8');
     if (mode === 'offline') throw new Error(`offline 但沒有快取：${file}`);
     await mkdir(cacheDir, { recursive: true });
-    const html = await fetchText(path);
-    await writeFile(file, html, 'utf8');
-    return html;
+    for (let attempt = 1; attempt <= ERROR_RETRIES; attempt++) {
+      const html = await fetchText(origin, path);
+      if (!isErrorPage(html)) {
+        await writeFile(file, html, 'utf8');
+        return html;
+      }
+      console.warn(`  ${path} 回了錯誤頁（第 ${attempt} 次），稍等後重試`);
+      await sleep(ERROR_RETRY_DELAY_MS * attempt);
+    }
+    throw new Error(`抓取 ${path} 失敗：重試 ${ERROR_RETRIES} 次都是錯誤頁`);
   };
 }
 

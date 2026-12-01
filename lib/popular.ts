@@ -1,4 +1,4 @@
-import type { RetrievedArticle, RetrievedFaq } from '@/lib/chat-types';
+import type { RetrievedArticle, RetrievedFaq, RetrievedInterp } from '@/lib/chat-types';
 
 /**
  * 熱門問題（PLAN.md §5.4）：回答由 scripts/generate-popular-answers.ts 預先產生，存在 data/popular-answers.json，
@@ -17,6 +17,7 @@ export const POPULAR_QUESTIONS: readonly string[] = [
  * 個別題目固定使用的模型（使用者審閱後決定）。pnpm popular 沒有指定 --model 時照這裡；沒列的用線上模型。
  * 2026-11-27：「老闆要我加班可以拒絕嗎？」用 Flash-Lite 只答第 42 條，改用 3.8 Flash（補上第 5、32 條）。
  * 2026-11-30：「請病假會被扣全勤獎金嗎？」Flash-Lite 把第 9 條第 2 項講錯，改用 3.8 Flash。
+ * 2026-12-01 起線上模型也是 3.8 Flash，這兩題和線上相同；保留紀錄，之後換線上模型時再檢查。
  */
 export const POPULAR_MODEL_OVERRIDES: Readonly<Record<string, string>> = {
   '老闆要我加班可以拒絕嗎？': 'gemini-3.8-flash',
@@ -30,6 +31,8 @@ export interface PopularAnswer {
   articles: RetrievedArticle[];
   /** 產生回答時送進 prompt 的勞動部問答（問答卡片與代號檢查用；第 9 步之前產生的回答沒有） */
   faqs: RetrievedFaq[];
+  /** 產生回答時送進 prompt 的勞動部函釋（第 10 步之前產生的回答沒有） */
+  interps: RetrievedInterp[];
   model: string | null;
   generatedAt: string;
 }
@@ -59,6 +62,22 @@ const isFaq = (value: unknown): value is RetrievedFaq =>
   (value.updated === null || typeof value.updated === 'string') &&
   typeof value.similarity === 'number';
 
+const isInterp = (value: unknown): value is RetrievedInterp =>
+  isRecord(value) &&
+  typeof value.label === 'string' &&
+  typeof value.id === 'string' &&
+  typeof value.docNo === 'string' &&
+  typeof value.issuer === 'string' &&
+  (value.issuedOn === null || typeof value.issuedOn === 'string') &&
+  typeof value.subject === 'string' &&
+  typeof value.body === 'string' &&
+  Array.isArray(value.relatedKeys) &&
+  value.relatedKeys.every((key: unknown) => typeof key === 'string') &&
+  // 函釋卡片的連結只能是勞動法令查詢系統
+  typeof value.sourceUrl === 'string' &&
+  value.sourceUrl.startsWith('https://laws.mol.gov.tw/') &&
+  typeof value.similarity === 'number';
+
 /** 驗證 data/popular-answers.json；格式不符時丟出錯誤。 */
 export function parsePopularAnswers(raw: unknown): PopularAnswer[] {
   if (!Array.isArray(raw)) throw new Error('popular-answers.json 必須是陣列');
@@ -69,8 +88,10 @@ export function parsePopularAnswers(raw: unknown): PopularAnswer[] {
     if (!Array.isArray(item.articles) || !item.articles.every(isArticle)) throw new Error(`popular-answers.json 第 ${index} 筆的 articles 格式不符`);
     const faqs: unknown = item.faqs ?? [];
     if (!Array.isArray(faqs) || !faqs.every(isFaq)) throw new Error(`popular-answers.json 第 ${index} 筆的 faqs 格式不符`);
+    const interps: unknown = item.interps ?? [];
+    if (!Array.isArray(interps) || !interps.every(isInterp)) throw new Error(`popular-answers.json 第 ${index} 筆的 interps 格式不符`);
     if (item.model !== null && typeof item.model !== 'string') throw new Error(`popular-answers.json 第 ${index} 筆的 model 格式不符`);
-    return { question: item.question, answer: item.answer, articles: item.articles, faqs, model: item.model, generatedAt: item.generatedAt };
+    return { question: item.question, answer: item.answer, articles: item.articles, faqs, interps, model: item.model, generatedAt: item.generatedAt };
   });
 }
 

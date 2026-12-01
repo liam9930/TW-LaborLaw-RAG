@@ -14,7 +14,17 @@ const partial: AnswerSample = { question: '例假', expected: ['勞動基準法:
 
 describe('scoreAnswer', () => {
   it('計算條號數、通過檢查數、是否引用預期條號', () => {
-    expect(scoreAnswer(answered)).toEqual({ citationCount: 3, verifiedCitationCount: 2, refused: false, partlyRefused: false, citedExpected: true, faqCitationCount: 0, verifiedFaqCitationCount: 0 });
+    expect(scoreAnswer(answered)).toEqual({
+      citationCount: 3,
+      verifiedCitationCount: 2,
+      refused: false,
+      partlyRefused: false,
+      citedExpected: true,
+      faqCitationCount: 0,
+      verifiedFaqCitationCount: 0,
+      interpCitationCount: 0,
+      verifiedInterpCitationCount: 0,
+    });
   });
 
   it('區分整題拒答與部分查不到', () => {
@@ -34,6 +44,8 @@ describe('summarizeAnswers', () => {
       expectedCitationRate: 2 / 3,
       faqCitationAccuracy: null,
       faqCitedRate: null,
+      interpCitationAccuracy: null,
+      interpCitedRate: null,
     });
   });
 
@@ -47,6 +59,8 @@ describe('summarizeAnswers', () => {
       expectedCitationRate: null,
       faqCitationAccuracy: null,
       faqCitedRate: null,
+      interpCitationAccuracy: null,
+      interpCitedRate: null,
     });
   });
 });
@@ -57,6 +71,14 @@ describe('勞動部問答標註', () => {
     const sentButUnused: AnswerSample = { ...answered, faqLabels: ['A'] };
     expect(scoreAnswer(withFaq)).toMatchObject({ faqCitationCount: 2, verifiedFaqCitationCount: 1 });
     expect(summarizeAnswers([withFaq, sentButUnused, refused])).toMatchObject({ faqCitationAccuracy: 1 / 2, faqCitedRate: 1 / 2 });
+  });
+});
+
+describe('勞動部函釋標註', () => {
+  it('計算函釋標註的正確率與引用比例，和問答代號分開', () => {
+    const withInterp: AnswerSample = { ...answered, answer: '勞動部函釋認為可以（勞動部函釋 A）。另見（勞動部問答 A）。', interpLabels: ['A'] };
+    expect(scoreAnswer(withInterp)).toMatchObject({ interpCitationCount: 1, verifiedInterpCitationCount: 1, faqCitationCount: 1, verifiedFaqCitationCount: 0 });
+    expect(summarizeAnswers([withInterp, refused])).toMatchObject({ interpCitationAccuracy: 1, interpCitedRate: 1 });
   });
 });
 

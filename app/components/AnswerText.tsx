@@ -1,7 +1,8 @@
-import { cardId, faqCardId } from '@/lib/cards';
+import { cardId, faqCardId, interpCardId } from '@/lib/cards';
 import type { RetrievedArticle } from '@/lib/chat-types';
 import { segmentAnswer, type Citation } from '@/lib/citations';
 import type { FaqCitation } from '@/lib/faq';
+import type { InterpCitation } from '@/lib/interp';
 
 /**
  * 回答本文：條號標註經過引用檢查（lib/citations.ts）。
@@ -12,15 +13,17 @@ export function AnswerText({
   text,
   citations,
   faqCitations,
+  interpCitations,
   articles,
 }: {
   messageId: string;
   text: string;
   citations: readonly Citation[];
   faqCitations: readonly FaqCitation[];
+  interpCitations: readonly InterpCitation[];
   articles: readonly RetrievedArticle[];
 }) {
-  const segments = segmentAnswer(text, citations, faqCitations);
+  const segments = segmentAnswer(text, citations, faqCitations, interpCitations);
   const lawCodeOf = (lawName: string | null) => articles.find((article) => article.lawName === lawName)?.lawCode;
 
   return (
@@ -39,6 +42,23 @@ export function AnswerText({
             </a>
           ) : (
             <span key={index} className="rounded bg-amber-100 px-1 text-amber-900 dark:bg-amber-900/40 dark:text-amber-100" title="這個問答代號不在這次檢索到的問答裡，無法驗證">
+              {segment.citation.text}
+              <span className="ml-1 text-xs">（無法驗證）</span>
+            </span>
+          );
+        }
+        if (segment.type === 'interp') {
+          // 勞動部函釋標籤用紫色，和條文（綠色）、問答（藍色）分開
+          return segment.citation.verified ? (
+            <a
+              key={index}
+              href={`#${interpCardId(messageId, segment.citation.label)}`}
+              className="rounded bg-violet-100 px-1 text-violet-900 no-underline hover:bg-violet-200 dark:bg-violet-900/40 dark:text-violet-100 dark:hover:bg-violet-900/70"
+            >
+              {segment.citation.text}
+            </a>
+          ) : (
+            <span key={index} className="rounded bg-amber-100 px-1 text-amber-900 dark:bg-amber-900/40 dark:text-amber-100" title="這個函釋代號不在這次檢索到的函釋裡，無法驗證">
               {segment.citation.text}
               <span className="ml-1 text-xs">（無法驗證）</span>
             </span>

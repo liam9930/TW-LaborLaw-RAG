@@ -40,3 +40,8 @@ export function cardId(messageId: string, lawCode: string, articleNo: string): s
 export function faqCardId(messageId: string, label: string): string {
   return `faq-${messageId}-${label}`.replace(/[^\w-]/g, '_');
 }
+
+/** 勞動部函釋卡片的 HTML id（回答裡的「勞動部函釋 A」標籤連到這裡）。 */
+export function interpCardId(messageId: string, label: string): string {
+  return `interp-${messageId}-${label}`.replace(/[^\w-]/g, '_');
+}

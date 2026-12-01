@@ -1,16 +1,11 @@
 import { google, type GoogleLanguageModelOptions } from '@ai-sdk/google';
-import { isLongQuestion } from '@/lib/chat-request';
 
-/** 回答用的模型（PLAN.md §9）：先用 Flash-Lite，品質不夠再換 3.8 Flash。換模型要先跟使用者確認。 */
-export const CHAT_MODEL = 'gemini-3.5-flash-lite';
-
-/** 描述情況的長問題改用的模型（2026-11-30 使用者決定）：Flash-Lite 常只回答最後一個問句，沒把條文套用到前面描述的做法。 */
-export const LONG_QUESTION_MODEL = 'gemini-3.8-flash';
-
-/** 依問題長度選回答的模型：短問題用 Flash-Lite，描述情況的長問題用 3.8 Flash。 */
-export function chooseChatModel(question: string): ChatModelId {
-  return isLongQuestion(question) ? LONG_QUESTION_MODEL : CHAT_MODEL;
-}
+/**
+ * 回答用的模型（PLAN.md §9）。換模型要先跟使用者確認。
+ * 2026-12-01 使用者決定全部改用 3.8 Flash（原本短問題用 Flash-Lite）：Flash-Lite 在問題用詞和條文不同時
+ * （例如「員工不來上班」對「曠工」）常整題回答查不到，評測誤拒 11.9%，老闆角度的題目 14%；3.8 Flash 都是 0%。
+ */
+export const CHAT_MODEL = 'gemini-3.8-flash';
 
 /** 截圖整理成問題用的模型（PLAN.md §8 第 7 步，2026-11-30 使用者決定先用 Flash-Lite，用評測決定要不要換）。 */
 export const SCREENSHOT_MODEL = 'gemini-3.5-flash-lite';

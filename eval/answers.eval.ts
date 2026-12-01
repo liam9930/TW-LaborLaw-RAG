@@ -3,9 +3,10 @@
  *
  *   pnpm eval answers                                   比較全部候選模型
  *   EVAL_MODELS=gemini-3.5-flash-lite pnpm eval answers 只跑指定模型
- *   EVAL_MODELS=routed pnpm eval answers                跟線上一樣依問題長度選模型（chooseChatModel）
  *   EVAL_LABEL=min-wage-act pnpm eval answers           結果檔名加上這次改動的名稱，避免蓋掉前一次結果
  *   EVAL_FAQ=off pnpm eval answers                      不送勞動部問答（第 9 步「加入問答前」的對照組）
+ *   EVAL_INTERP=off pnpm eval answers                   不送勞動部函釋（第 10 步「加入函釋前」的對照組）
+ *   EVAL_PERSPECTIVE=employer,hr pnpm eval answers      只跑老闆、人事單位角度的題目
  *
  * 勞動部問答放進資料庫後（第 9 步），只用自擬題與 held-out 的勞動部題目；其餘勞動部題目的答案就在資料庫裡，會直接找到自己的答案。
  *
@@ -18,8 +19,9 @@ import { expect, it } from 'vitest';
 import { scoreAnswer, scoreFormat, summarizeAnswers, summarizeFormat, type AnswerSample } from '@/lib/answer-metrics';
 import { articleKey } from '@/lib/article-ref';
 import { isLongQuestion } from '@/lib/chat-request';
-import { CANDIDATE_MODELS, chatModelSettings, chooseChatModel, type ChatModelId } from '@/lib/llm';
+import { CANDIDATE_MODELS, chatModelSettings, type ChatModelId } from '@/lib/llm';
 import { FAQ_SETTINGS, NO_FAQ } from '@/lib/faq';
+import { INTERP_SETTINGS, NO_INTERP } from '@/lib/interp';
 import { isHeldOut } from '@/lib/mol-faq';
 import { isPenaltyArticle } from '@/lib/penalties';
 import { planAnswer, type AnswerPlan } from '@/lib/rag';
@@ -32,16 +34,16 @@ interface EvalQuestion {
   /** 列入回答評測（PLAN.md §6.1 的 10–15 題） */
   answerEval?: boolean;
   molId?: string;
+  /** 提問者的角度：employer（老闆）、hr（人事單位）；沒寫的是勞工 */
+  perspective?: 'employer' | 'hr';
 }
 
 /** 免費額度有每分鐘請求數上限，每次呼叫 LLM 之間稍等。 */
 const CALL_DELAY_MS = 4_000;
 const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
-/** routed = 跟線上一樣，短問題用 Flash-Lite、長問題用 3.8 Flash。 */
-const ROUTED = 'routed';
-type EvalModel = ChatModelId | typeof ROUTED;
-const EVAL_MODEL_CHOICES: readonly string[] = [...CANDIDATE_MODELS, ROUTED];
+type EvalModel = ChatModelId;
+const EVAL_MODEL_CHOICES: readonly string[] = CANDIDATE_MODELS;
 
 function selectedModels(): EvalModel[] {
   const raw = process.env.EVAL_MODELS;
@@ -59,13 +61,17 @@ interface ModelRun {
   inputTokens?: number;
   outputTokens?: number;
   reasoningTokens?: number;
+  /** 呼叫 LLM 到拿到完整回答的時間（毫秒） */
+  latencyMs?: number;
 }
 
 async function answerWith(evalModel: EvalModel, question: string, plan: AnswerPlan): Promise<ModelRun> {
   if (plan.kind === 'direct') return { answer: plan.reply };
-  const model = evalModel === ROUTED ? chooseChatModel(question) : evalModel;
+  const model = evalModel;
+  const startedAt = performance.now();
   const { text, totalUsage } = await generateText({ ...chatModelSettings(model), system: plan.system, prompt: plan.prompt });
-  return { answer: text, model, inputTokens: totalUsage.inputTokens, outputTokens: totalUsage.outputTokens, reasoningTokens: totalUsage.outputTokenDetails.reasoningTokens };
+  const latencyMs = Math.round(performance.now() - startedAt);
+  return { answer: text, model, inputTokens: totalUsage.inputTokens, outputTokens: totalUsage.outputTokens, reasoningTokens: totalUsage.outputTokenDetails.reasoningTokens, latencyMs };
 }
 
 const average = (values: readonly (number | undefined)[]) => {
@@ -75,16 +81,20 @@ const average = (values: readonly (number | undefined)[]) => {
 
 const percent = (value: number | null) => (value === null ? '—' : `${(value * 100).toFixed(0)}%`);
 
+/** EVAL_PERSPECTIVE=employer,hr 只跑這些角度的題目（勞工角度寫 worker）；沒設定就全部跑。 */
+const perspectives = process.env.EVAL_PERSPECTIVE ? process.env.EVAL_PERSPECTIVE.split(',').map((value) => value.trim()) : null;
+
 it('回答品質：引用正確率、拒答正確率', async () => {
   const questions = (JSON.parse(await readFile('eval/questions.json', 'utf8')) as EvalQuestion[]).filter(
-    (question) => question.answerEval && (question.molId === undefined || isHeldOut(question.molId)),
+    (question) => question.answerEval && (question.molId === undefined || isHeldOut(question.molId)) && (perspectives === null || perspectives.includes(question.perspective ?? 'worker')),
   );
   const faqSettings = process.env.EVAL_FAQ === 'off' ? NO_FAQ : FAQ_SETTINGS;
+  const interpSettings = process.env.EVAL_INTERP === 'off' ? NO_INTERP : INTERP_SETTINGS;
   const models = selectedModels();
 
   // 1. 每題檢索一次
   const plans: AnswerPlan[] = [];
-  for (const question of questions) plans.push(await planAnswer(question.q, { faqSettings }));
+  for (const question of questions) plans.push(await planAnswer(question.q, { faqSettings, interpSettings }));
 
   // 2. 每個模型回答每一題；某個模型失敗（額度用完等）時保留已完成的題目並記錄錯誤，每跑完一個模型就寫一次結果檔
   const date = new Date().toISOString().slice(0, 10);
@@ -93,7 +103,7 @@ it('回答品質：引用正確率、拒答正確率', async () => {
   await mkdir('eval/results', { recursive: true });
   const report = [];
   for (const model of models) {
-    const runs: (ModelRun & AnswerSample & { type: string; kind: AnswerPlan['kind']; penaltyKeys: string[]; faqIds: string[] })[] = [];
+    const runs: (ModelRun & AnswerSample & { type: string; kind: AnswerPlan['kind']; penaltyKeys: string[]; faqIds: string[]; interpIds: string[] })[] = [];
     let error: string | null = null;
     for (const [index, question] of questions.entries()) {
       const plan = plans[index];
@@ -114,6 +124,8 @@ it('回答品質：引用正確率、拒答正確率', async () => {
         retrievedKeys: plan.articles.map((article) => articleKey(article.lawName, article.articleNo)),
         faqLabels: plan.kind === 'llm' ? plan.faqs.map((faq) => faq.label) : [],
         faqIds: plan.kind === 'llm' ? plan.faqs.map((faq) => faq.id) : [],
+        interpLabels: plan.kind === 'llm' ? plan.interps.map((interp) => interp.label) : [],
+        interpIds: plan.kind === 'llm' ? plan.interps.map((interp) => interp.id) : [],
         penaltyKeys: plan.articles.filter(isPenaltyArticle).map((article) => articleKey(article.lawName, article.articleNo)),
       });
     }
@@ -129,15 +141,16 @@ it('回答品質：引用正確率、拒答正確率', async () => {
       avgInputTokens: average(llmRuns.map((run) => run.inputTokens)),
       avgOutputTokens: average(llmRuns.map((run) => run.outputTokens)),
       avgReasoningTokens: average(llmRuns.map((run) => run.reasoningTokens)),
+      avgLatencyMs: average(llmRuns.map((run) => run.latencyMs)),
       answers: runs.map((run) => ({ ...run, score: scoreAnswer(run), format: scoreFormat(run.answer, run.retrievedKeys, run.penaltyKeys) })),
     });
-    await writeFile(file, `${JSON.stringify({ date, retrieval: { ...RETRIEVAL_SETTINGS }, faq: faqSettings, models: report }, null, 2)}\n`, 'utf8');
+    await writeFile(file, `${JSON.stringify({ date, retrieval: { ...RETRIEVAL_SETTINGS }, faq: faqSettings, interp: interpSettings, models: report }, null, 2)}\n`, 'utf8');
     if (error) console.error(`${model}：${error}`);
   }
 
   // 3. 輸出表格並寫入結果檔
   console.table(
-    report.map(({ model, completed, summary, longFormat, avgInputTokens, avgOutputTokens, avgReasoningTokens }) => ({
+    report.map(({ model, completed, summary, longFormat, avgInputTokens, avgOutputTokens, avgReasoningTokens, avgLatencyMs }) => ({
       模型: model,
       完成題數: completed,
       引用正確率: percent(summary.citationAccuracy),
@@ -147,12 +160,15 @@ it('回答品質：引用正確率、拒答正確率', async () => {
       引用到預期條號: percent(summary.expectedCitationRate),
       問答標註正確率: percent(summary.faqCitationAccuracy),
       引用問答: percent(summary.faqCitedRate),
+      函釋標註正確率: percent(summary.interpCitationAccuracy),
+      引用函釋: percent(summary.interpCitedRate),
       長問題分段: percent(longFormat.sectionedRate),
       要確認的事: percent(longFormat.confirmSectionRate),
       引用罰則: `${percent(longFormat.penaltyCitedRate)}（${longFormat.penaltyProvidedCount} 題有補）`,
       平均輸入: avgInputTokens,
       平均輸出: avgOutputTokens,
       平均思考: avgReasoningTokens,
+      平均回答秒數: avgLatencyMs === null ? null : avgLatencyMs / 1000,
     })),
   );
   console.log(`結果已寫入 ${file}`);
