@@ -18,13 +18,14 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 - 資料範圍：勞動基準法、勞工請假規則、最低工資法，以及 2026-11-30 加入的勞基法施行細則、性別平等工作法、勞工職業災害保險及保護法、勞工保險條例、就業保險法、勞工退休金條例（清單在 `lib/laws.ts`）；之後再擴充要先跟使用者確認
 - 第二種資料來源（2026-11-30 加入，PLAN §8 第 9 步）：勞動部常見問答，存在 `mol_faqs` 表；依問答編號固定拆分，約 30% 只當評測題目、不放進資料庫（`lib/mol-faq.ts` 的 `isHeldOut`）
-- 不做：勞動部函釋（PLAN §8 第 10 步規劃中）、判決、法律意見
+- 第三種資料來源（2026-12-01 加入，PLAN §8 第 10 步）：勞動部函釋（勞動法令查詢系統），存在 `mol_interpretations` 表；只收勞基法、施行細則、勞工請假規則、最低工資法相關、沒有標「廢」的函釋（`lib/mol-interp.ts` 的 `INTERP_SOURCE_LAWS`），擴充前要先跟使用者確認
+- 不做：其他法規的函釋、判決、法律意見
 
 ## 開發進度
 
-依 PLAN.md §8「進行順序與完成條件」依序進行（目前：第 1–9 步都已完成，已部署到 https://tw-labor-law-rag-s7fr.vercel.app ；下一步：第 10 步「勞動部函釋」，開始前要先跟使用者確認 PLAN §8 第 10 步的待決定事項），不要跳步驟做後面的功能。完成一個項目就在 PLAN.md 打勾；一步的「完成條件」達成才進下一步。
+依 PLAN.md §8「進行順序與完成條件」依序進行（目前：第 1–9 步都已完成，已部署到 https://tw-labor-law-rag-s7fr.vercel.app ；進行中：第 10 步「勞動部函釋」，決定事項已記在 PLAN §8 第 10 步），不要跳步驟做後面的功能。完成一個項目就在 PLAN.md 打勾；一步的「完成條件」達成才進下一步。
 
-§9 已決定：供應商用 Google Gemini（LLM 短問題用 Gemini 3.5 Flash-Lite、超過 40 字的長問題用 3.8 Flash，截圖整理用 Flash-Lite；embedding 輸出維度 1536）。§9「待決定」裡的事項（中文關鍵字檢索方案、法規擴充範圍…）以及要更換已決定的模型，都要先跟使用者確認，不要自己決定後直接寫進程式。
+§9 已決定：供應商用 Google Gemini（LLM 回答一律用 Gemini 3.8 Flash（2026-12-01 起；原本短問題用 3.5 Flash-Lite），截圖整理用 Flash-Lite；embedding 輸出維度 1536）。§9「待決定」裡的事項（中文關鍵字檢索方案、法規擴充範圍…）以及要更換已決定的模型，都要先跟使用者確認，不要自己決定後直接寫進程式。
 
 ## 常用指令
 
@@ -38,6 +39,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - CSS Lint：`pnpm lint:style`（Stylelint，設定在 `.stylelintrc.json`）
 - 同步法規：`pnpm sync`（`scripts/sync-laws.ts`，用 tsx 執行，會讀 `.env.local`）／`pnpm sync --dry-run`（只比對，不呼叫 embedding、不寫資料庫）。會寫入遠端資料庫並花 Gemini 額度，正式執行前先跟使用者確認；同步時也會更新罰則對照表 `data/penalties.json`（只更新對照表：`pnpm penalties`，不連網、不花額度）
 - 同步勞動部問答：`pnpm sync:faq`（`scripts/sync-mol-faq.ts`，抓勞動部網站、存原始頁面到 `data/raw/mol-faq/`、排除 held-out）／`pnpm sync:faq --dry-run`／`--cached`（用已下載的頁面）。會寫資料庫並花 embedding 額度，正式執行前先跟使用者確認
+- 同步勞動部函釋：`pnpm sync:interp`（`scripts/sync-mol-interp.ts`，逐頁抓勞動法令查詢系統、每個請求間隔 1 秒，原始頁面存 `data/raw/mol-interp/`；條文與函釋清單每次重抓、函釋詳細頁用快取）／`--dry-run`／`--cached`。會寫資料庫並花 embedding 額度，正式執行前先跟使用者確認
 - 資料庫型別：`pnpm exec supabase gen types typescript --remote > lib/database.types.ts`（每次套用 migration 後重新產生）
 - 測試：`pnpm test`（Vitest 單元測試，不連資料庫；設定在 `vitest.config.mts`，測試檔放 `tests/**/*.test.ts`）／`pnpm test:watch`
 - 評測：`pnpm eval`（`vitest.eval.config.mts`，跑 `eval/**/*.eval.ts`；連真實資料庫、會呼叫 Gemini 花額度，跟 `pnpm test` 分開）／`pnpm eval answers` 只跑回答評測，`EVAL_MODELS=<模型>` 只跑指定模型，`EVAL_LABEL=<名稱>` 讓檢索與回答評測的結果檔名加上這次改動的名稱（避免蓋掉前一次結果）。執行前先跟使用者確認
@@ -78,8 +80,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - 回答中的條號要經過引用檢查（`lib/citations.ts`）：不在這一輪檢索結果裡的條號標示為「無法驗證」，不做成可點的標籤
 - 條文卡片上的勞動部說明連結只能來自人工整理的 `data/official-links.json`，只顯示連結
 - 勞動部常見問答的內容只能來自 `pnpm sync:faq` 同步進 `mol_faqs` 的資料；送進 LLM 時和條文分開，用這一輪的代號標註（「（勞動部問答 A）」），不能寫成「法律規定」，和條文不一致時以條文為準；代號一樣要經過引用檢查（`lib/faq.ts` 的 `findFaqCitations`），問答卡片只由檢索結果產生、連到勞動部原頁面
-- 勞動部函釋仍不收錄、不送進 LLM
-- 頁尾固定顯示資料來源（歐噴資料庫 data.openfun.tw／法務部、勞動部常見問答與其授權條款）與「依法條本文與勞動部常見問答，不含勞動部函釋，非法律意見」
+- 勞動部函釋的內容只能來自 `pnpm sync:interp` 同步進 `mol_interpretations` 的資料（已廢止的不收）；送進 LLM 時和條文、問答分開，用這一輪的代號標註（「（勞動部函釋 A）」），寫成「勞動部函釋認為」，不能寫成「法律規定」，和條文不一致時以條文為準；代號要經過引用檢查（`lib/interp.ts` 的 `findInterpCitations`），函釋卡片只由檢索結果產生，附發文字號、日期，連到勞動法令查詢系統
+- 頁尾固定顯示資料來源（歐噴資料庫 data.openfun.tw／法務部、勞動部常見問答、勞動部勞動法令查詢系統與其授權條款）與「依法條本文、勞動部常見問答與部分勞動部函釋，非法律意見」
 
 ## 評測
 
