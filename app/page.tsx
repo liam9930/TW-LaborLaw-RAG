@@ -5,33 +5,43 @@ import { HeroMagpie } from './components/HeroMagpie';
 
 export default function Home() {
   return (
-    <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-8 px-4 pt-8 sm:pt-12">
-      <header className="flex items-center gap-6">
-        <div className="flex min-w-0 flex-1 flex-col gap-3">
-          <h1 className="text-[28px] leading-snug font-black sm:text-4xl sm:leading-snug">
-            有勞動法規的問題，
-            <br />
-            小鵲幫你找條文。
-          </h1>
-          <p className="leading-7 text-muted">
-            員工、主管、人資都能用。用日常用語提問，系統會從 {LAWS.length} 部台灣勞動法規（勞基法、勞工請假規則、性別平等工作法、勞保、就保、勞退、職災保險等）找出相關條文，回答的每一句都附上條號。
-          </p>
-        </div>
-        <HeroMagpie className="hidden w-44 shrink-0 sm:block md:w-52" />
-      </header>
-      <TailDivider />
+    <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-8 px-4 sm:pt-12">
+      {/* 手機寬度：淡藍底首屏貼著頁首、小鵲站在尾羽色帶上；640px 以上維持原本的白底與右側小鵲 */}
+      <div className="flex flex-col sm:gap-8">
+        <header className="-mx-4 flex flex-col gap-3 bg-primary-tint px-4 pt-4 sm:mx-0 sm:flex-row sm:items-center sm:gap-6 sm:bg-transparent sm:px-0 sm:pt-0">
+          <div className="flex min-w-0 flex-1 flex-col gap-3">
+            <h1 className="text-[28px] leading-snug font-black text-primary-strong sm:text-4xl sm:leading-snug sm:text-foreground">
+              有勞動法規的問題，
+              <br />
+              小鵲幫你找條文。
+            </h1>
+            <p className="leading-7 text-muted sm:hidden">員工、主管、人資都能用，用日常用語問就好。</p>
+            <p className="hidden leading-7 text-muted sm:block">
+              員工、主管、人資都能用。用日常用語提問，系統會從 {LAWS.length} 部台灣勞動法規（勞基法、勞工請假規則、性別平等工作法、勞保、就保、勞退、職災保險等）找出相關條文，回答的每一句都附上條號。
+            </p>
+          </div>
+          <div className="flex items-end justify-between sm:contents">
+            <ul className="flex flex-col items-start gap-2 pb-7 text-[13px] font-bold text-primary-strong sm:hidden">
+              <li className="rounded-full bg-surface px-3 py-1">{LAWS.length} 部台灣勞動法規</li>
+              <li className="rounded-full bg-surface px-3 py-1">每一句都附條號</li>
+            </ul>
+            <HeroMagpie className="relative z-10 -mr-2 -mb-4 w-40 shrink-0 sm:mr-0 sm:mb-0 sm:w-44 md:w-52" />
+          </div>
+        </header>
+        <TailDivider />
+      </div>
       <Chat popularQuestions={POPULAR_QUESTIONS} />
     </main>
   );
 }
 
-/** 分隔線：藍、黑、白，同藍鵲尾羽末端 */
+/** 分隔線：藍、黑、白，同藍鵲尾羽末端；手機寬度滿版、加粗，當首屏的底邊 */
 function TailDivider() {
   return (
-    <div aria-hidden="true" className="flex items-center">
-      <div className="h-1.5 flex-1 rounded-l-full bg-primary" />
-      <div className="h-1.5 w-2.5 bg-foreground" />
-      <div className="h-1.5 w-5 rounded-r-full bg-surface ring-1 ring-line ring-inset" />
+    <div aria-hidden="true" className="-mx-4 flex items-center sm:mx-0">
+      <div className="h-2 flex-1 bg-primary sm:h-1.5 sm:rounded-l-full" />
+      <div className="h-2 w-3.5 bg-foreground sm:h-1.5 sm:w-2.5" />
+      <div className="h-2 w-7 bg-surface sm:h-1.5 sm:w-5 sm:rounded-r-full sm:ring-1 sm:ring-line sm:ring-inset" />
     </div>
   );
 }
