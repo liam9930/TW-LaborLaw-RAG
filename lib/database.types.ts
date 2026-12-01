@@ -132,6 +132,54 @@ export type Database = {
         };
         Relationships: [];
       };
+      mol_interpretations: {
+        Row: {
+          body: string;
+          content_hash: string;
+          doc_no: string;
+          embedding: string | null;
+          embedding_model: string | null;
+          id: string;
+          issued_on: string | null;
+          issuer: string;
+          related_keys: string[];
+          search_text: string;
+          source_url: string;
+          subject: string;
+          updated_at: string;
+        };
+        Insert: {
+          body: string;
+          content_hash: string;
+          doc_no: string;
+          embedding?: string | null;
+          embedding_model?: string | null;
+          id: string;
+          issued_on?: string | null;
+          issuer: string;
+          related_keys?: string[];
+          search_text: string;
+          source_url: string;
+          subject: string;
+          updated_at?: string;
+        };
+        Update: {
+          body?: string;
+          content_hash?: string;
+          doc_no?: string;
+          embedding?: string | null;
+          embedding_model?: string | null;
+          id?: string;
+          issued_on?: string | null;
+          issuer?: string;
+          related_keys?: string[];
+          search_text?: string;
+          source_url?: string;
+          subject?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
     };
     Views: {
       [_ in never]: never;
@@ -171,6 +219,38 @@ export type Database = {
           similarity: number;
           source_url: string;
           subcategory: string;
+        }[];
+      };
+      match_interps_for_articles: {
+        Args: {
+          article_keys: string[];
+          match_count?: number;
+          query_embedding: string;
+        };
+        Returns: {
+          body: string;
+          doc_no: string;
+          id: string;
+          issued_on: string;
+          issuer: string;
+          related_keys: string[];
+          similarity: number;
+          source_url: string;
+          subject: string;
+        }[];
+      };
+      match_interps_vector: {
+        Args: { match_count?: number; query_embedding: string };
+        Returns: {
+          body: string;
+          doc_no: string;
+          id: string;
+          issued_on: string;
+          issuer: string;
+          related_keys: string[];
+          similarity: number;
+          source_url: string;
+          subject: string;
         }[];
       };
     };
