@@ -1,7 +1,7 @@
 'use client';
 
 import { useChat } from '@ai-sdk/react';
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type FormEvent, type ReactNode } from 'react';
 import { answerOutcome, isNotFoundAnswer, type AnswerOutcome } from '@/lib/answer-state';
 import { articleKey } from '@/lib/article-ref';
 import { arrangeCards } from '@/lib/cards';
@@ -18,6 +18,7 @@ import { FaqCard } from './FaqCard';
 import { InterpCard } from './InterpCard';
 import { PERCH_DEPART_MS, PERCH_RETURN_MS, PerchedMagpie, SourcesToast, type PerchPhase } from './InputMagpie';
 import { MagpieMark } from './Magpie';
+import { getHeroPresent, setTyping, subscribeHeroPresence, summonHero } from './magpie-bus';
 import { NextSteps } from './NextSteps';
 import { QuestionPicker } from './QuestionPicker';
 import { ScreenshotUpload } from './ScreenshotUpload';
@@ -253,6 +254,11 @@ const MIN_AWAY_MS = 300;
 /** 輸入框 + 對話區。熱門問題清單由 Server Component 傳入，還沒有對話時顯示成按鈕。 */
 export function Chat({ popularQuestions }: { popularQuestions: readonly string[] }) {
   const [input, setInput] = useState('');
+  /** 更新輸入框，同時告訴首頁小鵲有沒有在打字 */
+  function updateInput(value: string) {
+    setInput(value);
+    setTyping(value.trim() !== '');
+  }
   /** 偵測到好幾個問題時，等使用者選題（原本的文字與拆出的問題） */
   const [picker, setPicker] = useState<{ original: string; questions: string[] } | null>(null);
   /** 選題後還沒問的問題，顯示在輸入框上方，可以接著問 */
@@ -266,6 +272,12 @@ export function Chat({ popularQuestions }: { popularQuestions: readonly string[]
   /** 小鵲已經飛出畫面；回答比飛走動畫還快完成時，先記下飛回來的動作，等飛出去再執行 */
   const departed = useRef(true);
   const pendingReturn = useRef<(() => void) | null>(null);
+  /** 首頁小鵲（分鏡 2）在畫面上時，輸入框上先不放鳥；送出第一題時首頁小鵲飛下來，落地後才換成這裡的小鵲 */
+  const heroPresent = useSyncExternalStore(subscribeHeroPresence, getHeroPresent, () => false);
+  const [heroFlying, setHeroFlying] = useState(false);
+  const [heroLanded, setHeroLanded] = useState(false);
+  const perchVisible = heroLanded || (!heroPresent && !heroFlying);
+  const inputBoxRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const pendingTimers = timers.current;
@@ -280,12 +292,8 @@ export function Chat({ popularQuestions }: { popularQuestions: readonly string[]
     for (const id of timers.current.splice(0)) window.clearTimeout(id);
   }
 
-  /** 送出問題：小鵲飛走，飛出畫面後只剩一根羽毛 */
+  /** 小鵲從輸入框飛走，飛出畫面後只剩一根羽毛 */
   function depart() {
-    clearTimers();
-    setToast(null);
-    pendingReturn.current = null;
-    departed.current = false;
     const reduced = prefersReducedMotion();
     setPhase('departing');
     later(
@@ -365,18 +373,37 @@ export function Chat({ popularQuestions }: { popularQuestions: readonly string[]
       return;
     }
     ask(question);
-    setInput('');
+    updateInput('');
   }
 
+  /**
+   * 送出問題：小鵲出發去找條文。第一題時首頁小鵲先飛到輸入框（分鏡 2），落地後再出發；
+   * 回答比飛行還快完成時，飛回來的動作會等出發後才執行（pendingReturn）。
+   */
   function ask(question: string) {
     if (busy) return;
-    depart();
+    clearTimers();
+    setToast(null);
+    pendingReturn.current = null;
+    departed.current = false;
+    const box = inputBoxRef.current?.getBoundingClientRect();
+    // 落腳點：送出按鈕上方（和 PerchedMagpie 的 right-3、w-16 一致）
+    const summoned =
+      box !== undefined &&
+      !heroLanded &&
+      summonHero({ x: box.right - 44, y: box.top, width: 64 }, () => {
+        setHeroFlying(false);
+        setHeroLanded(true);
+        depart();
+      });
+    if (summoned) setHeroFlying(true);
+    else depart();
     void sendMessage({ text: question });
   }
 
   /** 把選到的問題放進輸入框，讓使用者修改後再送出 */
   function fillInput(question: string) {
-    setInput(question);
+    updateInput(question);
     inputRef.current?.focus();
   }
 
@@ -437,8 +464,8 @@ export function Chat({ popularQuestions }: { popularQuestions: readonly string[]
             </ul>
           </div>
         )}
-        <div className="relative flex gap-1.5 rounded-2xl border border-line bg-surface p-1.5 focus-within:border-primary">
-          <PerchedMagpie phase={phase} typing={input.trim() !== ''} carrying={carrying} />
+        <div ref={inputBoxRef} className="relative flex gap-1.5 rounded-2xl border border-line bg-surface p-1.5 focus-within:border-primary">
+          {perchVisible && <PerchedMagpie phase={phase} typing={input.trim() !== ''} carrying={carrying} />}
           {toast && !picker && <SourcesToast count={toast.count} onlyArticles={toast.onlyArticles} onClick={showSources} />}
           {picker && (
             <QuestionPicker
@@ -453,7 +480,7 @@ export function Chat({ popularQuestions }: { popularQuestions: readonly string[]
                 ask(picker.original);
                 setPicker(null);
                 setPending([]);
-                setInput('');
+                updateInput('');
               }}
               onCancel={() => {
                 setPicker(null);
@@ -469,7 +496,7 @@ export function Chat({ popularQuestions }: { popularQuestions: readonly string[]
             id="question"
             value={input}
             onChange={(event) => {
-              setInput(event.currentTarget.value);
+              updateInput(event.currentTarget.value);
               setPicker(null);
               // 開始打新的問題：小鵲放下卡片、抬起頭，回到待機（低頭看文字）
               if (phase === 'delivered' || phase === 'notFound') {
@@ -487,7 +514,7 @@ export function Chat({ popularQuestions }: { popularQuestions: readonly string[]
             disabled={busy}
             onConfirm={(question) => {
               ask(question);
-              setInput('');
+              updateInput('');
             }}
           />
           <button type="submit" disabled={busy || input.trim() === ''} className="min-h-11 shrink-0 rounded-xl bg-primary px-5 font-bold text-on-primary disabled:opacity-40">
