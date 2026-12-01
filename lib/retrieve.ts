@@ -1,8 +1,10 @@
-import type { RetrievedArticle } from '@/lib/chat-types';
+import type { RetrievedArticle, RetrievedFaq } from '@/lib/chat-types';
 import { embedQuery, toPgVector } from '@/lib/embed';
+import { selectFaqsForParts, type FaqRow, type FaqSettings } from '@/lib/faq';
 import { combineResults, type KeywordResult, type RetrievalSettings, type RetrievalSources } from '@/lib/hybrid';
 import type { LawSource } from '@/lib/laws';
 import { extractArticleRefs, type ArticleRef } from '@/lib/query-refs';
+import { splitQuestions } from '@/lib/question-split';
 import { createAdminClient } from '@/lib/supabase';
 
 /**
@@ -29,10 +31,10 @@ const toArticle = (row: ArticleRow, similarity: number | null): RetrievedArticle
   similarity,
 });
 
-/** 向量檢索：問題算一次向量，呼叫 match_articles_vector。 */
-export async function searchByVector(question: string, matchCount: number): Promise<RetrievedArticle[]> {
-  const embedding = await embedQuery(question);
-  const { data, error } = await createAdminClient().rpc('match_articles_vector', { query_embedding: toPgVector(embedding), match_count: matchCount });
+/** 向量檢索：呼叫 match_articles_vector。已經算好問題向量時傳入，避免重算。 */
+export async function searchByVector(question: string, matchCount: number, embedding?: readonly number[]): Promise<RetrievedArticle[]> {
+  const vector = embedding ?? (await embedQuery(question));
+  const { data, error } = await createAdminClient().rpc('match_articles_vector', { query_embedding: toPgVector(vector), match_count: matchCount });
   if (error) throw new Error(`向量檢索失敗：${error.message}`);
   return data.map((row) => toArticle(row, row.similarity));
 }
@@ -70,10 +72,10 @@ async function findArticles(refs: readonly ArticleRef[]): Promise<RetrievedArtic
 }
 
 /** 三路檢索的原始結果（評測時用同一份結果比較不同設定）。 */
-export async function fetchSources(question: string, settings: Pick<RetrievalSettings, 'candidateCount' | 'useExact' | 'useKeyword'>): Promise<RetrievalSources> {
+export async function fetchSources(question: string, settings: Pick<RetrievalSettings, 'candidateCount' | 'useExact' | 'useKeyword'>, embedding?: readonly number[]): Promise<RetrievalSources> {
   const [exact, vector, keyword] = await Promise.all([
     settings.useExact ? findArticles(extractArticleRefs(question)) : Promise.resolve([]),
-    searchByVector(question, settings.candidateCount),
+    searchByVector(question, settings.candidateCount, embedding),
     settings.useKeyword ? searchByKeyword(question, settings.candidateCount) : Promise.resolve([]),
   ]);
   return { exact, vector, keyword };
@@ -82,4 +84,38 @@ export async function fetchSources(question: string, settings: Pick<RetrievalSet
 /** 檢索並合併；回傳空陣列表示查不到。 */
 export async function retrieve(question: string, settings: RetrievalSettings): Promise<RetrievedArticle[]> {
   return combineResults(await fetchSources(question, settings), settings);
+}
+
+/** 勞動部問答的向量檢索（PLAN.md §8 第 9 步）：呼叫 match_faqs_vector，依相似度排序（還沒套門檻）。 */
+async function searchFaqRows(embedding: readonly number[], matchCount: number): Promise<FaqRow[]> {
+  const { data, error } = await createAdminClient().rpc('match_faqs_vector', { query_embedding: toPgVector(embedding), match_count: matchCount });
+  if (error) throw new Error(`問答檢索失敗：${error.message}`);
+  return data.map((row) => ({
+    id: row.id,
+    subcategory: row.subcategory,
+    question: row.question,
+    answer: row.answer,
+    sourceUrl: row.source_url,
+    updated: row.mol_updated_at,
+    similarity: row.similarity,
+  }));
+}
+
+/**
+ * 勞動部問答檢索：一次問好幾個問題時（例如「颱風停班會扣薪嗎？工讀生有資遣費嗎？」），每一小題各自檢索再輪流取，
+ * 避免整句的向量偏向其中一題；只有一題時用整句的向量（與條文共用）。
+ */
+export async function searchFaqs(question: string, embedding: readonly number[], settings: FaqSettings): Promise<RetrievedFaq[]> {
+  if (settings.count === 0) return [];
+  const parts = splitQuestions(question);
+  if (parts.length === 0) return selectFaqsForParts([await searchFaqRows(embedding, settings.count)], settings);
+  const lists = await Promise.all(parts.map(async (part) => searchFaqRows(await embedQuery(part), settings.maxMultiCount)));
+  return selectFaqsForParts(lists, settings);
+}
+
+/** 條文與勞動部問答一起檢索，整句的問題向量只算一次。 */
+export async function retrieveWithFaqs(question: string, settings: RetrievalSettings, faqSettings: FaqSettings): Promise<{ articles: RetrievedArticle[]; faqs: RetrievedFaq[] }> {
+  const embedding = await embedQuery(question);
+  const [sources, faqs] = await Promise.all([fetchSources(question, settings, embedding), searchFaqs(question, embedding, faqSettings)]);
+  return { articles: combineResults(sources, settings), faqs };
 }

@@ -35,3 +35,8 @@ export function summarizeContent(content: string, maxLength = 90): string {
 export function cardId(messageId: string, lawCode: string, articleNo: string): string {
   return `card-${messageId}-${lawCode}-${articleNo}`.replace(/[^\w-]/g, '_');
 }
+
+/** 勞動部問答卡片的 HTML id（回答裡的「勞動部問答 A」標籤連到這裡）。 */
+export function faqCardId(messageId: string, label: string): string {
+  return `faq-${messageId}-${label}`.replace(/[^\w-]/g, '_');
+}

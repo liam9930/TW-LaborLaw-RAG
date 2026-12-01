@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { citationAccuracy, findCitations, segmentAnswer } from '@/lib/citations';
+import { findFaqCitations } from '@/lib/faq';
 
 const retrieved = new Set(['勞動基準法:32', '勞動基準法:24', '勞工請假規則:9-1']);
 
@@ -82,5 +83,13 @@ describe('citationAccuracy', () => {
 
   it('沒有條號時回傳 null', () => {
     expect(citationAccuracy([])).toBeNull();
+  });
+});
+
+describe('segmentAnswer 勞動部問答', () => {
+  it('條號與問答標註依位置排列', () => {
+    const answer = '可以要求證明（勞工請假規則第 10 條）。收據也可以（勞動部問答 A）。';
+    const segments = segmentAnswer(answer, findCitations(answer, new Set(['勞工請假規則:10'])), findFaqCitations(answer, new Set(['A'])));
+    expect(segments.map((segment) => segment.type)).toEqual(['text', 'citation', 'text', 'faq', 'text']);
   });
 });

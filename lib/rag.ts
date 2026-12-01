@@ -1,21 +1,24 @@
 import { articleKey, parseArticleOnlyQuery } from '@/lib/article-ref';
 import { isLongQuestion } from '@/lib/chat-request';
-import type { RetrievedArticle } from '@/lib/chat-types';
+import type { RetrievedArticle, RetrievedFaq } from '@/lib/chat-types';
+import { FAQ_SETTINGS, type FaqSettings } from '@/lib/faq';
 import { citationName, findLaw, LAWS } from '@/lib/laws';
 import { selectPenalties, wantsPenalties } from '@/lib/penalties';
 import { PENALTY_INDEX } from '@/lib/penalties-data';
 import { buildSystemPrompt, buildUserPrompt, formatAmbiguousArticleReply, formatArticleReply, NOT_FOUND_PHRASE, NOT_FOUND_REPLY } from '@/lib/prompt';
-import { findArticle, retrieve } from '@/lib/retrieve';
+import { findArticle, retrieveWithFaqs } from '@/lib/retrieve';
 import { RETRIEVAL_SETTINGS } from '@/lib/retrieval-settings';
 
 /** 回答方式：直接回覆（條號直查、查不到）不呼叫 LLM；其餘把條文和問題交給 LLM。 */
 export type AnswerPlan =
   | { kind: 'direct'; reason: 'article-lookup' | 'article-ambiguous' | 'article-missing' | 'not-found' | 'popular'; articles: RetrievedArticle[]; reply: string }
-  | { kind: 'llm'; articles: RetrievedArticle[]; system: string; prompt: string };
+  | { kind: 'llm'; articles: RetrievedArticle[]; faqs: RetrievedFaq[]; system: string; prompt: string };
 
 export interface PlanOptions {
   /** 上一則使用者問題；這一輪單獨檢索查不到時，合併上一題再檢索一次（追問，例如「那休息日呢」） */
   previousQuestion?: string;
+  /** 勞動部問答的檢索設定；評測「加入問答前」時傳 NO_FAQ */
+  faqSettings?: FaqSettings;
 }
 
 /** Route Handler 與回答評測共用：決定這一題要怎麼回答。 */
@@ -42,9 +45,11 @@ export async function planAnswer(question: string, options: PlanOptions = {}): P
   }
 
   // 2. 混合檢索；全部低於門檻就直接回查不到，不呼叫 LLM（PLAN.md §5.3）
-  let articles = await retrieve(question, RETRIEVAL_SETTINGS);
+  // 勞動部問答用同一個問題向量一起找（PLAN.md §8 第 9 步）；條文查不到時不單靠問答回答
+  const faqSettings = options.faqSettings ?? FAQ_SETTINGS;
+  let { articles, faqs } = await retrieveWithFaqs(question, RETRIEVAL_SETTINGS, faqSettings);
   if (articles.length === 0 && options.previousQuestion) {
-    articles = await retrieve(`${options.previousQuestion}\n${question}`, RETRIEVAL_SETTINGS);
+    ({ articles, faqs } = await retrieveWithFaqs(`${options.previousQuestion}\n${question}`, RETRIEVAL_SETTINGS, faqSettings));
   }
   if (articles.length === 0) {
     return { kind: 'direct', reason: 'not-found', articles: [], reply: NOT_FOUND_REPLY };
@@ -59,7 +64,7 @@ export async function planAnswer(question: string, options: PlanOptions = {}): P
     articles = [...articles, ...(await fetchArticlesByKey(penaltyKeys))];
   }
 
-  return { kind: 'llm', articles, system: buildSystemPrompt(), prompt: buildUserPrompt(question, articles) };
+  return { kind: 'llm', articles, faqs, system: buildSystemPrompt(), prompt: buildUserPrompt(question, articles, faqs) };
 }
 
 /** 依 articleKey（「勞動基準法:79」）取出條文。 */

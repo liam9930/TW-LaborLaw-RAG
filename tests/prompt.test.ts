@@ -21,10 +21,16 @@ describe('buildSystemPrompt', () => {
   const prompt = buildSystemPrompt();
 
   it('包含兩條硬規則：只根據條文、每一句標條號，查不到就說查不到', () => {
-    expect(prompt).toContain('只根據提供的條文回答');
+    expect(prompt).toContain('只根據提供的條文與勞動部問答回答');
     expect(prompt).toContain('每一句都要在句尾');
     expect(prompt).toContain('（勞基法第 32 條）');
     expect(prompt).toContain(NOT_FOUND_PHRASE);
+  });
+
+  it('勞動部問答要分開標示、不能寫成法律規定、不一致時以條文為準', () => {
+    expect(prompt).toContain('（勞動部問答 A）');
+    expect(prompt).toContain('不能寫成「法律規定」');
+    expect(prompt).toContain('以條文為準');
   });
 
   it('先前的對話只用來理解問題，不能當作回答依據', () => {
@@ -80,5 +86,27 @@ describe('formatAmbiguousArticleReply', () => {
     expect(findCitations(reply, new Set())).toEqual([]);
     // 示範的寫法要能被條號直查解析
     expect(parseArticleOnlyQuery('勞基法 9')?.law?.name).toBe('勞動基準法');
+  });
+});
+
+describe('buildUserPrompt 勞動部問答', () => {
+  const faq = {
+    label: 'A',
+    id: '7270',
+    subcategory: '工資',
+    question: '請產假會被扣全勤獎金嗎？',
+    answer: '不得扣發。',
+    sourceUrl: 'https://www.mol.gov.tw/x/7270/post',
+    updated: '2026-04-15',
+    similarity: 0.8,
+  };
+
+  it('有問答時放在條文與問題之間', () => {
+    const prompt = buildUserPrompt('產假扣全勤合法嗎', [article9_1], [faq]);
+    expect(prompt).toContain('\n\n勞動部問答：\n[勞動部問答 A]（更新日期 2026-04-15）\n問題：請產假會被扣全勤獎金嗎？\n答案：不得扣發。\n\n問題：\n產假扣全勤合法嗎');
+  });
+
+  it('沒有問答時不出現問答區塊', () => {
+    expect(buildUserPrompt('產假扣全勤合法嗎', [article9_1])).not.toContain('勞動部問答');
   });
 });

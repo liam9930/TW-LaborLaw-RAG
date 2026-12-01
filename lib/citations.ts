@@ -1,4 +1,5 @@
 import { articleKey, buildArticleNo, NUMBER_PATTERN } from '@/lib/article-ref';
+import type { FaqCitation } from '@/lib/faq';
 import { findLaw, LAW_NAME_PATTERN } from '@/lib/laws';
 
 /**
@@ -47,16 +48,21 @@ export function findCitations(answer: string, retrievedKeys: ReadonlySet<string>
   return citations;
 }
 
-export type AnswerSegment = { type: 'text'; text: string } | { type: 'citation'; citation: Citation };
+export type AnswerSegment = { type: 'text'; text: string } | { type: 'citation'; citation: Citation } | { type: 'faq'; citation: FaqCitation };
 
-/** 把回答切成一般文字和條號標註，前端據此畫出條號標籤。 */
-export function segmentAnswer(answer: string, citations: readonly Citation[]): AnswerSegment[] {
+/** 把回答切成一般文字、條號標註與勞動部問答標註，前端據此畫出標籤。 */
+export function segmentAnswer(answer: string, citations: readonly Citation[], faqCitations: readonly FaqCitation[] = []): AnswerSegment[] {
+  const marks: (AnswerSegment & { start: number; end: number })[] = [
+    ...citations.map((citation) => ({ type: 'citation' as const, citation, start: citation.start, end: citation.end })),
+    ...faqCitations.map((citation) => ({ type: 'faq' as const, citation, start: citation.start, end: citation.end })),
+  ].sort((a, b) => a.start - b.start);
   const segments: AnswerSegment[] = [];
   let cursor = 0;
-  for (const citation of citations) {
-    if (citation.start > cursor) segments.push({ type: 'text', text: answer.slice(cursor, citation.start) });
-    segments.push({ type: 'citation', citation });
-    cursor = citation.end;
+  for (const { start, end, ...segment } of marks) {
+    if (start < cursor) continue;
+    if (start > cursor) segments.push({ type: 'text', text: answer.slice(cursor, start) });
+    segments.push(segment);
+    cursor = end;
   }
   if (cursor < answer.length) segments.push({ type: 'text', text: answer.slice(cursor) });
   return segments;

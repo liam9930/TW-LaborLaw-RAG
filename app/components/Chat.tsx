@@ -1,15 +1,19 @@
 'use client';
 
 import { useChat } from '@ai-sdk/react';
-import { useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
 import { articleKey } from '@/lib/article-ref';
 import { arrangeCards } from '@/lib/cards';
 import type { ArticlesData, ChatUIMessage } from '@/lib/chat-types';
 import { MAX_QUESTION_LENGTH } from '@/lib/chat-request';
 import { findCitations } from '@/lib/citations';
+import { findFaqCitations } from '@/lib/faq';
+import { splitQuestions } from '@/lib/question-split';
 import { AnswerText } from './AnswerText';
 import { CitationCard } from './CitationCard';
+import { FaqCard } from './FaqCard';
 import { NextSteps } from './NextSteps';
+import { QuestionPicker } from './QuestionPicker';
 import { ScreenshotUpload } from './ScreenshotUpload';
 
 function messageText(message: ChatUIMessage): string {
@@ -26,7 +30,10 @@ function messageArticles(message: ChatUIMessage): ArticlesData {
 /** 一則回答：本文（條號標籤經過引用檢查）+ 引用卡片。 */
 function AssistantMessage({ message }: { message: ChatUIMessage }) {
   const text = messageText(message);
-  const { articles, officialLinks, showNextSteps } = messageArticles(message);
+  const { articles, officialLinks, showNextSteps, faqs = [] } = messageArticles(message);
+  const faqCitations = findFaqCitations(text, new Set(faqs.map((faq) => faq.label)));
+  const citedFaqLabels = new Set(faqCitations.filter((citation) => citation.verified).map((citation) => citation.label));
+  const citedFaqs = faqs.filter((faq) => citedFaqLabels.has(faq.label));
   const citations = findCitations(text, new Set(articles.map((article) => articleKey(article.lawName, article.articleNo))));
   const { cited, others } = arrangeCards(articles, citations);
   const card = (article: (typeof articles)[number]) => (
@@ -35,11 +42,19 @@ function AssistantMessage({ message }: { message: ChatUIMessage }) {
 
   return (
     <li className="flex flex-col gap-3 rounded-2xl border border-zinc-200 px-4 py-3 dark:border-zinc-800">
-      <AnswerText messageId={message.id} text={text} citations={citations} articles={articles} />
+      <AnswerText messageId={message.id} text={text} citations={citations} faqCitations={faqCitations} articles={articles} />
       {cited.length > 0 && (
         <section aria-label="引用條文" className="flex flex-col gap-2">
           <h2 className="text-sm font-medium text-zinc-500 dark:text-zinc-400">引用條文</h2>
           {cited.map(card)}
+        </section>
+      )}
+      {citedFaqs.length > 0 && (
+        <section aria-label="勞動部問答" className="flex flex-col gap-2">
+          <h2 className="text-sm font-medium text-zinc-500 dark:text-zinc-400">勞動部問答（勞動部說明，不是法律條文）</h2>
+          {citedFaqs.map((faq) => (
+            <FaqCard key={faq.label} messageId={message.id} faq={faq} />
+          ))}
         </section>
       )}
       {showNextSteps && <NextSteps />}
@@ -56,6 +71,11 @@ function AssistantMessage({ message }: { message: ChatUIMessage }) {
 /** 輸入框 + 對話區。熱門問題清單由 Server Component 傳入，還沒有對話時顯示成按鈕。 */
 export function Chat({ popularQuestions }: { popularQuestions: readonly string[] }) {
   const [input, setInput] = useState('');
+  /** 偵測到好幾個問題時，等使用者選題（原本的文字與拆出的問題） */
+  const [picker, setPicker] = useState<{ original: string; questions: string[] } | null>(null);
+  /** 選題後還沒問的問題，顯示在輸入框上方，可以接著問 */
+  const [pending, setPending] = useState<string[]>([]);
+  const inputRef = useRef<HTMLInputElement>(null);
   const { messages, sendMessage, status, error } = useChat<ChatUIMessage>();
   const busy = status === 'submitted' || status === 'streaming';
 
@@ -63,6 +83,11 @@ export function Chat({ popularQuestions }: { popularQuestions: readonly string[]
     event.preventDefault();
     const question = input.trim();
     if (question === '' || busy) return;
+    const questions = splitQuestions(question);
+    if (questions.length > 0) {
+      setPicker({ original: question, questions });
+      return;
+    }
     ask(question);
     setInput('');
   }
@@ -70,6 +95,12 @@ export function Chat({ popularQuestions }: { popularQuestions: readonly string[]
   function ask(question: string) {
     if (busy) return;
     void sendMessage({ text: question });
+  }
+
+  /** 把選到的問題放進輸入框，讓使用者修改後再送出 */
+  function fillInput(question: string) {
+    setInput(question);
+    inputRef.current?.focus();
   }
 
   return (
@@ -106,14 +137,60 @@ export function Chat({ popularQuestions }: { popularQuestions: readonly string[]
       {error && <p className="text-sm text-red-600 dark:text-red-400">系統暫時無法回答，可能是短時間內提問太多次，請稍後再試。</p>}
 
       <form onSubmit={handleSubmit} className="sticky bottom-0 flex flex-col gap-1 bg-background py-4">
+        {pending.length > 0 && (
+          <div className="flex flex-col gap-1">
+            <p className="text-xs text-zinc-500">還沒問的問題（按一下放進輸入框）：</p>
+            <ul className="flex flex-wrap gap-2">
+              {pending.map((question) => (
+                <li key={question}>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      fillInput(question);
+                      setPending(pending.filter((item) => item !== question));
+                    }}
+                    className="rounded-full border border-zinc-300 px-3 py-1 text-left text-sm hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-900"
+                  >
+                    {question}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
         <div className="relative flex gap-2">
+          {picker && (
+            <QuestionPicker
+              questions={picker.questions}
+              onPick={(question) => {
+                setPending(picker.questions.filter((item) => item !== question));
+                setPicker(null);
+                fillInput(question);
+              }}
+              onAskAll={() => {
+                if (busy) return;
+                ask(picker.original);
+                setPicker(null);
+                setPending([]);
+                setInput('');
+              }}
+              onCancel={() => {
+                setPicker(null);
+                inputRef.current?.focus();
+              }}
+            />
+          )}
           <label htmlFor="question" className="sr-only">
             輸入問題
           </label>
           <input
+            ref={inputRef}
             id="question"
             value={input}
-            onChange={(event) => setInput(event.currentTarget.value)}
+            onChange={(event) => {
+              setInput(event.currentTarget.value);
+              setPicker(null);
+            }}
             maxLength={MAX_QUESTION_LENGTH}
             placeholder="例如：老闆要我加班可以拒絕嗎？或輸入「勞基法第 42 條」"
             className="min-w-0 flex-1 rounded-xl border border-zinc-300 px-4 py-2 dark:border-zinc-700 dark:bg-zinc-900"
