@@ -1,19 +1,23 @@
 'use client';
 
 import { useChat } from '@ai-sdk/react';
-import { useRef, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from 'react';
+import { answerOutcome, isNotFoundAnswer, type AnswerOutcome } from '@/lib/answer-state';
 import { articleKey } from '@/lib/article-ref';
 import { arrangeCards } from '@/lib/cards';
-import type { ArticlesData, ChatUIMessage } from '@/lib/chat-types';
+import type { ArticlesData, ChatUIMessage, RetrievedArticle } from '@/lib/chat-types';
 import { MAX_QUESTION_LENGTH } from '@/lib/chat-request';
 import { findCitations } from '@/lib/citations';
 import { findFaqCitations } from '@/lib/faq';
 import { findInterpCitations } from '@/lib/interp';
+import { citationName, findLaw } from '@/lib/laws';
 import { splitQuestions } from '@/lib/question-split';
 import { AnswerText } from './AnswerText';
 import { CitationCard } from './CitationCard';
 import { FaqCard } from './FaqCard';
 import { InterpCard } from './InterpCard';
+import { PERCH_DEPART_MS, PERCH_RETURN_MS, PerchedMagpie, SourcesToast, type PerchPhase } from './InputMagpie';
+import { MagpieMark } from './Magpie';
 import { NextSteps } from './NextSteps';
 import { QuestionPicker } from './QuestionPicker';
 import { ScreenshotUpload } from './ScreenshotUpload';
@@ -29,8 +33,8 @@ function messageArticles(message: ChatUIMessage): ArticlesData {
   return message.parts.find((part) => part.type === 'data-articles')?.data ?? { articles: [], officialLinks: {} };
 }
 
-/** 一則回答：本文（條號標籤經過引用檢查）+ 引用卡片。 */
-function AssistantMessage({ message }: { message: ChatUIMessage }) {
+/** 引用檢查後的一則回答：本文、通過檢查的條文／問答／函釋，以及檢索到但沒有引用的條文。 */
+function analyzeMessage(message: ChatUIMessage) {
   const text = messageText(message);
   const { articles, officialLinks, showNextSteps, faqs = [], interps = [] } = messageArticles(message);
   const faqCitations = findFaqCitations(text, new Set(faqs.map((faq) => faq.label)));
@@ -41,45 +45,210 @@ function AssistantMessage({ message }: { message: ChatUIMessage }) {
   const citedInterps = interps.filter((interp) => citedInterpLabels.has(interp.label));
   const citations = findCitations(text, new Set(articles.map((article) => articleKey(article.lawName, article.articleNo))));
   const { cited, others } = arrangeCards(articles, citations);
-  const card = (article: (typeof articles)[number]) => (
-    <CitationCard key={articleKey(article.lawName, article.articleNo)} messageId={message.id} article={article} officialLinks={officialLinks[articleKey(article.lawName, article.articleNo)] ?? []} />
-  );
+  return {
+    text,
+    articles,
+    officialLinks,
+    showNextSteps,
+    faqCitations,
+    citedFaqs,
+    interpCitations,
+    citedInterps,
+    citations,
+    cited,
+    others,
+    verifiedCount: cited.length + citedFaqs.length + citedInterps.length,
+  };
+}
 
+/** 一則回答的卡片區 id，小鵲的提示「送來 N 張條文卡」點了會捲到這裡 */
+const sourcesId = (messageId: string) => `sources-${messageId}`;
+
+const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/**
+ * 卡片區捲進畫面（上緣進到畫面上方四分之三）時才回傳 true，只觸發一次（PLAN.md §8 第 11 步分鏡 3）。
+ * 不支援 IntersectionObserver 的瀏覽器直接顯示。
+ */
+function useRevealOnce() {
+  const [revealed, setRevealed] = useState(false);
+  const ref = useCallback(
+    (node: HTMLDivElement | null) => {
+      if (!node || revealed) return;
+      if (typeof IntersectionObserver === 'undefined') {
+        setRevealed(true);
+        return;
+      }
+      const observer = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((entry) => entry.isIntersecting)) {
+            setRevealed(true);
+            observer.disconnect();
+          }
+        },
+        { rootMargin: '0px 0px -25% 0px' },
+      );
+      observer.observe(node);
+      return () => observer.disconnect();
+    },
+    [revealed],
+  );
+  return [ref, revealed] as const;
+}
+
+/** 送卡片動畫的一張卡片：卡片區捲進畫面後依序落下（globals.css 的 .deliver-card），減少動態效果時直接顯示。 */
+function Delivered({ index, revealed, children }: { index: number; revealed: boolean; children: ReactNode }) {
   return (
-    <li className="flex flex-col gap-3 rounded-2xl border border-zinc-200 px-4 py-3 dark:border-zinc-800">
-      <AnswerText messageId={message.id} text={text} citations={citations} faqCitations={faqCitations} interpCitations={interpCitations} articles={articles} />
-      {cited.length > 0 && (
-        <section aria-label="引用條文" className="flex flex-col gap-2">
-          <h2 className="text-sm font-medium text-zinc-500 dark:text-zinc-400">引用條文</h2>
-          {cited.map(card)}
-        </section>
-      )}
-      {citedFaqs.length > 0 && (
-        <section aria-label="勞動部問答" className="flex flex-col gap-2">
-          <h2 className="text-sm font-medium text-zinc-500 dark:text-zinc-400">勞動部問答（勞動部說明，不是法律條文）</h2>
-          {citedFaqs.map((faq) => (
-            <FaqCard key={faq.label} messageId={message.id} faq={faq} />
-          ))}
-        </section>
-      )}
-      {citedInterps.length > 0 && (
-        <section aria-label="勞動部函釋" className="flex flex-col gap-2">
-          <h2 className="text-sm font-medium text-zinc-500 dark:text-zinc-400">勞動部函釋（行政解釋，不是法律條文）</h2>
-          {citedInterps.map((interp) => (
-            <InterpCard key={interp.label} messageId={message.id} interp={interp} />
-          ))}
-        </section>
-      )}
-      {showNextSteps && <NextSteps />}
-      {others.length > 0 && (
-        <details className="text-sm">
-          <summary className="cursor-pointer text-zinc-500 dark:text-zinc-400">其他檢索到、但回答沒有引用的條文（{others.length} 條）</summary>
-          <div className="mt-2 flex flex-col gap-2">{others.map(card)}</div>
-        </details>
-      )}
+    <div className={revealed ? 'deliver-card' : 'deliver-wait'} style={{ '--deliver-index': index } as CSSProperties}>
+      {children}
+    </div>
+  );
+}
+
+/** 回答旁的小鵲頭像 */
+function AnswerAvatar() {
+  return (
+    <span className="mt-1 hidden shrink-0 rounded-full bg-surface p-1 ring-1 ring-line sm:block">
+      <MagpieMark size={28} detailed={false} />
+    </span>
+  );
+}
+
+const articleLabel = (article: RetrievedArticle) => {
+  const law = findLaw(article.lawName);
+  return `${law ? citationName(law) : article.lawName} 第 ${article.articleNo} 條`;
+};
+
+/** 整理回答時最多列出幾條找到的條文，其餘用「等 N 條」 */
+const PENDING_ARTICLE_CHIPS = 4;
+
+/**
+ * 回答還沒有文字時的等待畫面（PLAN.md §8 第 11 步）：
+ * - 找條文：送出後、還沒收到檢索結果
+ * - 整理回答：已收到檢索結果（條號標籤只來自檢索結果，不是 LLM 產生的），等 LLM 開始出字
+ */
+function PendingAnswer({ articles = [], faqCount = 0, interpCount = 0 }: { articles?: readonly RetrievedArticle[]; faqCount?: number; interpCount?: number }) {
+  const found = articles.length > 0;
+  const extras = [faqCount > 0 && `勞動部問答 ${faqCount} 則`, interpCount > 0 && `函釋 ${interpCount} 則`].filter(Boolean).join('、');
+  return (
+    <li className="flex items-start gap-3">
+      <AnswerAvatar />
+      <div className="flex min-w-0 flex-1 flex-col gap-4 rounded-2xl rounded-tl-sm border border-line bg-surface px-4 py-4 sm:px-5">
+        <p className="flex items-center gap-2 text-sm font-bold text-primary-strong">
+          <span aria-hidden="true" className="status-pulse size-2 rounded-full bg-primary" />
+          {found ? `找到 ${articles.length} 條相關條文${extras ? `，另有${extras}` : ''}，正在整理回答` : '正在找相關條文'}
+        </p>
+        {found && (
+          <ul aria-label="找到的條文" className="flex flex-wrap gap-1.5">
+            {articles.slice(0, PENDING_ARTICLE_CHIPS).map((article) => (
+              <li key={articleKey(article.lawName, article.articleNo)} className="pending-chip rounded-md bg-background px-2 py-0.5 text-xs text-muted ring-1 ring-line">
+                {articleLabel(article)}
+              </li>
+            ))}
+            {articles.length > PENDING_ARTICLE_CHIPS && <li className="px-1 py-0.5 text-xs text-muted">等 {articles.length} 條</li>}
+          </ul>
+        )}
+        <div aria-hidden="true" className="flex flex-col gap-2.5">
+          <div className="skeleton h-3 w-[92%] rounded-full" />
+          <div className="skeleton h-3 w-[84%] rounded-full" />
+          <div className="skeleton h-3 w-[58%] rounded-full" />
+        </div>
+      </div>
     </li>
   );
 }
+
+/**
+ * 一則回答：本文（條號標籤經過引用檢查）+ 引用卡片。
+ * 串流期間只顯示本文；完成後卡片區捲進畫面時，卡片依序落下（PLAN.md §8 第 11 步）。整題查不到時用虛線框。
+ */
+function AssistantMessage({ message, streaming }: { message: ChatUIMessage; streaming: boolean }) {
+  const { text, articles, officialLinks, showNextSteps, faqCitations, citedFaqs, interpCitations, citedInterps, citations, cited, others, verifiedCount } = analyzeMessage(message);
+  const [sourcesRef, revealed] = useRevealOnce();
+  const card = (article: (typeof articles)[number]) => (
+    <CitationCard key={articleKey(article.lawName, article.articleNo)} messageId={message.id} article={article} officialLinks={officialLinks[articleKey(article.lawName, article.articleNo)] ?? []} />
+  );
+  const answer = <AnswerText messageId={message.id} text={text} citations={citations} faqCitations={faqCitations} interpCitations={interpCitations} articles={articles} streaming={streaming} />;
+  const otherCards = others.length > 0 && (
+    <details className="text-sm">
+      <summary className="cursor-pointer text-muted">其他檢索到、但回答沒有引用的條文（{others.length} 條）</summary>
+      <div className="mt-2 flex flex-col gap-2">{others.map(card)}</div>
+    </details>
+  );
+
+  // 串流剛開始：已收到檢索結果、文字還沒出來
+  if (streaming && text.trim() === '') {
+    const { faqs = [], interps = [] } = messageArticles(message);
+    return <PendingAnswer articles={articles} faqCount={faqs.length} interpCount={interps.length} />;
+  }
+
+  if (!streaming && isNotFoundAnswer(text, verifiedCount)) {
+    return (
+      <li className="flex flex-col gap-3 rounded-2xl border border-dashed border-line bg-surface px-5 py-4">
+        {answer}
+        {otherCards}
+      </li>
+    );
+  }
+
+  let deliverIndex = 0;
+
+  return (
+    <li className="flex items-start gap-3">
+      <AnswerAvatar />
+      <div className="flex min-w-0 flex-1 flex-col gap-4 rounded-2xl rounded-tl-sm border border-line bg-surface px-4 py-4 sm:px-5">
+        {answer}
+        {!streaming && (
+          <div ref={sourcesRef} id={sourcesId(message.id)} className="flex scroll-mt-6 flex-col gap-4">
+            {cited.length > 0 && (
+              <section aria-label="引用條文" className="flex flex-col gap-2">
+                <h2 className="text-sm font-bold text-muted">引用條文</h2>
+                {cited.map((article) => (
+                  <Delivered key={articleKey(article.lawName, article.articleNo)} index={deliverIndex++} revealed={revealed}>
+                    {card(article)}
+                  </Delivered>
+                ))}
+              </section>
+            )}
+            {citedFaqs.length > 0 && (
+              <section aria-label="勞動部問答" className="flex flex-col gap-2">
+                <h2 className="text-sm font-bold text-muted">勞動部問答（勞動部說明，不是法律條文）</h2>
+                {citedFaqs.map((faq) => (
+                  <Delivered key={faq.label} index={deliverIndex++} revealed={revealed}>
+                    <FaqCard messageId={message.id} faq={faq} />
+                  </Delivered>
+                ))}
+              </section>
+            )}
+            {citedInterps.length > 0 && (
+              <section aria-label="勞動部函釋" className="flex flex-col gap-2">
+                <h2 className="text-sm font-bold text-muted">勞動部函釋（行政解釋，不是法律條文）</h2>
+                {citedInterps.map((interp) => (
+                  <Delivered key={interp.label} index={deliverIndex++} revealed={revealed}>
+                    <InterpCard messageId={message.id} interp={interp} />
+                  </Delivered>
+                ))}
+              </section>
+            )}
+            {showNextSteps && <NextSteps />}
+            {otherCards}
+          </div>
+        )}
+      </div>
+    </li>
+  );
+}
+
+interface ToastState {
+  count: number;
+  onlyArticles: boolean;
+  targetId: string;
+}
+
+/** 提示顯示多久後收起，小鵲同時放下卡片回到待機 */
+const TOAST_MS = 6000;
+/** 回答太快時（熱門問題、條號直查），小鵲至少離開這麼久才飛回來，看得出「去找了一趟」 */
+const MIN_AWAY_MS = 300;
 
 /** 輸入框 + 對話區。熱門問題清單由 Server Component 傳入，還沒有對話時顯示成按鈕。 */
 export function Chat({ popularQuestions }: { popularQuestions: readonly string[] }) {
@@ -89,8 +258,102 @@ export function Chat({ popularQuestions }: { popularQuestions: readonly string[]
   /** 選題後還沒問的問題，顯示在輸入框上方，可以接著問 */
   const [pending, setPending] = useState<string[]>([]);
   const inputRef = useRef<HTMLInputElement>(null);
-  const { messages, sendMessage, status, error } = useChat<ChatUIMessage>();
+  /** 輸入框上的小鵲（PLAN.md §8 第 11 步分鏡 1） */
+  const [phase, setPhase] = useState<PerchPhase>('idle');
+  const [carrying, setCarrying] = useState(false);
+  const [toast, setToast] = useState<ToastState | null>(null);
+  const timers = useRef<number[]>([]);
+  /** 小鵲已經飛出畫面；回答比飛走動畫還快完成時，先記下飛回來的動作，等飛出去再執行 */
+  const departed = useRef(true);
+  const pendingReturn = useRef<(() => void) | null>(null);
+
+  useEffect(() => {
+    const pendingTimers = timers.current;
+    return () => pendingTimers.forEach((id) => window.clearTimeout(id));
+  }, []);
+
+  function later(callback: () => void, ms: number) {
+    timers.current.push(window.setTimeout(callback, ms));
+  }
+
+  function clearTimers() {
+    for (const id of timers.current.splice(0)) window.clearTimeout(id);
+  }
+
+  /** 送出問題：小鵲飛走，飛出畫面後只剩一根羽毛 */
+  function depart() {
+    clearTimers();
+    setToast(null);
+    pendingReturn.current = null;
+    departed.current = false;
+    const reduced = prefersReducedMotion();
+    setPhase('departing');
+    later(
+      () => {
+        departed.current = true;
+        setPhase('away');
+        const comeBackNow = pendingReturn.current;
+        pendingReturn.current = null;
+        // 回答太快時（熱門問題、條號直查），讓小鵲離開一下再回來，看得出「去找了一趟」
+        if (comeBackNow) later(comeBackNow, reduced ? 0 : MIN_AWAY_MS);
+      },
+      reduced ? 0 : PERCH_DEPART_MS,
+    );
+  }
+
+  /** 回答完成：小鵲飛回來；有卡片就叼著卡片，卡片在畫面外時顯示提示 */
+  function comeBack(outcome: AnswerOutcome, sources: ToastState | null) {
+    const fly = () => {
+      const reduced = prefersReducedMotion();
+      setCarrying(outcome === 'delivered');
+      setPhase('returning');
+      later(
+        () => {
+          if (outcome === 'plain') {
+            setPhase('idle');
+            return;
+          }
+          setPhase(outcome);
+          if (outcome === 'delivered' && sources) {
+            const target = document.getElementById(sources.targetId);
+            const inView = target !== null && target.getBoundingClientRect().top < window.innerHeight * 0.75;
+            if (!inView) setToast(sources);
+            later(() => {
+              setToast(null);
+              setPhase((current) => (current === 'delivered' ? 'idle' : current));
+            }, TOAST_MS);
+          }
+        },
+        reduced ? 0 : PERCH_RETURN_MS,
+      );
+    };
+    if (departed.current) {
+      clearTimers();
+      fly();
+    } else {
+      pendingReturn.current = fly;
+    }
+  }
+
+  const { messages, sendMessage, status, error } = useChat<ChatUIMessage>({
+    onFinish: ({ message, isError, isAbort }) => {
+      if (isError || isAbort || message.role !== 'assistant') {
+        comeBack('plain', null);
+        return;
+      }
+      const { text, verifiedCount, citedFaqs, citedInterps } = analyzeMessage(message);
+      comeBack(answerOutcome(text, verifiedCount), { count: verifiedCount, onlyArticles: citedFaqs.length + citedInterps.length === 0, targetId: sourcesId(message.id) });
+    },
+    onError: () => comeBack('plain', null),
+  });
   const busy = status === 'submitted' || status === 'streaming';
+
+  /** 點提示：捲到這則回答的卡片，提示收起 */
+  function showSources() {
+    if (!toast) return;
+    document.getElementById(toast.targetId)?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
+    setToast(null);
+  }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -107,6 +370,7 @@ export function Chat({ popularQuestions }: { popularQuestions: readonly string[]
 
   function ask(question: string) {
     if (busy) return;
+    depart();
     void sendMessage({ text: question });
   }
 
@@ -120,11 +384,11 @@ export function Chat({ popularQuestions }: { popularQuestions: readonly string[]
     <section className="flex flex-1 flex-col gap-6">
       {messages.length === 0 && popularQuestions.length > 0 && (
         <div className="flex flex-col gap-2">
-          <h2 className="text-sm font-medium text-zinc-500 dark:text-zinc-400">熱門問題</h2>
+          <h2 className="text-sm font-bold text-muted">熱門問題</h2>
           <ul className="flex flex-wrap gap-2">
             {popularQuestions.map((question) => (
               <li key={question}>
-                <button type="button" onClick={() => ask(question)} className="rounded-full border border-zinc-300 px-3 py-1 text-sm hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-900">
+                <button type="button" onClick={() => ask(question)} className="min-h-10 rounded-full border border-line bg-surface px-4 text-sm hover:border-primary hover:text-primary-strong">
                   {question}
                 </button>
               </li>
@@ -133,26 +397,28 @@ export function Chat({ popularQuestions }: { popularQuestions: readonly string[]
         </div>
       )}
       <ol className="flex flex-col gap-6" aria-live="polite">
-        {messages.map((message) => {
+        {messages.map((message, index) => {
           if (message.role === 'user') {
             return (
-              <li key={message.id} className="self-end rounded-2xl bg-zinc-900 px-4 py-2 whitespace-pre-wrap text-white dark:bg-zinc-100 dark:text-zinc-900">
+              <li key={message.id} className="max-w-[85%] self-end rounded-2xl rounded-br-sm bg-primary-strong px-4 py-2.5 whitespace-pre-wrap text-on-primary">
                 {messageText(message)}
               </li>
             );
           }
-          return <AssistantMessage key={message.id} message={message} />;
+          // AI SDK 在「已送出」時就會先建立空的回答訊息，所以送出與串流期間的最後一則回答都算進行中
+          return <AssistantMessage key={message.id} message={message} streaming={busy && index === messages.length - 1} />;
         })}
-        {status === 'submitted' && <li className="text-sm text-zinc-500">查詢條文中…</li>}
+        {/* 回答訊息還沒建立時才另外顯示等待畫面，避免和空的回答訊息重複 */}
+        {status === 'submitted' && messages.at(-1)?.role !== 'assistant' && <PendingAnswer />}
       </ol>
 
       {/* 被 Vercel Firewall 的每 IP 請求上限擋下時也會走到這裡（HTTP 429） */}
       {error && <p className="text-sm text-red-600 dark:text-red-400">系統暫時無法回答，可能是短時間內提問太多次，請稍後再試。</p>}
 
-      <form onSubmit={handleSubmit} className="sticky bottom-0 flex flex-col gap-1 bg-background py-4">
+      <form onSubmit={handleSubmit} className="sticky bottom-0 flex flex-col gap-2 bg-background py-4">
         {pending.length > 0 && (
           <div className="flex flex-col gap-1">
-            <p className="text-xs text-zinc-500">還沒問的問題（按一下放進輸入框）：</p>
+            <p className="text-xs text-muted">還沒問的問題（按一下放進輸入框）：</p>
             <ul className="flex flex-wrap gap-2">
               {pending.map((question) => (
                 <li key={question}>
@@ -162,7 +428,7 @@ export function Chat({ popularQuestions }: { popularQuestions: readonly string[]
                       fillInput(question);
                       setPending(pending.filter((item) => item !== question));
                     }}
-                    className="rounded-full border border-zinc-300 px-3 py-1 text-left text-sm hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-900"
+                    className="min-h-10 rounded-full border border-line bg-surface px-4 text-left text-sm hover:border-primary hover:text-primary-strong"
                   >
                     {question}
                   </button>
@@ -171,7 +437,9 @@ export function Chat({ popularQuestions }: { popularQuestions: readonly string[]
             </ul>
           </div>
         )}
-        <div className="relative flex gap-2">
+        <div className="relative flex gap-1.5 rounded-2xl border border-line bg-surface p-1.5 focus-within:border-primary">
+          <PerchedMagpie phase={phase} typing={input.trim() !== ''} carrying={carrying} />
+          {toast && !picker && <SourcesToast count={toast.count} onlyArticles={toast.onlyArticles} onClick={showSources} />}
           {picker && (
             <QuestionPicker
               questions={picker.questions}
@@ -203,10 +471,16 @@ export function Chat({ popularQuestions }: { popularQuestions: readonly string[]
             onChange={(event) => {
               setInput(event.currentTarget.value);
               setPicker(null);
+              // 開始打新的問題：小鵲放下卡片、抬起頭，回到待機（低頭看文字）
+              if (phase === 'delivered' || phase === 'notFound') {
+                clearTimers();
+                setPhase('idle');
+                setToast(null);
+              }
             }}
             maxLength={MAX_QUESTION_LENGTH}
-            placeholder="例如：老闆要我加班可以拒絕嗎？或輸入「勞基法第 42 條」"
-            className="min-w-0 flex-1 rounded-xl border border-zinc-300 px-4 py-2 dark:border-zinc-700 dark:bg-zinc-900"
+            placeholder={busy ? '小鵲正在找條文…' : '例如：特休有幾天？或輸入「勞基法第 38 條」'}
+            className="min-w-0 flex-1 bg-transparent px-3 py-2 outline-none placeholder:text-muted/70"
           />
           <ScreenshotUpload
             note={input}
@@ -216,11 +490,11 @@ export function Chat({ popularQuestions }: { popularQuestions: readonly string[]
               setInput('');
             }}
           />
-          <button type="submit" disabled={busy || input.trim() === ''} className="rounded-xl bg-zinc-900 px-4 py-2 text-white disabled:opacity-40 dark:bg-zinc-100 dark:text-zinc-900">
+          <button type="submit" disabled={busy || input.trim() === ''} className="min-h-11 shrink-0 rounded-xl bg-primary px-5 font-bold text-on-primary disabled:opacity-40">
             送出
           </button>
         </div>
-        <p className="text-xs text-zinc-500">也可以按「截圖」上傳對話或公告的截圖，輸入框的文字會當作補充說明；上傳前請先遮住姓名、電話等個人資料。</p>
+        <p className="text-xs leading-5 text-muted">也可以按「截圖」上傳對話或公告的截圖，輸入框的文字會當作補充說明；上傳前請先遮住姓名、電話等個人資料。</p>
       </form>
     </section>
   );

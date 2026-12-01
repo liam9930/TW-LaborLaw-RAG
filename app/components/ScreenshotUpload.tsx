@@ -66,20 +66,16 @@ export function ScreenshotUpload({ note, disabled, onConfirm }: { note: string; 
         onClick={() => fileInput.current?.click()}
         disabled={disabled || state.kind === 'reading'}
         title="上傳截圖，例如和主管的對話、公司公告；輸入框裡的文字會當作補充說明"
-        className="rounded-xl border border-zinc-300 px-3 py-2 text-sm disabled:opacity-40 dark:border-zinc-700"
+        className="min-h-11 shrink-0 rounded-xl border border-line px-3 text-sm text-primary-strong disabled:opacity-40"
       >
         {state.kind === 'reading' ? '讀取中…' : '截圖'}
       </button>
 
       {state.kind !== 'idle' && state.kind !== 'reading' && (
-        <div
-          role="dialog"
-          aria-label="截圖整理結果"
-          className="absolute right-0 bottom-full left-0 mb-2 flex flex-col gap-2 rounded-2xl border border-zinc-300 bg-background p-4 shadow-lg dark:border-zinc-700"
-        >
+        <div role="dialog" aria-label="截圖整理結果" className="absolute right-0 bottom-full left-0 z-20 mb-2 flex flex-col gap-2 rounded-2xl border border-line bg-surface p-4 shadow-lg">
           {state.kind === 'confirm' ? (
             <>
-              <label htmlFor="screenshot-question" className="text-sm text-zinc-600 dark:text-zinc-400">
+              <label htmlFor="screenshot-question" className="text-sm text-muted">
                 系統從截圖整理出下面的問題，請確認或修改後再提問：
               </label>
               <textarea
@@ -88,17 +84,17 @@ export function ScreenshotUpload({ note, disabled, onConfirm }: { note: string; 
                 onChange={(event) => setState({ kind: 'confirm', draft: event.currentTarget.value })}
                 maxLength={MAX_QUESTION_LENGTH}
                 rows={4}
-                className="rounded-xl border border-zinc-300 px-3 py-2 dark:border-zinc-700 dark:bg-zinc-900"
+                className="rounded-xl border border-line bg-background px-3 py-2"
               />
               <div className="flex justify-end gap-2">
-                <button type="button" onClick={() => setState({ kind: 'idle' })} className="rounded-xl px-3 py-2 text-sm text-zinc-600 dark:text-zinc-400">
+                <button type="button" onClick={() => setState({ kind: 'idle' })} className="min-h-11 rounded-xl px-3 text-sm text-muted">
                   取消
                 </button>
                 <button
                   type="button"
                   onClick={confirm}
                   disabled={disabled || state.draft.trim() === ''}
-                  className="rounded-xl bg-zinc-900 px-4 py-2 text-sm text-white disabled:opacity-40 dark:bg-zinc-100 dark:text-zinc-900"
+                  className="min-h-11 rounded-xl bg-primary px-4 text-sm font-bold text-on-primary disabled:opacity-40"
                 >
                   用這段文字提問
                 </button>
@@ -107,12 +103,12 @@ export function ScreenshotUpload({ note, disabled, onConfirm }: { note: string; 
           ) : (
             <div className="flex items-start justify-between gap-2">
               <p className="text-sm">{state.text}</p>
-              <button type="button" onClick={() => setState({ kind: 'idle' })} className="shrink-0 text-sm text-zinc-500">
+              <button type="button" onClick={() => setState({ kind: 'idle' })} className="shrink-0 text-sm text-muted">
                 關閉
               </button>
             </div>
           )}
-          <p className="text-xs text-zinc-500">截圖只用來整理問題，不會保存。上傳前請先遮住姓名、電話等個人資料。</p>
+          <p className="text-xs text-muted">截圖只用來整理問題，不會保存。上傳前請先遮住姓名、電話等個人資料。</p>
         </div>
       )}
     </>

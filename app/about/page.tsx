@@ -12,10 +12,10 @@ export const metadata: Metadata = {
 export default function AboutPage() {
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-4 pt-10 leading-7">
-      <h1 className="text-2xl font-semibold">使用說明</h1>
+      <h1 className="text-2xl font-black">使用說明</h1>
 
       <section className="flex flex-col gap-2">
-        <h2 className="text-lg font-medium">這個網站做什麼</h2>
+        <h2 className="text-lg font-bold">這個網站做什麼</h2>
         <p>用日常用語提問，系統會從勞動法規條文中找出相關條文，再根據這些條文回答。回答的每一句都會標出依據的條號，下方列出引用的條文卡片，可以點開法務部的原文。</p>
         <p>
           目前收錄：{LAWS.map((law) => `《${law.name}》`).join('、')}
@@ -24,7 +24,7 @@ export default function AboutPage() {
       </section>
 
       <section className="flex flex-col gap-2">
-        <h2 className="text-lg font-medium">怎麼回答</h2>
+        <h2 className="text-lg font-bold">怎麼回答</h2>
         <ol className="list-decimal pl-6">
           <li>用問題的意思（向量）找出最相關的條文；問題裡提到條號（例如「第 38 條」）時，那一條一定排在最前面。</li>
           <li>只把找到的幾條條文交給 AI，要求只根據這些條文回答、每一句標條號，條文沒寫的就說「依現有條文查不到」。</li>
@@ -39,7 +39,7 @@ export default function AboutPage() {
       </section>
 
       <section className="flex flex-col gap-2">
-        <h2 className="text-lg font-medium">用截圖提問</h2>
+        <h2 className="text-lg font-bold">用截圖提問</h2>
         <ol className="list-decimal pl-6">
           <li>按輸入框旁的「截圖」，上傳一張 PNG、JPG 或 WebP 圖片，例如和主管的對話、公司公告、班表；輸入框裡的文字會當作補充說明。</li>
           <li>AI 只負責把截圖整理成一段文字問題，不回答法律問題。整理好的文字會先給你確認，可以修改，按「用這段文字提問」才開始查條文、回答。</li>
@@ -48,7 +48,7 @@ export default function AboutPage() {
       </section>
 
       <section className="flex flex-col gap-2">
-        <h2 className="text-lg font-medium">限制</h2>
+        <h2 className="text-lg font-bold">限制</h2>
         <ul className="list-disc pl-6">
           <li>只依法條本文、勞動部常見問答與部分勞動部函釋（只收上述 4 部法規相關、沒有廢止的），不含其他法規的函釋、法院判決與實務見解，也不是法律意見。</li>
           <li>AI 仍可能把條文意思講錯；請以卡片中的條文原文為準，重要事情請洽勞動部 1955 專線或各縣市勞工局。</li>
