@@ -1,13 +1,14 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { LAWS } from '@/lib/laws';
+import { DataVersionSection } from '../components/DataVersion';
 
 export const metadata: Metadata = {
   title: '使用說明｜台灣勞動法規問答',
   description: '這個網站怎麼找條文、怎麼回答，以及使用上的限制。',
 };
 
-/** 說明頁（Server Component，靜態內容）。 */
+/** 說明頁（Server Component）：除了「資料版本」區塊讀資料庫（快取一小時），其餘是靜態內容。 */
 export default function AboutPage() {
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-4 pt-10 leading-7">
@@ -55,6 +56,8 @@ export default function AboutPage() {
           <li>多輪對話只參考最近 3 輪；每一輪都只根據這一輪找到的條文回答。</li>
         </ul>
       </section>
+
+      <DataVersionSection />
 
       <p>
         <Link href="/" className="underline underline-offset-2">

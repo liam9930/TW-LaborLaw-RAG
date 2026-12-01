@@ -37,7 +37,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - 型別檢查：`pnpm typecheck`（即 `next typegen && tsc --noEmit`；`LayoutProps`、`PageProps` 這類全域型別由 Next 產生在 `.next/types`，CI 是全新環境，要先跑 `next typegen`）
 - 格式化：`pnpm format`（寫入）／`pnpm format:check`（只檢查）；Prettier 設定在 `.prettierrc`（單引號、`printWidth` 200、`prettier-plugin-tailwindcss` 排序 class）
 - CSS Lint：`pnpm lint:style`（Stylelint，設定在 `.stylelintrc.json`）
-- 同步法規：`pnpm sync`（`scripts/sync-laws.ts`，用 tsx 執行，會讀 `.env.local`）／`pnpm sync --dry-run`（只比對，不呼叫 embedding、不寫資料庫）。會寫入遠端資料庫並花 Gemini 額度，正式執行前先跟使用者確認；同步時也會更新罰則對照表 `data/penalties.json`（只更新對照表：`pnpm penalties`，不連網、不花額度）
+- 同步法規：`pnpm sync`（`scripts/sync-laws.ts`，用 tsx 執行，會讀 `.env.local`）／`pnpm sync --dry-run`（只比對，不呼叫 embedding、不寫資料庫）。會寫入遠端資料庫並花 Gemini 額度，正式執行前先跟使用者確認；同步時也會更新罰則對照表 `data/penalties.json`（只更新對照表：`pnpm penalties`，不連網、不花額度）；正式同步成功後在 `sync_runs` 寫一筆紀錄，說明頁「資料版本」與頁尾的「最後核對」日期由此而來（快取一小時），沒有修法時正式同步也不花額度
 - 同步勞動部問答：`pnpm sync:faq`（`scripts/sync-mol-faq.ts`，抓勞動部網站、存原始頁面到 `data/raw/mol-faq/`、排除 held-out）／`pnpm sync:faq --dry-run`／`--cached`（用已下載的頁面）。會寫資料庫並花 embedding 額度，正式執行前先跟使用者確認
 - 同步勞動部函釋：`pnpm sync:interp`（`scripts/sync-mol-interp.ts`，逐頁抓勞動法令查詢系統、每個請求間隔 1 秒，原始頁面存 `data/raw/mol-interp/`；條文與函釋清單每次重抓、函釋詳細頁用快取）／`--dry-run`／`--cached`。會寫資料庫並花 embedding 額度，正式執行前先跟使用者確認
 - 資料庫型別：`pnpm exec supabase gen types typescript --remote > lib/database.types.ts`（每次套用 migration 後重新產生）
