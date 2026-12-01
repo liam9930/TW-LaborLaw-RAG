@@ -32,6 +32,25 @@ export interface RetrievedFaq {
   similarity: number;
 }
 
+/**
+ * 這一輪檢索到、送進 prompt 的勞動部函釋（PLAN.md §8 第 10 步）。label 是這一輪的代號（A、B…），
+ * 回答用「（勞動部函釋 A）」標註；卡片附發文字號、日期與勞動法令查詢系統的連結。
+ */
+export interface RetrievedInterp {
+  label: string;
+  id: string;
+  docNo: string;
+  issuer: string;
+  issuedOn: string | null;
+  subject: string;
+  body: string;
+  /** 相關法條中收錄的條文（articleKey 格式） */
+  relatedKeys: string[];
+  /** 勞動法令查詢系統的固定連結，必須是 https://laws.mol.gov.tw/ 開頭（資料庫有 check constraint） */
+  sourceUrl: string;
+  similarity: number;
+}
+
 /** 前後端共用的訊息型別：檢索結果與勞動部連結透過 data-articles part 送到前端。 */
 export interface ArticlesData {
   articles: RetrievedArticle[];
@@ -39,6 +58,8 @@ export interface ArticlesData {
   officialLinks: Record<string, OfficialLink[]>;
   /** 這一輪送進 prompt 的勞動部問答；沒有時為空陣列或未提供（舊訊息） */
   faqs?: RetrievedFaq[];
+  /** 這一輪送進 prompt 的勞動部函釋；沒有時為空陣列或未提供（舊訊息） */
+  interps?: RetrievedInterp[];
   /** 是否在回答下方顯示固定的「下一步」區塊（只有 LLM 回答才顯示；條號直查、查不到、熱門問題不顯示） */
   showNextSteps?: boolean;
 }

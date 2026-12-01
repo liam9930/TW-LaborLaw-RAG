@@ -5,7 +5,7 @@ import { findPopularAnswer, parsePopularAnswers, POPULAR_MODEL_OVERRIDES, POPULA
 
 const article = { lawName: '勞動基準法', lawCode: 'N0030001', articleNo: '38', chapter: null, content: '特別休假…', sourceUrl: 'https://law.moj.gov.tw/', similarity: 0.8 };
 const faq = { label: 'A', id: '7270', subcategory: '工資', question: '問題', answer: '答案', sourceUrl: 'https://www.mol.gov.tw/1607/x/7270/post', updated: '2026-04-15', similarity: 0.8 };
-const answer = { question: '特休有幾天？', answer: '三日（勞基法第 38 條）。', articles: [article], faqs: [], model: 'gemini-3.5-flash-lite', generatedAt: '2026-11-27T00:00:00.000Z' };
+const answer = { question: '特休有幾天？', answer: '三日（勞基法第 38 條）。', articles: [article], faqs: [], interps: [], model: 'gemini-3.5-flash-lite', generatedAt: '2026-11-27T00:00:00.000Z' };
 
 describe('parsePopularAnswers', () => {
   it('專案內的 data/popular-answers.json 格式正確，且每題都在熱門問題清單裡', () => {
@@ -30,6 +30,7 @@ describe('parsePopularAnswers', () => {
     [[{ ...answer, articles: [{ lawName: '勞動基準法' }] }], 'articles 格式不符'],
     [[{ ...answer, model: 1 }], 'model 格式不符'],
     [[{ ...answer, faqs: [{ ...faq, sourceUrl: 'https://example.com/' }] }], 'faqs 格式不符'],
+    [[{ ...answer, interps: [{ label: 'A', sourceUrl: 'https://laws.mol.gov.tw/' }] }], 'interps 格式不符'],
   ])('格式不符時丟出錯誤：%j', (raw, message) => {
     expect(() => parsePopularAnswers(raw)).toThrow(message);
   });

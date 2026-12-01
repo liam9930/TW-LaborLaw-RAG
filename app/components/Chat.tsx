@@ -8,10 +8,12 @@ import type { ArticlesData, ChatUIMessage } from '@/lib/chat-types';
 import { MAX_QUESTION_LENGTH } from '@/lib/chat-request';
 import { findCitations } from '@/lib/citations';
 import { findFaqCitations } from '@/lib/faq';
+import { findInterpCitations } from '@/lib/interp';
 import { splitQuestions } from '@/lib/question-split';
 import { AnswerText } from './AnswerText';
 import { CitationCard } from './CitationCard';
 import { FaqCard } from './FaqCard';
+import { InterpCard } from './InterpCard';
 import { NextSteps } from './NextSteps';
 import { QuestionPicker } from './QuestionPicker';
 import { ScreenshotUpload } from './ScreenshotUpload';
@@ -30,10 +32,13 @@ function messageArticles(message: ChatUIMessage): ArticlesData {
 /** 一則回答：本文（條號標籤經過引用檢查）+ 引用卡片。 */
 function AssistantMessage({ message }: { message: ChatUIMessage }) {
   const text = messageText(message);
-  const { articles, officialLinks, showNextSteps, faqs = [] } = messageArticles(message);
+  const { articles, officialLinks, showNextSteps, faqs = [], interps = [] } = messageArticles(message);
   const faqCitations = findFaqCitations(text, new Set(faqs.map((faq) => faq.label)));
   const citedFaqLabels = new Set(faqCitations.filter((citation) => citation.verified).map((citation) => citation.label));
   const citedFaqs = faqs.filter((faq) => citedFaqLabels.has(faq.label));
+  const interpCitations = findInterpCitations(text, new Set(interps.map((interp) => interp.label)));
+  const citedInterpLabels = new Set(interpCitations.filter((citation) => citation.verified).map((citation) => citation.label));
+  const citedInterps = interps.filter((interp) => citedInterpLabels.has(interp.label));
   const citations = findCitations(text, new Set(articles.map((article) => articleKey(article.lawName, article.articleNo))));
   const { cited, others } = arrangeCards(articles, citations);
   const card = (article: (typeof articles)[number]) => (
@@ -42,7 +47,7 @@ function AssistantMessage({ message }: { message: ChatUIMessage }) {
 
   return (
     <li className="flex flex-col gap-3 rounded-2xl border border-zinc-200 px-4 py-3 dark:border-zinc-800">
-      <AnswerText messageId={message.id} text={text} citations={citations} faqCitations={faqCitations} articles={articles} />
+      <AnswerText messageId={message.id} text={text} citations={citations} faqCitations={faqCitations} interpCitations={interpCitations} articles={articles} />
       {cited.length > 0 && (
         <section aria-label="引用條文" className="flex flex-col gap-2">
           <h2 className="text-sm font-medium text-zinc-500 dark:text-zinc-400">引用條文</h2>
@@ -54,6 +59,14 @@ function AssistantMessage({ message }: { message: ChatUIMessage }) {
           <h2 className="text-sm font-medium text-zinc-500 dark:text-zinc-400">勞動部問答（勞動部說明，不是法律條文）</h2>
           {citedFaqs.map((faq) => (
             <FaqCard key={faq.label} messageId={message.id} faq={faq} />
+          ))}
+        </section>
+      )}
+      {citedInterps.length > 0 && (
+        <section aria-label="勞動部函釋" className="flex flex-col gap-2">
+          <h2 className="text-sm font-medium text-zinc-500 dark:text-zinc-400">勞動部函釋（行政解釋，不是法律條文）</h2>
+          {citedInterps.map((interp) => (
+            <InterpCard key={interp.label} messageId={message.id} interp={interp} />
           ))}
         </section>
       )}

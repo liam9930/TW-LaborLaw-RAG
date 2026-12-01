@@ -21,10 +21,17 @@ describe('buildSystemPrompt', () => {
   const prompt = buildSystemPrompt();
 
   it('包含兩條硬規則：只根據條文、每一句標條號，查不到就說查不到', () => {
-    expect(prompt).toContain('只根據提供的條文與勞動部問答回答');
+    expect(prompt).toContain('只根據提供的條文、勞動部問答與勞動部函釋回答');
     expect(prompt).toContain('每一句都要在句尾');
     expect(prompt).toContain('（勞基法第 32 條）');
     expect(prompt).toContain(NOT_FOUND_PHRASE);
+  });
+
+  it('勞動部函釋要分開標示、不寫發文字號、發文後修法時以條文為準', () => {
+    expect(prompt).toContain('（勞動部函釋 A）');
+    expect(prompt).toContain('不要寫出發文字號');
+    expect(prompt).toContain('函釋發文後法條可能已修正');
+    expect(prompt).toContain('不能只引用函釋、不引用它的相關條文');
   });
 
   it('勞動部問答要分開標示、不能寫成法律規定、不一致時以條文為準', () => {

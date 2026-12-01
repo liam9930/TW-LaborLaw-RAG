@@ -40,11 +40,11 @@ async function main(): Promise<void> {
     if (index > 0) await sleep(CALL_DELAY_MS);
     const plan = await planAnswer(question);
     if (plan.kind === 'direct') {
-      generated.set(question, { question, answer: plan.reply, articles: plan.articles, faqs: [], model: null, generatedAt: new Date().toISOString() });
+      generated.set(question, { question, answer: plan.reply, articles: plan.articles, faqs: [], interps: [], model: null, generatedAt: new Date().toISOString() });
     } else {
       const model = modelFor(question);
       const { text, totalUsage } = await generateText({ ...chatModelSettings(model), system: plan.system, prompt: plan.prompt });
-      generated.set(question, { question, answer: text, articles: plan.articles, faqs: plan.faqs, model, generatedAt: new Date().toISOString() });
+      generated.set(question, { question, answer: text, articles: plan.articles, faqs: plan.faqs, interps: plan.interps, model, generatedAt: new Date().toISOString() });
       console.log(`  輸入 ${totalUsage.inputTokens ?? '?'}、輸出 ${totalUsage.outputTokens ?? '?'} tokens`);
     }
     console.log(`${index + 1}/${targets.length} ${question}`);
