@@ -1,119 +1,12 @@
 /**
- * 勞動部常見問答 → 評測題目（PLAN.md §6.2）的純邏輯：解析列表與單題頁面、抽出答案引用的條號、分類題目。
- * 抓取與寫檔在 build-mol-questions.ts。
+ * 勞動部常見問答 → 評測題目（PLAN.md §6.2）：抽出答案引用的條號、分類題目。
+ * 頁面解析在 lib/mol-faq.ts（同步腳本也用），抓取與寫檔在 build-mol-questions.ts。
  */
 import { buildArticleNo, NUMBER_PATTERN } from '@/lib/article-ref';
 import { LAWS } from '@/lib/laws';
+import { MOL_ORIGIN, MOL_SUBCATEGORIES, OMNIBUS_IDS, OTHER_LAW_CATEGORIES, type MolFaqLink, type MolFaqPage } from '@/lib/mol-faq';
 
-export const MOL_ORIGIN = 'https://www.mol.gov.tw';
-
-export interface MolFaqCategory {
-  id: string;
-  name: string;
-  /** 列表網址 */
-  path: string;
-}
-
-/** 要抓的勞動部常見問答分類（PLAN.md §6.2；第 6 步加入勞動保險、勞動福祉與退休） */
-export const MOL_FAQ_CATEGORIES: readonly MolFaqCategory[] = [
-  { id: '2284', name: '勞動條件、就業平等', path: '/1607/28690/2282/2284/' },
-  { id: '2340', name: '勞動保險', path: '/1607/28690/2282/2340/' },
-  { id: '2302', name: '勞動福祉、退休', path: '/1607/28690/2282/2302/' },
-];
-
-/** 次分類代碼 → 名稱（勞動部網站的分類） */
-export const MOL_SUBCATEGORIES: Readonly<Record<string, string>> = {
-  '2286': '勞動基準法適用',
-  '2290': '工資',
-  '2292': '工時(休息、休假、請假)',
-  '2294': '童工、母性保護、技術生',
-  '2296': '職業災害補償',
-  '2298': '工作規則',
-  '2320': '性別平等工作',
-  '2322': '性騷擾防治',
-  '2324': '就業歧視',
-  '81410': '身心障礙者職場合理調整',
-  '2342': '就業保險',
-  '2344': '勞工保險',
-  '2346': '勞工職業災害保險',
-  '2304': '勞退(舊制)適用對象及工作年資',
-  '2306': '勞動基準法退休要件',
-  '2308': '勞動基準法退休金給付',
-  '2310': '資遣費給付',
-  '2314': '勞工退休準備金監督委員會',
-  '2316': '新制勞工個人退休金專戶之提繳',
-  '86592': '勞工退休準備金提撥對象',
-  '86595': '勞工退休準備金按月、足額提撥及動支',
-};
-
-/** 勞動部本身歸在其他法規的次分類：題目一律當作刻意查不到 */
-export const OTHER_LAW_CATEGORIES: ReadonlySet<string> = new Set(['性別平等工作', '性騷擾防治', '就業歧視']);
-
-/** 整頁的「常見問答專區」，不是單一問題（一題引用二十幾條），不列入評測 */
-export const OMNIBUS_IDS: ReadonlySet<string> = new Set(['7086', '7087', '7238', '7288', '81413']);
-
-export interface MolFaqLink {
-  id: string;
-  subcategoryId: string;
-  path: string;
-  title: string;
-}
-
-export interface MolFaqPage {
-  question: string;
-  answer: string;
-  updated: string | null;
-  published: string | null;
-}
-
-const decodeEntities = (text: string) =>
-  text
-    .replace(/&nbsp;/g, ' ')
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'")
-    .replace(/&amp;/g, '&');
-
-/**
- * HTML → 純文字。勞動部頁面有些字是 CJK 相容字元（例如 U+F92F「勞」），外觀相同但編碼不同，
- * 只轉換這一段，避免 NFKC 把全形標點也改成半形。
- */
-export function htmlToText(html: string): string {
-  return decodeEntities(
-    html
-      .replace(/<br\s*\/?>/gi, '\n')
-      .replace(/<\/p>/gi, '\n')
-      .replace(/<[^>]+>/g, ''),
-  )
-    .replace(/[ \t]+/g, ' ')
-    .replace(/\n\s*\n+/g, '\n')
-    .trim()
-    .replace(/[豈-﫿]/g, (char) => char.normalize('NFKC'));
-}
-
-/** 從某個分類的列表頁取出單題連結。 */
-export function parseFaqLinks(html: string, categoryPath: string): MolFaqLink[] {
-  const links: MolFaqLink[] = [];
-  const pattern = new RegExp(`href="(${categoryPath}(\\d+)/(\\d+)/post)" title="([^"]*)"`, 'g');
-  for (const [, path, subcategoryId, id, title] of html.matchAll(pattern)) {
-    links.push({ id, subcategoryId, path, title: decodeEntities(title) });
-  }
-  return links;
-}
-
-/** 解析單題頁面的問題、答案與日期。 */
-export function parseFaqPage(html: string): MolFaqPage {
-  const question = /<th[^>]*>問題<\/th>\s*<td>([\s\S]*?)<\/td>/.exec(html)?.[1];
-  const answer = /<th[^>]*>答案<\/th>\s*<td>([\s\S]*?)<\/td>\s*<\/tr>/.exec(html)?.[1];
-  if (question === undefined) throw new Error('頁面格式不符：找不到「問題」欄位');
-  return {
-    question: htmlToText(question).replace(/\s+/g, ''),
-    answer: answer === undefined ? '' : htmlToText(answer),
-    updated: /<li>更新日期:([0-9-]+)<\/li>/.exec(html)?.[1] ?? null,
-    published: /<li>發布日期:([0-9-]+)<\/li>/.exec(html)?.[1] ?? null,
-  };
-}
+export * from '@/lib/mol-faq';
 
 /** 收錄的法規（讀 lib/laws.ts）：全名與別名 → 全名。勞動部答案另外會寫「請假規則」 */
 const OUR_LAWS: Readonly<Record<string, string>> = Object.fromEntries([
