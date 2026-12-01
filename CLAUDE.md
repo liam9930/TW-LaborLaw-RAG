@@ -23,7 +23,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 開發進度
 
-依 PLAN.md §8「進行順序與完成條件」依序進行（目前：第 1–10 步都已完成，已部署到 https://tw-labor-law-rag-s7fr.vercel.app ），不要跳步驟做後面的功能。完成一個項目就在 PLAN.md 打勾；一步的「完成條件」達成才進下一步。
+依 PLAN.md §8「進行順序與完成條件」依序進行（目前：第 1–10 步都已完成，已部署到 https://tw-labor-law-rag-s7fr.vercel.app ；第 11 步「品牌與 UI 改版」進行中），不要跳步驟做後面的功能。完成一個項目就在 PLAN.md 打勾；一步的「完成條件」達成才進下一步。
 
 §9 已決定：供應商用 Google Gemini（LLM 回答一律用 Gemini 3.8 Flash（2026-12-01 起；原本短問題用 3.5 Flash-Lite），截圖整理用 Flash-Lite；embedding 輸出維度 1536）。§9「待決定」裡的事項（中文關鍵字檢索方案、法規擴充範圍…）以及要更換已決定的模型，都要先跟使用者確認，不要自己決定後直接寫進程式。
 
@@ -81,7 +81,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - 條文卡片上的勞動部說明連結只能來自人工整理的 `data/official-links.json`，只顯示連結
 - 勞動部常見問答的內容只能來自 `pnpm sync:faq` 同步進 `mol_faqs` 的資料；送進 LLM 時和條文分開，用這一輪的代號標註（「（勞動部問答 A）」），不能寫成「法律規定」，和條文不一致時以條文為準；代號一樣要經過引用檢查（`lib/faq.ts` 的 `findFaqCitations`），問答卡片只由檢索結果產生、連到勞動部原頁面
 - 勞動部函釋的內容只能來自 `pnpm sync:interp` 同步進 `mol_interpretations` 的資料（已廢止的不收）；送進 LLM 時和條文、問答分開，用這一輪的代號標註（「（勞動部函釋 A）」），寫成「勞動部函釋認為」，不能寫成「法律規定」，和條文不一致時以條文為準；代號要經過引用檢查（`lib/interp.ts` 的 `findInterpCitations`），函釋卡片只由檢索結果產生，附發文字號、日期，連到勞動法令查詢系統
-- 頁尾固定顯示資料來源（歐噴資料庫 data.openfun.tw／法務部、勞動部常見問答、勞動部勞動法令查詢系統與其授權條款）與「依法條本文、勞動部常見問答與部分勞動部函釋，非法律意見」
+- 頁尾固定顯示資料來源（歐噴資料庫 data.openfun.tw／法務部、勞動部常見問答、勞動部勞動法令查詢系統與其授權條款）與「依中華民國（臺灣）現行法條本文、勞動部常見問答與部分勞動部函釋，非法律意見；不適用其他國家或地區」
 
 ## 評測
 

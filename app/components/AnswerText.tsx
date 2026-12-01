@@ -7,6 +7,7 @@ import type { InterpCitation } from '@/lib/interp';
 /**
  * 回答本文：條號標註經過引用檢查（lib/citations.ts）。
  * 在這一輪檢索結果裡的條號做成可點的標籤，連到下方的引用卡片；不在的標示「無法驗證」，不可點。
+ * 串流中（streaming）在文字最後顯示閃爍的游標。
  */
 export function AnswerText({
   messageId,
@@ -15,6 +16,7 @@ export function AnswerText({
   faqCitations,
   interpCitations,
   articles,
+  streaming = false,
 }: {
   messageId: string;
   text: string;
@@ -22,16 +24,17 @@ export function AnswerText({
   faqCitations: readonly FaqCitation[];
   interpCitations: readonly InterpCitation[];
   articles: readonly RetrievedArticle[];
+  streaming?: boolean;
 }) {
   const segments = segmentAnswer(text, citations, faqCitations, interpCitations);
   const lawCodeOf = (lawName: string | null) => articles.find((article) => article.lawName === lawName)?.lawCode;
 
   return (
-    <p className="leading-7 whitespace-pre-wrap">
+    <p className="leading-8 whitespace-pre-wrap">
       {segments.map((segment, index) => {
         if (segment.type === 'text') return <span key={index}>{segment.text}</span>;
         if (segment.type === 'faq') {
-          // 勞動部問答標籤用藍色，和條文（綠色）分開；代號不是這一輪送進去的就標示無法驗證
+          // 勞動部問答標籤用天藍色，和條文（嘴紅色）分開；代號不是這一輪送進去的就標示無法驗證
           return segment.citation.verified ? (
             <a
               key={index}
@@ -48,7 +51,7 @@ export function AnswerText({
           );
         }
         if (segment.type === 'interp') {
-          // 勞動部函釋標籤用紫色，和條文（綠色）、問答（藍色）分開
+          // 勞動部函釋標籤用紫色，和條文（嘴紅色）、問答（天藍色）分開
           return segment.citation.verified ? (
             <a
               key={index}
@@ -68,11 +71,7 @@ export function AnswerText({
         const lawCode = lawCodeOf(citation.lawName);
         if (citation.verified && lawCode) {
           return (
-            <a
-              key={index}
-              href={`#${cardId(messageId, lawCode, citation.articleNo)}`}
-              className="rounded bg-emerald-100 px-1 text-emerald-900 no-underline hover:bg-emerald-200 dark:bg-emerald-900/40 dark:text-emerald-100 dark:hover:bg-emerald-900/70"
-            >
+            <a key={index} href={`#${cardId(messageId, lawCode, citation.articleNo)}`} className="rounded-md bg-cite px-1.5 font-medium text-cite-fg no-underline hover:bg-cite-hover">
               {citation.text}
             </a>
           );
@@ -84,6 +83,7 @@ export function AnswerText({
           </span>
         );
       })}
+      {streaming && <span aria-hidden="true" className="answer-caret" />}
     </p>
   );
 }

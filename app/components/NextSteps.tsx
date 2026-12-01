@@ -5,14 +5,14 @@
 export function NextSteps() {
   return (
     <details className="text-sm">
-      <summary className="cursor-pointer text-zinc-500 dark:text-zinc-400">遇到這種情況，可以怎麼做</summary>
-      <ol className="mt-2 list-decimal space-y-1 pl-6 text-zinc-700 dark:text-zinc-300">
+      <summary className="cursor-pointer text-muted">遇到這種情況，可以怎麼做</summary>
+      <ol className="mt-2 list-decimal space-y-1 pl-6 text-foreground/85">
         <li>保留證據：把對話、公告、班表、薪資單截圖或存檔，留下日期與發言人。</li>
         <li>查看公司的工作規則與自己的勞動契約，確認原本怎麼寫。</li>
         <li>撥打勞動部 1955 勞工諮詢申訴專線（免付費），詢問個案怎麼處理。</li>
         <li>需要時，向所在縣市政府的勞工主管機關（勞工局、勞動局或社會局）申請勞資爭議調解或申訴。</li>
       </ol>
-      <p className="mt-2 text-xs text-zinc-500">以上是一般性的做法，不是法律意見。</p>
+      <p className="mt-2 text-xs text-muted">以上是一般性的做法，不是法律意見。</p>
     </details>
   );
 }

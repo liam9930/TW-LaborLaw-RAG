@@ -1,26 +1,507 @@
 @import 'tailwindcss';
 
+/*
+ * 小鵲配色（PLAN.md §8 第 11 步）：取自台灣藍鵲。
+ * 藍鵲藍是主色、夜藍用在強調，嘴紅只用在條號標籤，眼黃只用在小鵲的眼睛（寫在 Magpie.tsx）。
+ */
 :root {
-  --background: #fff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --background: #f4f6f9;
+  --surface: #fff;
+  --foreground: #1a1d24;
+  --muted: #4a5263;
+  --line: #dce2eb;
+  --primary: #2e63b8;
+  --primary-strong: #1e3f78;
+  --on-primary: #fff;
+  --cite-bg: #fbe9e5;
+  --cite-bg-hover: #f6d5cd;
+  --cite-fg: #a82e1c;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --background: #0f141c;
+    --surface: #161d28;
+    --foreground: #e8ecf2;
+    --muted: #a5afbf;
+    --line: #2a3445;
+    --primary: #7fa6e3;
+    --primary-strong: #a9c4ee;
+    --on-primary: #0f141c;
+    --cite-bg: #4a1e17;
+    --cite-bg-hover: #5e271e;
+    --cite-fg: #f6b4a8;
   }
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-primary: var(--primary);
+  --color-primary-strong: var(--primary-strong);
+  --color-on-primary: var(--on-primary);
+  --color-cite: var(--cite-bg);
+  --color-cite-hover: var(--cite-bg-hover);
+  --color-cite-fg: var(--cite-fg);
+  --font-sans: var(--font-noto-sans-tc), system-ui, sans-serif;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
+}
+
+/* 小鵲找資料中：翅膀拍動 */
+.magpie-wing {
+  transform-box: fill-box;
+  transform-origin: 20% 100%;
+  animation: magpie-flap 0.28s ease-in-out infinite alternate;
+}
+
+@keyframes magpie-flap {
+  from {
+    transform: rotate(-10deg);
+  }
+
+  to {
+    transform: rotate(12deg);
+  }
+}
+
+/* 首頁待機的小鵲：呼吸、眨眼、張望、擺尾；滑鼠移上去輕跳 */
+.magpie-breath {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: magpie-breathe 3.6s ease-in-out infinite;
+}
+
+.magpie-idle .magpie-eye {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: magpie-blink 5.2s ease-in-out infinite;
+}
+
+.magpie-head {
+  transform-box: fill-box;
+  transform-origin: 30% 90%;
+  animation: magpie-look 9s ease-in-out infinite;
+}
+
+.magpie-tail {
+  transform-box: fill-box;
+  transform-origin: 100% 0;
+  animation: magpie-tail-sway 4.2s ease-in-out infinite;
+}
+
+/* 翅膀：每 11 秒伸展、拍兩三下、收回後整理羽毛 */
+.magpie-folded {
+  transform-box: fill-box;
+  transform-origin: 75% 25%;
+  animation: magpie-fold 11s ease-in-out infinite;
+}
+
+.magpie-stretch {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: 20% 100%;
+  animation: magpie-stretch 11s ease-in-out infinite;
+}
+
+/* 滑鼠移上去：輕跳，同時張開翅膀拍幾下 */
+.magpie-hoverable:hover .magpie-hop {
+  animation: magpie-hop 0.9s ease-out;
+}
+
+.magpie-hoverable:hover .magpie-folded {
+  animation: magpie-hover-fold 0.9s linear;
+}
+
+.magpie-hoverable:hover .magpie-stretch {
+  animation: magpie-hover-spread 0.9s ease-in-out;
+}
+
+@keyframes magpie-fold {
+  0%,
+  60% {
+    opacity: 1;
+    transform: none;
+  }
+
+  61%,
+  72.5% {
+    opacity: 0;
+    transform: none;
+  }
+
+  73% {
+    opacity: 1;
+    transform: none;
+  }
+
+  77% {
+    transform: rotate(-8deg);
+  }
+
+  79% {
+    transform: rotate(4deg);
+  }
+
+  81% {
+    transform: rotate(-3deg);
+  }
+
+  83%,
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes magpie-stretch {
+  0%,
+  60% {
+    opacity: 0;
+    transform: rotate(24deg);
+  }
+
+  62% {
+    opacity: 1;
+    transform: rotate(6deg);
+  }
+
+  64% {
+    transform: rotate(-12deg);
+  }
+
+  66% {
+    transform: rotate(10deg);
+  }
+
+  68% {
+    transform: rotate(-12deg);
+  }
+
+  70% {
+    transform: rotate(4deg);
+  }
+
+  72% {
+    opacity: 1;
+    transform: rotate(18deg);
+  }
+
+  73%,
+  100% {
+    opacity: 0;
+    transform: rotate(24deg);
+  }
+}
+
+@keyframes magpie-hover-fold {
+  0%,
+  90% {
+    opacity: 0;
+  }
+
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes magpie-hover-spread {
+  0% {
+    opacity: 1;
+    transform: rotate(10deg);
+  }
+
+  20% {
+    transform: rotate(-14deg);
+  }
+
+  40% {
+    transform: rotate(12deg);
+  }
+
+  60% {
+    transform: rotate(-14deg);
+  }
+
+  80% {
+    opacity: 1;
+    transform: rotate(10deg);
+  }
+
+  100% {
+    opacity: 0;
+    transform: rotate(24deg);
+  }
+}
+
+@keyframes magpie-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+
+  50% {
+    transform: scale(1.015, 1.03);
+  }
+}
+
+@keyframes magpie-blink {
+  0%,
+  92%,
+  100% {
+    transform: scaleY(1);
+  }
+
+  95% {
+    transform: scaleY(0.1);
+  }
+}
+
+@keyframes magpie-look {
+  0%,
+  30%,
+  100% {
+    transform: rotate(0);
+  }
+
+  38%,
+  55% {
+    transform: rotate(-8deg);
+  }
+
+  63%,
+  80% {
+    transform: rotate(6deg);
+  }
+
+  88% {
+    transform: rotate(0);
+  }
+}
+
+@keyframes magpie-tail-sway {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+
+  50% {
+    transform: rotate(-4deg);
+  }
+}
+
+@keyframes magpie-hop {
+  0%,
+  100% {
+    transform: none;
+  }
+
+  35% {
+    transform: translateY(-12px);
+  }
+
+  65% {
+    transform: translateY(0);
+  }
+
+  80% {
+    transform: translateY(-4px);
+  }
+}
+
+/* 輸入框上的小鵲（PLAN.md §8 第 11 步分鏡 1）：送出時往上飛走，回答完成時飛回來 */
+.perch-depart {
+  animation: perch-depart 0.5s cubic-bezier(0.5, 0, 0.75, 0) both;
+}
+
+.perch-return {
+  animation: perch-return 0.6s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+}
+
+.perch-feather {
+  animation: perch-feather 0.4s ease-out both;
+}
+
+.sources-toast {
+  animation: sources-toast 0.3s ease-out both;
+}
+
+@keyframes perch-depart {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+
+  to {
+    opacity: 0;
+    transform: translate(-56px, -220px) rotate(-8deg);
+  }
+}
+
+@keyframes perch-return {
+  0% {
+    opacity: 0;
+    transform: translate(72px, -220px) rotate(6deg);
+  }
+
+  30% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes perch-feather {
+  from {
+    opacity: 0;
+    transform: translateY(-14px) rotate(-30deg);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes sources-toast {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* 等待回答：骨架線條閃動、狀態圓點、找到的條號依序出現、出字時的游標 */
+.skeleton {
+  background: linear-gradient(90deg, var(--line) 0%, var(--background) 50%, var(--line) 100%);
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.4s linear infinite;
+}
+
+.status-pulse {
+  animation: status-pulse 1.2s ease-in-out infinite;
+}
+
+.pending-chip {
+  animation: sources-toast 0.3s ease-out both;
+}
+
+.pending-chip:nth-child(2) {
+  animation-delay: 0.08s;
+}
+
+.pending-chip:nth-child(3) {
+  animation-delay: 0.16s;
+}
+
+.pending-chip:nth-child(4) {
+  animation-delay: 0.24s;
+}
+
+.answer-caret {
+  display: inline-block;
+  width: 2px;
+  height: 1.1em;
+  margin-left: 2px;
+  vertical-align: text-bottom;
+  background: var(--primary);
+  animation: caret-blink 1s steps(1) infinite;
+}
+
+@keyframes skeleton-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+
+  to {
+    background-position: -100% 0;
+  }
+}
+
+@keyframes status-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  50% {
+    opacity: 0.4;
+    transform: scale(0.7);
+  }
+}
+
+@keyframes caret-blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0;
+  }
+}
+
+/* 引用卡片（分鏡 3）：卡片區捲進畫面時才依序落下，只播一次 */
+.deliver-wait {
+  opacity: 0;
+}
+
+.deliver-card {
+  animation: deliver-drop 0.45s ease-out both;
+  animation-delay: calc(var(--deliver-index, 0) * 0.12s);
+}
+
+@keyframes deliver-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-12px) scale(0.97);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .magpie-wing,
+  .magpie-breath,
+  .magpie-idle .magpie-eye,
+  .magpie-head,
+  .magpie-tail,
+  .magpie-folded,
+  .magpie-stretch,
+  .magpie-hoverable:hover .magpie-hop,
+  .magpie-hoverable:hover .magpie-folded,
+  .magpie-hoverable:hover .magpie-stretch,
+  .perch-depart,
+  .perch-return,
+  .perch-feather,
+  .sources-toast,
+  .skeleton,
+  .status-pulse,
+  .pending-chip,
+  .answer-caret,
+  .deliver-card {
+    animation: none;
+  }
+
+  .deliver-wait {
+    opacity: 1;
+  }
 }
