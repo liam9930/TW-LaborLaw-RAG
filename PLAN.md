@@ -640,14 +640,14 @@ tests/                     # chunk、RRF、條號解析等單元測試
 
 **2026-12-02 完成**：使用者在本機與手機實機確認（PR #11 手機 3D 小鵲、PR #12 首屏說明改成打勾清單，跟可點的熱門問題區分）。
 
-### 第 12 步：分享預覽、SEO、PWA 與作品集呈現（2026-12-02 使用者決定）
+### 第 12 步：分享預覽、SEO 與作品集呈現（2026-12-02 使用者決定）
 
 這個專案主要用連結分享給面試官（LINE、Slack、LinkedIn），先改善貼出連結時的預覽和點進來的第一印象，再補上能展現工程能力的資料。第 11 步完成後開始。
 
 **決定**
 
 1. OG 圖用設計好的靜態 PNG（1200×630，`app/opengraph-image.png` 加 `opengraph-image.alt.txt`），不用 `ImageResponse` 即時產生：內容不常變，即時產生還要另外載入中文字型。首頁、說明頁各一張，配色與小鵲照 docs/DESIGN_SYSTEM.md。
-2. PWA 只做到「可加到主畫面」：manifest、圖示、主題色。不做 Service Worker 與離線功能，因為回答一定要連網檢索、呼叫 LLM，離線快取還會造成修法後仍顯示舊回答的問題。
+2. ~~PWA 只做到「可加到主畫面」：manifest、圖示、主題色。~~ 2026-12-02 使用者決定不做 PWA。原本就不做 Service Worker 與離線功能（回答一定要連網檢索、呼叫 LLM，離線快取還會造成修法後仍顯示舊回答的問題）。
 3. `robots` 擋掉 `/api/`，避免爬蟲打到會花 LLM 額度的 API。
 4. 熱門問題各自的靜態頁（例如 `/q/<題目>`，讓搜尋引擎收錄預先產生的回答）**待決定**，不在這一步做。
 
@@ -666,20 +666,15 @@ tests/                     # chunk、RRF、條號解析等單元測試
 - [x] 刪掉 `public/` 裡用不到的 Next 範本 SVG
 - 網站名稱改用品牌「小鵲勞動法規問答」：首頁標題「小鵲勞動法規問答｜台灣勞動法規條文查詢」，其他頁「頁名｜小鵲勞動法規問答」；共用設定在 `lib/site.ts`（有測試）
 
-PWA
-
-- [ ] `app/manifest.ts`（名稱、短名稱、`start_url`、`display: standalone`、主題色、背景色）、192／512 PNG 圖示（含 maskable）、`app/apple-icon.png`
-- [ ] `viewport` 設定 `themeColor`（藍鵲藍）
-
 作品集呈現
 
 - [ ] Lighthouse：手機與桌機的效能、無障礙、最佳做法、SEO 都到 90 分以上，修正找到的問題；分數與測試日期記在 README
 - [ ] Vercel Web Analytics 與 Speed Insights（`@vercel/analytics`、`@vercel/speed-insights`）：不收集問題內容，說明頁的隱私說明補一句
 - [ ] README：評測數字換成目前的線上設定（加入函釋、回答改用 3.8 Flash 之後；要重跑 `pnpm eval`，執行前先確認），加上首頁與回答的截圖或短 GIF、架構圖、Lighthouse 分數
 - [ ] 說明頁加一小段評測結果摘要（Recall@5、MRR、拒答正確率），連到 README 的完整數字
-- [ ] docs/DESIGN_SYSTEM.md 補上 OG 圖、PWA 圖示的規格與變更紀錄
+- [x] docs/DESIGN_SYSTEM.md 補上 OG 圖的規格與變更紀錄（8.15）
 
-**完成條件**：在 LINE 與 LinkedIn Post Inspector 貼上網址，看得到預覽圖和標題；Chrome 可以安裝成 App，iOS 加到主畫面時有圖示；Lighthouse 四項都在 90 分以上；README 的評測數字是最新設定的結果；lint、typecheck、test、format:check、lint:style 都通過；使用者確認。
+**完成條件**：在 LINE 與 LinkedIn Post Inspector 貼上網址，看得到預覽圖和標題（2026-12-02 確認；LinkedIn 預覽偏糊，OG 圖改成 2 倍輸出）；Lighthouse 四項都在 90 分以上；README 的評測數字是最新設定的結果；lint、typecheck、test、format:check、lint:style 都通過；使用者確認。
 
 ## 9. 決定與待決定事項
 
