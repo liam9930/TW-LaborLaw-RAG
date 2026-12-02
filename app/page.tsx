@@ -1,7 +1,14 @@
+import type { Metadata } from 'next';
 import { LAWS } from '@/lib/laws';
 import { POPULAR_QUESTIONS } from '@/lib/popular';
+import { SHARED_OPEN_GRAPH, SITE_DESCRIPTION, SITE_TITLE, webApplicationJsonLd } from '@/lib/site';
 import { Chat } from './components/Chat';
 import { HeroMagpie } from './components/HeroMagpie';
+
+export const metadata: Metadata = {
+  alternates: { canonical: '/' },
+  openGraph: { ...SHARED_OPEN_GRAPH, url: '/', title: SITE_TITLE, description: SITE_DESCRIPTION },
+};
 
 export default function Home() {
   return (
@@ -53,6 +60,7 @@ export default function Home() {
         <TailDivider />
       </div>
       <Chat popularQuestions={POPULAR_QUESTIONS} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: webApplicationJsonLd() }} />
     </main>
   );
 }

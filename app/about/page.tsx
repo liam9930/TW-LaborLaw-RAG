@@ -1,11 +1,14 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { LAWS } from '@/lib/laws';
+import { SHARED_OPEN_GRAPH, SITE_NAME } from '@/lib/site';
 import { DataVersionSection } from '../components/DataVersion';
 
 export const metadata: Metadata = {
-  title: '使用說明｜台灣勞動法規問答',
+  title: '使用說明',
   description: '這個網站怎麼找條文、怎麼回答，以及使用上的限制。',
+  alternates: { canonical: '/about' },
+  openGraph: { ...SHARED_OPEN_GRAPH, url: '/about', title: `使用說明｜${SITE_NAME}`, description: '這個網站怎麼找條文、怎麼回答，以及使用上的限制。' },
 };
 
 /** 說明頁（Server Component）：除了「資料版本」區塊讀資料庫（快取一小時），其餘是靜態內容。 */
