@@ -1,12 +1,15 @@
-import { createUIMessageStream, createUIMessageStreamResponse, streamText, toUIMessageStream } from 'ai';
+import { createUIMessageStream, createUIMessageStreamResponse, streamText, toUIMessageStream, type UIMessageStreamWriter } from 'ai';
 import type { ChatUIMessage } from '@/lib/chat-types';
 import { extractHistory, extractQuestion } from '@/lib/chat-request';
 import { articleKey } from '@/lib/article-ref';
+import { ANSWER_CACHE_MIN_SIMILARITY, answerCacheKey, BUDGET_EXCEEDED_REPLY, clientIp, rateLimitReply, shouldUseAnswerCache } from '@/lib/cost-guard';
+import { checkRateLimit, findCachedAnswer, reserveLlmCall, saveCachedAnswer } from '@/lib/cost-guard-db';
 import { CHAT_MODEL, chatModelSettings } from '@/lib/llm';
 import { linksForKeys } from '@/lib/official-links';
 import { OFFICIAL_LINKS } from '@/lib/official-links-data';
 import { findPopularAnswer } from '@/lib/popular';
 import { POPULAR_ANSWERS } from '@/lib/popular-data';
+import { NOT_FOUND_PHRASE } from '@/lib/prompt';
 import { planAnswer, type AnswerPlan } from '@/lib/rag';
 import { logChatUsage, usageFields } from '@/lib/usage-log';
 
@@ -22,6 +25,7 @@ export async function POST(request: Request): Promise<Response> {
   if (!parsed.ok) return Response.json({ error: parsed.error }, { status: 400 });
 
   const startedAt = Date.now();
+  const ip = clientIp(request.headers);
   const stream = createUIMessageStream<ChatUIMessage>({
     execute: async ({ writer }) => {
       writer.write({ type: 'start' });
@@ -29,7 +33,34 @@ export async function POST(request: Request): Promise<Response> {
       const previousQuestion = history.findLast((message) => message.role === 'user')?.content;
       // 熱門問題（對話的第一題）直接用預先產生的回答，不呼叫 LLM（PLAN.md §5.4）
       const popular = history.length === 0 ? findPopularAnswer(POPULAR_ANSWERS, parsed.question) : undefined;
-      const plan: AnswerPlan = popular ? { kind: 'direct', reason: 'popular', articles: popular.articles, reply: popular.answer } : await planAnswer(parsed.question, { previousQuestion });
+
+      // 依 IP 限流（熱門問題不花額度，不算次數）
+      if (!popular) {
+        const limit = await checkRateLimit(ip, 'chat');
+        if (limit !== 'ok') {
+          writeDirectReply(writer, rateLimitReply(limit));
+          logChatUsage({ kind: 'direct', reason: `rate-limit-${limit}`, articleCount: 0, durationMs: Date.now() - startedAt });
+          return;
+        }
+      }
+
+      let plan: AnswerPlan = popular ? { kind: 'direct', reason: 'popular', articles: popular.articles, reply: popular.answer } : await planAnswer(parsed.question, { previousQuestion });
+
+      // 回答快取：檢索結果完全相同、問題向量夠接近時直接用舊回答（PLAN.md §5.4）
+      const cacheKey = plan.kind === 'llm' && shouldUseAnswerCache(parsed.question, history.length) ? answerCacheKey({ model: CHAT_MODEL, ...plan }) : null;
+      let cachedReply: string | null = null;
+      if (plan.kind === 'llm' && cacheKey) {
+        const cached = await findCachedAnswer(plan.embedding, cacheKey, ANSWER_CACHE_MIN_SIMILARITY);
+        if (cached) {
+          cachedReply = cached.answer;
+          console.info(JSON.stringify({ event: 'answer_cache_hit', similarity: cached.similarity }));
+        }
+      }
+
+      // 全站當天的 LLM 額度用完：只顯示檢索到的卡片，不呼叫 LLM
+      if (plan.kind === 'llm' && cachedReply === null && !(await reserveLlmCall())) {
+        plan = { kind: 'direct', reason: 'budget', articles: plan.articles, reply: BUDGET_EXCEEDED_REPLY, faqs: plan.faqs, interps: plan.interps };
+      }
 
       // 引用卡片、引用檢查與勞動部連結只用檢索結果和人工對照表，先送到前端（不讓 LLM 產生）
       const officialLinks = linksForKeys(
@@ -43,29 +74,37 @@ export async function POST(request: Request): Promise<Response> {
           articles: plan.articles,
           officialLinks,
           showNextSteps: plan.kind === 'llm',
-          faqs: plan.kind === 'llm' ? plan.faqs : (popular?.faqs ?? []),
-          interps: plan.kind === 'llm' ? plan.interps : (popular?.interps ?? []),
+          faqs: plan.kind === 'llm' ? plan.faqs : (plan.faqs ?? popular?.faqs ?? []),
+          interps: plan.kind === 'llm' ? plan.interps : (plan.interps ?? popular?.interps ?? []),
         },
       });
 
       if (plan.kind === 'direct') {
-        // 條號直查或查不到：不呼叫 LLM
-        writer.write({ type: 'text-start', id: 'reply' });
-        writer.write({ type: 'text-delta', id: 'reply', delta: plan.reply });
-        writer.write({ type: 'text-end', id: 'reply' });
-        writer.write({ type: 'finish', finishReason: 'stop' });
+        // 條號直查、查不到、當天額度用完：不呼叫 LLM
+        writeDirectReply(writer, plan.reply);
         logChatUsage({ kind: 'direct', reason: plan.reason, articleCount: plan.articles.length, durationMs: Date.now() - startedAt });
         return;
       }
 
+      if (cachedReply !== null) {
+        writeDirectReply(writer, cachedReply);
+        logChatUsage({ kind: 'direct', reason: 'cache', articleCount: plan.articles.length, durationMs: Date.now() - startedAt });
+        return;
+      }
+
       const model = CHAT_MODEL;
+      const embedding = plan.embedding;
       const result = streamText({
         ...chatModelSettings(model),
         system: plan.system,
         // 最近 3 輪的對話只當上下文；條文只放這一輪檢索到的（PLAN.md §5.4）
         messages: [...history, { role: 'user', content: plan.prompt }],
-        onEnd: ({ totalUsage, finishReason }) => {
+        onEnd: async ({ totalUsage, finishReason, text }) => {
           logChatUsage({ kind: 'llm', model, articleCount: plan.articles.length, ...usageFields(totalUsage), finishReason, durationMs: Date.now() - startedAt });
+          // 完整回答才寫進快取；含「查不到」的回答不快取，避免把不完整的回答一直重複給別人
+          if (cacheKey && finishReason === 'stop' && text.trim() !== '' && !text.includes(NOT_FOUND_PHRASE)) {
+            await saveCachedAnswer(embedding, cacheKey, text, model);
+          }
         },
       });
       writer.merge(toUIMessageStream({ stream: result.stream, sendStart: false, sendReasoning: false }));
@@ -77,4 +116,12 @@ export async function POST(request: Request): Promise<Response> {
   });
 
   return createUIMessageStreamResponse({ stream });
+}
+
+/** 不經過 LLM 的回覆（條號直查、查不到、限流、額度用完、快取）一次寫完。 */
+function writeDirectReply(writer: UIMessageStreamWriter<ChatUIMessage>, reply: string): void {
+  writer.write({ type: 'text-start', id: 'reply' });
+  writer.write({ type: 'text-delta', id: 'reply', delta: reply });
+  writer.write({ type: 'text-end', id: 'reply' });
+  writer.write({ type: 'finish', finishReason: 'stop' });
 }

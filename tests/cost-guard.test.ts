@@ -1,0 +1,107 @@
+import { describe, expect, it } from 'vitest';
+import type { RetrievedArticle, RetrievedFaq, RetrievedInterp } from '@/lib/chat-types';
+import { answerCacheKey, clientIp, dailyLlmLimit, DEFAULT_DAILY_LLM_LIMIT, hashIp, rateLimitReply, shouldUseAnswerCache, type AnswerCacheSources } from '@/lib/cost-guard';
+
+const article = (articleNo: string, content = `第 ${articleNo} 條內容`): RetrievedArticle => ({
+  lawName: '勞動基準法',
+  lawCode: 'N0030001',
+  articleNo,
+  chapter: null,
+  content,
+  sourceUrl: `https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=N0030001&flno=${articleNo}`,
+  similarity: 0.8,
+});
+
+const faq: RetrievedFaq = {
+  label: 'A',
+  id: '7270',
+  subcategory: null,
+  question: '特休怎麼算？',
+  answer: '依勞基法第 38 條…',
+  sourceUrl: 'https://www.mol.gov.tw/1607/28162/28166/28180/28182/28184/7270/',
+  updated: null,
+  similarity: 0.7,
+};
+
+const interp: RetrievedInterp = {
+  label: 'A',
+  id: '1',
+  docNo: '勞動條2字第1050131185號',
+  issuer: '勞動部',
+  issuedOn: '2016-12-01',
+  subject: '特別休假',
+  body: '函釋內容',
+  relatedKeys: ['勞動基準法:38'],
+  sourceUrl: 'https://laws.mol.gov.tw/FLAW/FLAWDOC01.aspx?id=1',
+  similarity: 0.7,
+};
+
+const base: AnswerCacheSources = { model: 'gemini-3.8-flash', system: 'system prompt', articles: [article('38'), article('39')], faqs: [faq], interps: [interp] };
+
+describe('answerCacheKey', () => {
+  it('來源完全相同時鍵相同', () => {
+    expect(answerCacheKey(base)).toBe(answerCacheKey({ ...base, articles: [article('38'), article('39')] }));
+  });
+
+  it('條文順序、內容（修法）、模型、system prompt、問答或函釋不同時鍵不同', () => {
+    const key = answerCacheKey(base);
+    expect(answerCacheKey({ ...base, articles: [article('39'), article('38')] })).not.toBe(key);
+    expect(answerCacheKey({ ...base, articles: [article('38', '修正後內容'), article('39')] })).not.toBe(key);
+    expect(answerCacheKey({ ...base, model: 'gemini-3.5-flash-lite' })).not.toBe(key);
+    expect(answerCacheKey({ ...base, system: 'system prompt v2' })).not.toBe(key);
+    expect(answerCacheKey({ ...base, faqs: [] })).not.toBe(key);
+    expect(answerCacheKey({ ...base, interps: [{ ...interp, label: 'B' }] })).not.toBe(key);
+  });
+
+  it('不受檢索分數影響', () => {
+    expect(answerCacheKey({ ...base, articles: [{ ...article('38'), similarity: 0.5 }, article('39')] })).toBe(answerCacheKey(base));
+  });
+});
+
+describe('shouldUseAnswerCache', () => {
+  it('只用在對話第一題的短問題', () => {
+    expect(shouldUseAnswerCache('特休有幾天', 0)).toBe(true);
+    expect(shouldUseAnswerCache('特休有幾天', 2)).toBe(false);
+    expect(shouldUseAnswerCache('我在公司做了三年，'.repeat(20), 0)).toBe(false);
+  });
+});
+
+describe('clientIp', () => {
+  it('取 x-forwarded-for 的第一個', () => {
+    expect(clientIp(new Headers({ 'x-forwarded-for': '203.0.113.5, 10.0.0.1' }))).toBe('203.0.113.5');
+  });
+
+  it('沒有 x-forwarded-for 時用 x-real-ip，都沒有回 null', () => {
+    expect(clientIp(new Headers({ 'x-real-ip': '198.51.100.7' }))).toBe('198.51.100.7');
+    expect(clientIp(new Headers())).toBeNull();
+  });
+});
+
+describe('hashIp', () => {
+  it('不含原始 IP，同一組輸入結果固定，換金鑰就不同', () => {
+    const hashed = hashIp('203.0.113.5', 'secret');
+    expect(hashed).not.toContain('203.0.113.5');
+    expect(hashed).toMatch(/^[0-9a-f]{64}$/);
+    expect(hashIp('203.0.113.5', 'secret')).toBe(hashed);
+    expect(hashIp('203.0.113.5', 'other')).not.toBe(hashed);
+  });
+});
+
+describe('dailyLlmLimit', () => {
+  it('讀環境變數，格式不對用預設值', () => {
+    expect(dailyLlmLimit('100')).toBe(100);
+    expect(dailyLlmLimit('0')).toBe(0);
+    expect(dailyLlmLimit(undefined)).toBe(DEFAULT_DAILY_LLM_LIMIT);
+    expect(dailyLlmLimit('')).toBe(DEFAULT_DAILY_LLM_LIMIT);
+    expect(dailyLlmLimit('abc')).toBe(DEFAULT_DAILY_LLM_LIMIT);
+    expect(dailyLlmLimit('-5')).toBe(DEFAULT_DAILY_LLM_LIMIT);
+    expect(dailyLlmLimit('1.5')).toBe(DEFAULT_DAILY_LLM_LIMIT);
+  });
+});
+
+describe('rateLimitReply', () => {
+  it('每分鐘與每天的上限回不同訊息', () => {
+    expect(rateLimitReply('minute')).toContain('一分鐘');
+    expect(rateLimitReply('day')).toContain('明天');
+  });
+});

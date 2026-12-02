@@ -71,6 +71,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   - 同步腳本要可重複執行（upsert），條文內容沒變就不重算 embedding；保留原始 JSON
 - 切分：一條一個 chunk；`search_text` 前面加「法規名稱 + 條號 + 章節」；「（刪除）」的條文排除。例外：列在 `lib/chunk.ts` 的 `SPLIT_BY_CLAUSE` 的條文（目前只有勞基法第 2 條）依款切分，`content` 仍存整條、條號不變，新增項目要有評測數字佐證
 - 檢索：條號精確比對（「第 X 條」「第 X-1 條」）的結果永遠排最前面；RRF 的 k 值與取幾條是可調參數，改動要用評測數字佐證
+- 成本保護（PLAN §5.4）：`/api/chat`、`/api/screenshot` 依 IP 限流、全站每日 LLM 上限、回答快取（`lib/cost-guard.ts`）；快取鍵包含送進 prompt 的全部來源，改動判斷方式要維持「來源不同就不命中」
 
 ## 設計系統
 

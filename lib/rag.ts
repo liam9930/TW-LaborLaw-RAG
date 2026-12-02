@@ -12,8 +12,16 @@ import { RETRIEVAL_SETTINGS } from '@/lib/retrieval-settings';
 
 /** 回答方式：直接回覆（條號直查、查不到）不呼叫 LLM；其餘把條文和問題交給 LLM。 */
 export type AnswerPlan =
-  | { kind: 'direct'; reason: 'article-lookup' | 'article-ambiguous' | 'article-missing' | 'not-found' | 'popular'; articles: RetrievedArticle[]; reply: string }
-  | { kind: 'llm'; articles: RetrievedArticle[]; faqs: RetrievedFaq[]; interps: RetrievedInterp[]; system: string; prompt: string };
+  | {
+      kind: 'direct';
+      /** budget：全站當天的 LLM 額度用完（Route Handler 依檢索結果改成直接回覆，卡片照樣顯示） */
+      reason: 'article-lookup' | 'article-ambiguous' | 'article-missing' | 'not-found' | 'popular' | 'budget';
+      articles: RetrievedArticle[];
+      reply: string;
+      faqs?: RetrievedFaq[];
+      interps?: RetrievedInterp[];
+    }
+  | { kind: 'llm'; articles: RetrievedArticle[]; faqs: RetrievedFaq[]; interps: RetrievedInterp[]; system: string; prompt: string; embedding: number[] };
 
 export interface PlanOptions {
   /** 上一則使用者問題；這一輪單獨檢索查不到時，合併上一題再檢索一次（追問，例如「那休息日呢」） */
@@ -51,9 +59,9 @@ export async function planAnswer(question: string, options: PlanOptions = {}): P
   // 勞動部問答、函釋用同一個問題向量一起找（PLAN.md §8 第 9、10 步）；條文查不到時不單靠問答或函釋回答
   const faqSettings = options.faqSettings ?? FAQ_SETTINGS;
   const interpSettings = options.interpSettings ?? INTERP_SETTINGS;
-  let { articles, faqs, interps } = await retrieveWithSupplements(question, RETRIEVAL_SETTINGS, faqSettings, interpSettings);
+  let { articles, faqs, interps, embedding } = await retrieveWithSupplements(question, RETRIEVAL_SETTINGS, faqSettings, interpSettings);
   if (articles.length === 0 && options.previousQuestion) {
-    ({ articles, faqs, interps } = await retrieveWithSupplements(`${options.previousQuestion}\n${question}`, RETRIEVAL_SETTINGS, faqSettings, interpSettings));
+    ({ articles, faqs, interps, embedding } = await retrieveWithSupplements(`${options.previousQuestion}\n${question}`, RETRIEVAL_SETTINGS, faqSettings, interpSettings));
   }
   if (articles.length === 0) {
     return { kind: 'direct', reason: 'not-found', articles: [], reply: NOT_FOUND_REPLY };
@@ -68,7 +76,7 @@ export async function planAnswer(question: string, options: PlanOptions = {}): P
     articles = [...articles, ...(await fetchArticlesByKey(penaltyKeys))];
   }
 
-  return { kind: 'llm', articles, faqs, interps, system: buildSystemPrompt(), prompt: buildUserPrompt(question, articles, faqs, interps) };
+  return { kind: 'llm', articles, faqs, interps, system: buildSystemPrompt(), prompt: buildUserPrompt(question, articles, faqs, interps), embedding };
 }
 
 /** 依 articleKey（「勞動基準法:79」）取出條文。 */

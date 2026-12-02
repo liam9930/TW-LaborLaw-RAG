@@ -1,3 +1,5 @@
+import { clientIp, rateLimitReply } from '@/lib/cost-guard';
+import { checkRateLimit, reserveLlmCall } from '@/lib/cost-guard-db';
 import { SCREENSHOT_MODEL } from '@/lib/llm';
 import { parseScreenshotRequest } from '@/lib/screenshot';
 import { extractScreenshotQuestion } from '@/lib/screenshot-extract';
@@ -16,6 +18,11 @@ export async function POST(request: Request): Promise<Response> {
   }
   const parsed = parseScreenshotRequest(body);
   if (!parsed.ok) return Response.json({ error: parsed.error }, { status: 400 });
+
+  // 依 IP 限流、全站每日 LLM 額度（PLAN.md §5.4）
+  const limit = await checkRateLimit(clientIp(request.headers), 'screenshot');
+  if (limit !== 'ok') return Response.json({ error: rateLimitReply(limit) }, { status: 429 });
+  if (!(await reserveLlmCall())) return Response.json({ error: '今天的截圖整理額度已經用完（臺灣時間每天 0 點重設），請直接用文字輸入問題。' }, { status: 429 });
 
   const startedAt = Date.now();
   try {

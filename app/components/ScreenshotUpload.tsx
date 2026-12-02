@@ -40,11 +40,11 @@ export function ScreenshotUpload({ note, disabled, onConfirm }: { note: string; 
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ image, note: note.trim().slice(0, MAX_NOTE_LENGTH) }),
       });
+      const result = (await response.json().catch(() => ({}))) as ScreenshotResponse;
       if (response.status === 429) {
-        setState({ kind: 'message', text: '短時間內上傳太多次，請稍後再試。' });
+        setState({ kind: 'message', text: result.error ?? '短時間內上傳太多次，請稍後再試。' });
         return;
       }
-      const result = (await response.json()) as ScreenshotResponse;
       if (result.question) setState({ kind: 'confirm', draft: result.question });
       else setState({ kind: 'message', text: result.reply ?? result.error ?? '系統暫時無法讀取截圖，請稍後再試。' });
     } catch {

@@ -158,6 +158,8 @@ export interface RetrievalResult {
   articles: RetrievedArticle[];
   faqs: RetrievedFaq[];
   interps: RetrievedInterp[];
+  /** 這次檢索用的問題向量（回答快取比對用） */
+  embedding: number[];
 }
 
 /**
@@ -175,5 +177,5 @@ export async function retrieveWithSupplements(question: string, settings: Retrie
   const articles = combineResults(sources, settings);
   const sourceKeys = articles.slice(0, interpSettings.sourceArticleCount).map((article) => articleKey(article.lawName, article.articleNo));
   const linkedInterps = useInterps ? await searchInterpsForArticles(embedding, sourceKeys, interpSettings.count) : [];
-  return { articles, faqs, interps: selectInterps(linkedInterps, globalInterps, interpSettings) };
+  return { articles, faqs, interps: selectInterps(linkedInterps, globalInterps, interpSettings), embedding };
 }
