@@ -55,7 +55,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 - **Next.js 16 有破壞性變更**：寫任何 Next 相關程式前，先讀 `node_modules/next/dist/docs/` 對應的文件，不要憑記憶寫。
   - `next.config.ts` 開了 `cacheComponents` 與 `partialPrefetching`：快取與動態資料的寫法以 `docs/01-app/01-getting-started/08-caching.md` 為準
-  - Tailwind 透過 `@tailwindcss/turbopack` loader 載入（設定在 `next.config.ts` 的 `turbopack.rules`），入口是 [app/globals.css](app/globals.css)
+  - Tailwind 透過 `@tailwindcss/postcss` 載入（設定在 `postcss.config.mjs`，照 Next 官方文件 `docs/01-app/01-getting-started/11-css.md`），入口是 [app/globals.css](app/globals.css)。2026-12-02 前用 `turbopack.rules` 掛 `@tailwindcss/turbopack` loader，dev 時改 CSS 常常沒有重新編譯，所以換掉，不要改回去
 - TypeScript strict，禁止 `any`；路徑別名 `@/*` 指向專案根目錄
 - 目錄結構（PLAN §7）：
   - `app/`：頁面與 Route Handler（`app/api/chat/route.ts`）、元件在 `app/components/`
