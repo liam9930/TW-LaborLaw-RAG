@@ -5,6 +5,8 @@
 import { LAWS } from './laws';
 
 export const SITE_URL = 'https://tw-labor-law-rag.vercel.app';
+/** 公開的 GitHub repo（2026-12-02 改成公開） */
+export const REPO_URL = 'https://github.com/liam9930/TW-LaborLaw-RAG';
 export const SITE_NAME = '小鵲勞動法規問答';
 /** 首頁標題（也是沒有自己標題的頁面的預設標題） */
 export const SITE_TITLE = `${SITE_NAME}｜台灣勞動法規條文查詢`;

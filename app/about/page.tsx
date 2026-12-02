@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { LAWS } from '@/lib/laws';
-import { SHARED_OPEN_GRAPH, SITE_NAME } from '@/lib/site';
+import { REPO_URL, SHARED_OPEN_GRAPH, SITE_NAME } from '@/lib/site';
 import { DataVersionSection } from '../components/DataVersion';
 
 export const metadata: Metadata = {
@@ -10,6 +10,15 @@ export const metadata: Metadata = {
   alternates: { canonical: '/about' },
   openGraph: { ...SHARED_OPEN_GRAPH, url: '/about', title: `使用說明｜${SITE_NAME}`, description: '這個網站怎麼找條文、怎麼回答，以及使用上的限制。' },
 };
+
+/** 評測摘要：數字來自 eval/results/2026-12-02-retrieval-step12.json 與 2026-12-02-answers-step12.json，重跑評測後一起更新 README */
+const EVAL_SUMMARY = [
+  { name: '找到正確條文', value: '69.2%', meaning: '勞動部常見問答 138 題，勞動部引用的條號出現在前 5 條的比例（Recall@5）；換成口語問法是 70.7%' },
+  { name: '正確條文排名', value: '0.696', meaning: '第一個正確條號排名的倒數平均（MRR），1 代表每題都排第一' },
+  { name: '引用可驗證', value: '100%', meaning: '回答 66 題，回答裡的條號都在這一輪找到的條文裡' },
+  { name: '該查不到時查不到', value: '3 / 4 題', meaning: '刻意問收錄範圍外的問題，回「依現有條文查不到」的題數' },
+  { name: '不該拒答卻拒答', value: '5%', meaning: '能回答的 62 題中，整題回查不到的比例' },
+] as const;
 
 /** 說明頁（Server Component）：除了「資料版本」區塊讀資料庫（快取一小時），其餘是靜態內容。 */
 export default function AboutPage() {
@@ -48,6 +57,37 @@ export default function AboutPage() {
           <li>AI 只負責把截圖整理成一段文字問題，不回答法律問題。整理好的文字會先給你確認，可以修改，按「用這段文字提問」才開始查條文、回答。</li>
           <li>截圖只用來整理問題：圖片在瀏覽器縮小後送出，伺服器不保存、不寫進紀錄。圖片仍會送到 Google Gemini 處理，上傳前請先遮住姓名、電話、薪資帳號等個人資料。</li>
         </ol>
+      </section>
+
+      <section className="flex flex-col gap-2">
+        <h2 className="text-lg font-bold">評測結果</h2>
+        <p>找條文的題目取自勞動部常見問答，正確答案用勞動部答案引用的條號，不是開發者自己判斷；回答的題目另外加上自擬的情境題。最近一次評測：2026-12-02。</p>
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-sm">
+            <thead className="border-b border-line text-muted">
+              <tr>
+                <th className="py-2 pr-4 font-medium">項目</th>
+                <th className="py-2 pr-4 font-medium">結果</th>
+                <th className="py-2 font-medium">意思</th>
+              </tr>
+            </thead>
+            <tbody>
+              {EVAL_SUMMARY.map((row) => (
+                <tr key={row.name} className="border-b border-line/60">
+                  <td className="py-2 pr-4 whitespace-nowrap">{row.name}</td>
+                  <td className="py-2 pr-4 whitespace-nowrap tabular-nums">{row.value}</td>
+                  <td className="py-2">{row.meaning}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p>
+          完整數字、出題方式與每次調整的比較：
+          <a href={`${REPO_URL}#評測`} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">
+            GitHub 上的 README ↗
+          </a>
+        </p>
       </section>
 
       <section className="flex flex-col gap-2">
