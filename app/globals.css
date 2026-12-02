@@ -481,6 +481,54 @@ body {
   }
 }
 
+/* 回答本文的標籤：串流中剛出現時蓋章、預覽浮窗淡入、滑過卡片時標出引用它的句子 */
+.cite-stamp {
+  animation: cite-stamp 0.32s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+
+.cite-popover {
+  animation: cite-pop 0.15s ease-out both;
+}
+
+.cite-sentence {
+  border-radius: 4px;
+  box-decoration-break: clone;
+  transition: background-color 0.2s ease-out;
+}
+
+.cite-sentence-lit {
+  background-color: var(--primary-tint);
+}
+
+@keyframes cite-stamp {
+  0% {
+    opacity: 0;
+    transform: scale(1.5) rotate(-4deg);
+  }
+
+  60% {
+    opacity: 1;
+    transform: scale(0.94) rotate(1deg);
+  }
+
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes cite-pop {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .magpie-wing,
   .magpie-breath,
@@ -500,8 +548,14 @@ body {
   .status-pulse,
   .pending-chip,
   .answer-caret,
-  .deliver-card {
+  .deliver-card,
+  .cite-stamp,
+  .cite-popover {
     animation: none;
+  }
+
+  .cite-sentence {
+    transition: none;
   }
 
   .deliver-wait {

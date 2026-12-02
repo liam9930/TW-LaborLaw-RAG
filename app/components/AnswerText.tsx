@@ -1,12 +1,27 @@
-import { cardId, faqCardId, interpCardId } from '@/lib/cards';
-import type { RetrievedArticle } from '@/lib/chat-types';
-import { segmentAnswer, type Citation } from '@/lib/citations';
+'use client';
+
+import { articleKey } from '@/lib/article-ref';
+import { groupSentences } from '@/lib/answer-sentences';
+import { cardId, faqCardId, interpCardId, summarizeContent } from '@/lib/cards';
+import type { RetrievedArticle, RetrievedFaq, RetrievedInterp } from '@/lib/chat-types';
+import { segmentAnswer, type AnswerSegment, type Citation } from '@/lib/citations';
 import type { FaqCitation } from '@/lib/faq';
 import type { InterpCitation } from '@/lib/interp';
+import { CitationTag, type TagPreview } from './CitationTag';
+
+/** 預覽浮窗的本文最多幾個字 */
+const PREVIEW_CHARS = 120;
+
+/** 一個通過引用檢查的標籤：連到哪張卡片、預覽內容；沒通過或找不到來源時為 null */
+interface ResolvedTag {
+  cardId: string;
+  preview: TagPreview;
+}
 
 /**
  * 回答本文：條號標註經過引用檢查（lib/citations.ts）。
- * 在這一輪檢索結果裡的條號做成可點的標籤，連到下方的引用卡片；不在的標示「無法驗證」，不可點。
+ * 在這一輪檢索結果裡的條號做成可點的標籤（CitationTag：預覽、捲到卡片、蓋章動畫），不在的標示「無法驗證」，不可點。
+ * highlightedCardId：滑鼠移到某張卡片上時，標出引用它的句子。
  * 串流中（streaming）在文字最後顯示閃爍的游標。
  */
 export function AnswerText({
@@ -16,7 +31,10 @@ export function AnswerText({
   faqCitations,
   interpCitations,
   articles,
+  faqs,
+  interps,
   streaming = false,
+  highlightedCardId = null,
 }: {
   messageId: string;
   text: string;
@@ -24,62 +42,78 @@ export function AnswerText({
   faqCitations: readonly FaqCitation[];
   interpCitations: readonly InterpCitation[];
   articles: readonly RetrievedArticle[];
+  faqs: readonly RetrievedFaq[];
+  interps: readonly RetrievedInterp[];
   streaming?: boolean;
+  highlightedCardId?: string | null;
 }) {
-  const segments = segmentAnswer(text, citations, faqCitations, interpCitations);
-  const lawCodeOf = (lawName: string | null) => articles.find((article) => article.lawName === lawName)?.lawCode;
+  const sentences = groupSentences(segmentAnswer(text, citations, faqCitations, interpCitations));
+
+  function resolve(segment: AnswerSegment): ResolvedTag | null {
+    if (segment.type === 'text' || !segment.citation.verified) return null;
+    if (segment.type === 'faq') {
+      const faq = faqs.find((item) => item.label === segment.citation.label);
+      return faq
+        ? { cardId: faqCardId(messageId, faq.label), preview: { badge: `勞動部問答 ${faq.label}（不是法律條文）`, title: faq.question, body: summarizeContent(faq.answer, PREVIEW_CHARS) } }
+        : null;
+    }
+    if (segment.type === 'interp') {
+      const interp = interps.find((item) => item.label === segment.citation.label);
+      return interp
+        ? {
+            cardId: interpCardId(messageId, interp.label),
+            preview: {
+              badge: `勞動部函釋 ${interp.label}（行政解釋，不是法律條文）`,
+              title: interp.subject,
+              meta: `${interp.issuer}・${interp.docNo}${interp.issuedOn ? `・${interp.issuedOn}` : ''}`,
+              body: summarizeContent(interp.body, PREVIEW_CHARS),
+            },
+          }
+        : null;
+    }
+    const { key } = segment.citation;
+    const article = key === null ? undefined : articles.find((item) => articleKey(item.lawName, item.articleNo) === key);
+    return article
+      ? {
+          cardId: cardId(messageId, article.lawCode, article.articleNo),
+          preview: { badge: '法條原文', title: `${article.lawName} 第 ${article.articleNo} 條`, meta: article.chapter ?? undefined, body: summarizeContent(article.content, PREVIEW_CHARS) },
+        }
+      : null;
+  }
+
+  function renderSegment(segment: AnswerSegment, index: number) {
+    if (segment.type === 'text') return <span key={index}>{segment.text}</span>;
+    const tag = resolve(segment);
+    if (tag) {
+      // 條文用嘴紅色、勞動部問答用天藍色、函釋用紫色，三種來源分開
+      const className =
+        segment.type === 'faq'
+          ? 'rounded bg-sky-100 px-1 text-sky-900 no-underline hover:bg-sky-200 dark:bg-sky-900/40 dark:text-sky-100 dark:hover:bg-sky-900/70'
+          : segment.type === 'interp'
+            ? 'rounded bg-violet-100 px-1 text-violet-900 no-underline hover:bg-violet-200 dark:bg-violet-900/40 dark:text-violet-100 dark:hover:bg-violet-900/70'
+            : 'rounded-md bg-cite px-1.5 font-medium text-cite-fg no-underline hover:bg-cite-hover';
+      return (
+        <CitationTag key={index} cardId={tag.cardId} className={className} preview={tag.preview} stamp={streaming} cardsReady={!streaming}>
+          {segment.citation.text}
+        </CitationTag>
+      );
+    }
+    const kind = segment.type === 'faq' ? '這個問答代號不在這次檢索到的問答裡' : segment.type === 'interp' ? '這個函釋代號不在這次檢索到的函釋裡' : '這個條號不在這次檢索到的條文裡';
+    return (
+      <span key={index} className="rounded bg-amber-100 px-1 text-amber-900 dark:bg-amber-900/40 dark:text-amber-100" title={`${kind}，無法驗證`}>
+        {segment.citation.text}
+        <span className="ml-1 text-xs">（無法驗證）</span>
+      </span>
+    );
+  }
 
   return (
     <p className="leading-8 whitespace-pre-wrap">
-      {segments.map((segment, index) => {
-        if (segment.type === 'text') return <span key={index}>{segment.text}</span>;
-        if (segment.type === 'faq') {
-          // 勞動部問答標籤用天藍色，和條文（嘴紅色）分開；代號不是這一輪送進去的就標示無法驗證
-          return segment.citation.verified ? (
-            <a
-              key={index}
-              href={`#${faqCardId(messageId, segment.citation.label)}`}
-              className="rounded bg-sky-100 px-1 text-sky-900 no-underline hover:bg-sky-200 dark:bg-sky-900/40 dark:text-sky-100 dark:hover:bg-sky-900/70"
-            >
-              {segment.citation.text}
-            </a>
-          ) : (
-            <span key={index} className="rounded bg-amber-100 px-1 text-amber-900 dark:bg-amber-900/40 dark:text-amber-100" title="這個問答代號不在這次檢索到的問答裡，無法驗證">
-              {segment.citation.text}
-              <span className="ml-1 text-xs">（無法驗證）</span>
-            </span>
-          );
-        }
-        if (segment.type === 'interp') {
-          // 勞動部函釋標籤用紫色，和條文（嘴紅色）、問答（天藍色）分開
-          return segment.citation.verified ? (
-            <a
-              key={index}
-              href={`#${interpCardId(messageId, segment.citation.label)}`}
-              className="rounded bg-violet-100 px-1 text-violet-900 no-underline hover:bg-violet-200 dark:bg-violet-900/40 dark:text-violet-100 dark:hover:bg-violet-900/70"
-            >
-              {segment.citation.text}
-            </a>
-          ) : (
-            <span key={index} className="rounded bg-amber-100 px-1 text-amber-900 dark:bg-amber-900/40 dark:text-amber-100" title="這個函釋代號不在這次檢索到的函釋裡，無法驗證">
-              {segment.citation.text}
-              <span className="ml-1 text-xs">（無法驗證）</span>
-            </span>
-          );
-        }
-        const { citation } = segment;
-        const lawCode = lawCodeOf(citation.lawName);
-        if (citation.verified && lawCode) {
-          return (
-            <a key={index} href={`#${cardId(messageId, lawCode, citation.articleNo)}`} className="rounded-md bg-cite px-1.5 font-medium text-cite-fg no-underline hover:bg-cite-hover">
-              {citation.text}
-            </a>
-          );
-        }
+      {sentences.map((sentence, sentenceIndex) => {
+        const lit = highlightedCardId !== null && sentence.some((segment) => resolve(segment)?.cardId === highlightedCardId);
         return (
-          <span key={index} className="rounded bg-amber-100 px-1 text-amber-900 dark:bg-amber-900/40 dark:text-amber-100" title="這個條號不在這次檢索到的條文裡，無法驗證">
-            {citation.text}
-            <span className="ml-1 text-xs">（無法驗證）</span>
+          <span key={sentenceIndex} className={lit ? 'cite-sentence cite-sentence-lit' : 'cite-sentence'}>
+            {sentence.map(renderSegment)}
           </span>
         );
       })}

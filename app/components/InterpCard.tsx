@@ -9,7 +9,7 @@ export function InterpCard({ messageId, interp }: { messageId: string; interp: R
   return (
     <article
       id={interpCardId(messageId, interp.label)}
-      className="scroll-mt-4 rounded-xl border border-violet-200 bg-violet-50/50 p-4 target:ring-2 target:ring-violet-500 dark:border-violet-900 dark:bg-violet-950/20"
+      className="scroll-mt-4 rounded-xl border border-violet-200 bg-violet-50/50 p-4 [--flash:var(--color-violet-500)] target:ring-2 target:ring-violet-500 dark:border-violet-900 dark:bg-violet-950/20"
     >
       <header className="flex flex-wrap items-baseline gap-x-2">
         <span className="rounded bg-violet-100 px-1 text-xs text-violet-900 dark:bg-violet-900/50 dark:text-violet-100">勞動部函釋 {interp.label}</span>

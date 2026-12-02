@@ -10,7 +10,10 @@ export function FaqCard({ messageId, faq }: { messageId: string; faq: RetrievedF
   const isTruncated = summary !== faq.answer.replace(/\s*\n\s*/g, ' ').trim();
 
   return (
-    <article id={faqCardId(messageId, faq.label)} className="scroll-mt-4 rounded-xl border border-sky-200 bg-sky-50/50 p-4 target:ring-2 target:ring-sky-500 dark:border-sky-900 dark:bg-sky-950/20">
+    <article
+      id={faqCardId(messageId, faq.label)}
+      className="scroll-mt-4 rounded-xl border border-sky-200 bg-sky-50/50 p-4 [--flash:var(--color-sky-500)] target:ring-2 target:ring-sky-500 dark:border-sky-900 dark:bg-sky-950/20"
+    >
       <header className="flex flex-wrap items-baseline gap-x-2">
         <span className="rounded bg-sky-100 px-1 text-xs text-sky-900 dark:bg-sky-900/50 dark:text-sky-100">勞動部問答 {faq.label}</span>
         <h3 className="font-bold">{faq.question}</h3>
