@@ -325,8 +325,20 @@ body {
   animation: perch-depart 0.5s cubic-bezier(0.5, 0, 0.75, 0) both;
 }
 
+/*
+ * 飛回的起點在落點右上方。手機上落點離畫面右緣只有約 28px，起點超出畫面會把頁面撐寬，
+ * 手機瀏覽器會縮小整頁、貼底的輸入框被擠出畫面（html 的 overflow-x 擋不住），所以手機只往右偏 20px。
+ */
 .perch-return {
+  --perch-return-x: 20px;
+
   animation: perch-return 0.6s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+}
+
+@media (width >= 640px) {
+  .perch-return {
+    --perch-return-x: 72px;
+  }
 }
 
 .perch-feather {
@@ -352,7 +364,7 @@ body {
 @keyframes perch-return {
   0% {
     opacity: 0;
-    transform: translate(72px, -220px) rotate(6deg);
+    transform: translate(var(--perch-return-x), -220px) rotate(6deg);
   }
 
   30% {

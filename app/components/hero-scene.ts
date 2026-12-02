@@ -38,6 +38,8 @@ const TOE_LENGTH = 0.26;
 const FLIGHT_SECONDS = 0.95;
 const HOVER_SECONDS = 0.9;
 const STRETCH_SECONDS = 1.1;
+/** 觸控裝置待機時兩幀的最短間隔（毫秒），約 30fps；留 2ms 餘裕，避免 60Hz 螢幕剛好差一點而掉到 20fps */
+const IDLE_FRAME_MS = 1000 / 30 - 2;
 
 const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
@@ -221,6 +223,8 @@ export function createHeroScene(anchor: HTMLElement): HeroScene {
   let stretchAt = -Infinity;
   let nextStretch = 5;
   let flight: Flight | null = null;
+  const throttleIdle = window.matchMedia('(pointer: coarse)').matches;
+  let lastFrameAt = -Infinity;
 
   /** 佔位框在畫面上的位置與縮放比例 */
   function anchorPose() {
@@ -243,6 +247,8 @@ export function createHeroScene(anchor: HTMLElement): HeroScene {
     camera.updateProjectionMatrix();
   }
   window.addEventListener('pointermove', onPointerMove, { passive: true });
+  // 觸控沒有游標：點一下時也算，小鵲會轉頭看點的位置
+  window.addEventListener('pointerdown', onPointerMove, { passive: true });
   window.addEventListener('resize', onResize);
   anchor.addEventListener('pointerenter', onPointerEnter);
 
@@ -265,7 +271,12 @@ export function createHeroScene(anchor: HTMLElement): HeroScene {
     head.rotation.z = lerp(head.rotation.z, pitch, 0.12);
   }
 
-  renderer.setAnimationLoop((timestamp) => {
+  function frame(timestamp: number) {
+    // 觸控裝置（多半是手機）待機時降到約 30fps 省電；飛行時照常 60fps
+    if (throttleIdle && !flight) {
+      if (timestamp - lastFrameAt < IDLE_FRAME_MS) return;
+      lastFrameAt = timestamp;
+    }
     timer.update(timestamp);
     const t = timer.getElapsed();
     const home = anchorPose();
@@ -308,7 +319,7 @@ export function createHeroScene(anchor: HTMLElement): HeroScene {
         onLanded();
       }
     } else {
-      // 停在樹枝上：滑鼠移上去時輕跳並拍翅膀；每隔一段時間伸展翅膀
+      // 停在樹枝上：滑鼠移上去（觸控時點一下）輕跳並拍翅膀；每隔一段時間伸展翅膀
       const hover = clamp((t - hoverAt) / HOVER_SECONDS, 0, 1);
       const hopping = hover < 1;
       if (t > nextStretch) {
@@ -324,7 +335,7 @@ export function createHeroScene(anchor: HTMLElement): HeroScene {
       birdRoot.position.set(home.x, -home.y + hop * home.scale, 0);
       birdRoot.scale.setScalar(home.scale);
 
-      // 頭：打字時看輸入框，滑鼠最近有動就看滑鼠，否則慢慢張望
+      // 頭：打字時看輸入框，滑鼠最近有動（或剛點過螢幕）就看那裡，否則慢慢張望
       const headX = home.x + home.scale * 1.2;
       const headY = home.y - home.scale * 0.9;
       const input = typing ? document.getElementById('question')?.getBoundingClientRect() : undefined;
@@ -336,7 +347,18 @@ export function createHeroScene(anchor: HTMLElement): HeroScene {
       if (home.rect.bottom < -50 || home.rect.top > window.innerHeight + 50) return;
     }
     renderer.render(scene, camera);
-  });
+  }
+
+  // 只在佔位框看得到（或正在飛）時跑動畫迴圈；捲出畫面就整個停掉，不只是不重畫
+  let running = false;
+  const setRunning = (value: boolean) => {
+    if (value === running) return;
+    running = value;
+    renderer.setAnimationLoop(value ? frame : null);
+  };
+  const visibility = new IntersectionObserver(([entry]) => setRunning(entry.isIntersecting || flight !== null), { rootMargin: '50px' });
+  visibility.observe(anchor);
+  setRunning(true);
 
   return {
     setTyping(value) {
@@ -351,10 +373,13 @@ export function createHeroScene(anchor: HTMLElement): HeroScene {
       const control = new THREE.Vector2(Math.min(from.x, to.x) - 180, (from.y + to.y) / 2 - 40);
       legs.visible = false;
       flight = { startedAt: timer.getElapsed(), from, control, to, fromScale: home.scale, toScale, onLanded };
+      setRunning(true);
     },
     dispose() {
-      renderer.setAnimationLoop(null);
+      visibility.disconnect();
+      setRunning(false);
       window.removeEventListener('pointermove', onPointerMove);
+      window.removeEventListener('pointerdown', onPointerMove);
       window.removeEventListener('resize', onResize);
       anchor.removeEventListener('pointerenter', onPointerEnter);
       timer.dispose();

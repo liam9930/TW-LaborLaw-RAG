@@ -16,7 +16,7 @@
 2. **條文是主角，小鵲是帶路的服務員**：小鵲負責「狀態」（待機、找資料、送來條文、查不到），內容區（回答文字、卡片、頁尾聲明）不放小鵲。
 3. **顏色有意義才用**：藍色是品牌與可操作的東西；嘴紅只代表「已驗證的條號」；其他資料來源各有一個顏色。不為了好看加新顏色。
 4. **動畫放在使用者正在看的地方**，而且永遠可以關（`prefers-reduced-motion`）。
-5. **手機優先能用、桌機加分**：640px 以下要完整可用；3D 小鵲這類加分效果只在桌機。
+5. **手機優先能用**：640px 以下要完整可用。3D 小鵲這類加分效果手機也有，但要做到看不到就停、待機降幀，裝置不適合時退回 SVG。
 
 ---
 
@@ -191,20 +191,20 @@ z-index：`z-10` 小鵲與提示（輸入框上方）、`z-20` 對話框、`z-50
 
 所有動畫 class 都在 `app/globals.css`，且都列在最後的 `@media (prefers-reduced-motion: reduce)` 裡關掉。**新增動畫時一定要加進那個清單**（`animation` 設 `none`、`transition` 設 `none`、純裝飾的元素 `display: none`），關掉時要有合理的靜態畫面（例如卡片直接出現、首屏直接收起）。用 JS 播的動畫（Web Animations API、捲動）要自己檢查 `prefers-reduced-motion`，改成瞬間跳轉。
 
-| 類型                              | 長度／曲線                                                  | class                                                             |
-| --------------------------------- | ----------------------------------------------------------- | ----------------------------------------------------------------- |
-| 微互動（提示出現、chip 依序出現） | 0.3s ease-out                                               | `.sources-toast`、`.pending-chip`（每個延遲 0.08s）               |
-| 卡片落下                          | 0.45s ease-out，每張延遲 0.12s                              | `.deliver-card`（`--deliver-index`）、未進畫面時 `.deliver-wait`  |
-| 小鵲飛走                          | 0.5s `cubic-bezier(0.5,0,0.75,0)`                           | `.perch-depart`（= `PERCH_DEPART_MS`）                            |
-| 小鵲飛回                          | 0.6s `cubic-bezier(0.2,0.8,0.3,1)`                          | `.perch-return`（= `PERCH_RETURN_MS`）                            |
-| 讀取中                            | 1.2–1.4s 循環                                               | `.skeleton`、`.status-pulse`、`.answer-caret`                     |
-| 小鵲待機                          | 3.6–11s 循環                                                | `.magpie-breath`、`-eye`、`-head`、`-tail`、`-folded`、`-stretch` |
-| 預覽浮窗淡入                      | 0.15s ease-out                                              | `.cite-popover`                                                   |
-| 句子標示                          | 0.2s ease-out（`transition`）                               | `.cite-sentence` → `.cite-sentence-lit`                           |
-| 條號蓋章（串流中標籤剛出現）      | 0.32s `cubic-bezier(0.2,0.9,0.3,1.2)`（略微回彈）           | `.cite-stamp`                                                     |
-| 卡片閃外框（點標籤跳到卡片後）    | 1.2s ease-out（Web Animations API，寫在 `CitationTag.tsx`） | 顏色取自卡片的 `--flash` 變數                                     |
-| 首屏收成標語                      | 0.5s ease（`grid-template-rows`）＋ 0.35s 淡出              | `.hero-fold`、`.hero-tagline`、`.home-main`                       |
-| 首屏羽毛飄落                      | 1.1s ease-in-out（= `FEATHER_MS`）                          | `.hero-feather`                                                   |
+| 類型                              | 長度／曲線                                                  | class                                                                  |
+| --------------------------------- | ----------------------------------------------------------- | ---------------------------------------------------------------------- |
+| 微互動（提示出現、chip 依序出現） | 0.3s ease-out                                               | `.sources-toast`、`.pending-chip`（每個延遲 0.08s）                    |
+| 卡片落下                          | 0.45s ease-out，每張延遲 0.12s                              | `.deliver-card`（`--deliver-index`）、未進畫面時 `.deliver-wait`       |
+| 小鵲飛走                          | 0.5s `cubic-bezier(0.5,0,0.75,0)`                           | `.perch-depart`（= `PERCH_DEPART_MS`）                                 |
+| 小鵲飛回                          | 0.6s `cubic-bezier(0.2,0.8,0.3,1)`                          | `.perch-return`（= `PERCH_RETURN_MS`）；起點往右偏手機 20px、桌機 72px |
+| 讀取中                            | 1.2–1.4s 循環                                               | `.skeleton`、`.status-pulse`、`.answer-caret`                          |
+| 小鵲待機                          | 3.6–11s 循環                                                | `.magpie-breath`、`-eye`、`-head`、`-tail`、`-folded`、`-stretch`      |
+| 預覽浮窗淡入                      | 0.15s ease-out                                              | `.cite-popover`                                                        |
+| 句子標示                          | 0.2s ease-out（`transition`）                               | `.cite-sentence` → `.cite-sentence-lit`                                |
+| 條號蓋章（串流中標籤剛出現）      | 0.32s `cubic-bezier(0.2,0.9,0.3,1.2)`（略微回彈）           | `.cite-stamp`                                                          |
+| 卡片閃外框（點標籤跳到卡片後）    | 1.2s ease-out（Web Animations API，寫在 `CitationTag.tsx`） | 顏色取自卡片的 `--flash` 變數                                          |
+| 首屏收成標語                      | 0.5s ease（`grid-template-rows`）＋ 0.35s 淡出              | `.hero-fold`、`.hero-tagline`、`.home-main`                            |
+| 首屏羽毛飄落                      | 1.1s ease-in-out（= `FEATHER_MS`）                          | `.hero-feather`                                                        |
 
 hover 只換顏色（`hover:border-primary`、`hover:text-primary-strong`、`hover:bg-background`），不做位移或縮放；唯一例外是首頁小鵲 hover 會跳一下。
 
@@ -323,7 +323,7 @@ hover 只換顏色（`hover:border-primary`、`hover:text-primary-strong`、`hov
 | 標題 | 28px、`primary-strong`                                                                                                           | 36px、`foreground`                           |
 | 說明 | 一句短的                                                                                                                         | 完整一段（含法規數量）                       |
 | 徽章 | 兩個膠囊 `rounded-full bg-surface px-3 py-1 text-[13px] font-bold text-primary-strong`（「N 部台灣勞動法規」「每一句都附條號」） | 無                                           |
-| 小鵲 | SVG 小鵲 `w-40`，右下角站在尾羽色帶上（`-mb-4`）                                                                                 | 標題右側，`sm:w-44 md:w-52`，裝置允許時換 3D |
+| 小鵲 | `w-40`，右下角站在尾羽色帶上（`-mb-4`），裝置允許時換 3D                                                                         | 標題右側，`sm:w-44 md:w-52`，裝置允許時換 3D |
 | 底邊 | 尾羽色帶滿版、`h-2` 直角                                                                                                         | 尾羽色帶 `h-1.5` 圓頭                        |
 
 **開始對話後收成一行標語**（2026-12-02 使用者選定，手機與桌機都收）：送出第一題時小鵲飛走，原地飄下一根羽毛（`.hero-feather`）；羽毛飄完，`HeroMagpie` 在空樹枝上加 `data-hero-gone`，`.home-main:has([data-hero-gone])` 讓首屏（`.hero-fold`）收起、換成一行標語（`.hero-tagline`，`aria-hidden`，螢幕閱讀器仍讀 `h1`）。標語：手機 `bg-primary-tint text-[15px] font-black text-primary-strong`，桌機 `sm:text-xl sm:text-foreground`、透明底。尾羽色帶留在標語下方。首頁維持 Server Component，收起只靠 CSS `:has()`。
@@ -369,8 +369,9 @@ hover 只換顏色（`hover:border-primary`、`hover:text-primary-strong`、`hov
 
 ### 9.3 3D 小鵲
 
-- 只在**首頁、寬度 ≥ 640px**，且同時符合：支援 WebGL、沒開「減少動態效果」、沒開省流量。頁面跑起來後才動態 `import()` Three.js（gzip 約 135KB），不影響首次載入；失敗就維持 SVG。
-- **手機一律用 SVG 平面小鵲**（2026-12-01 評估過手機 3D：多 135KB、全螢幕畫布持續 60fps 耗電，使用者決定不做）。之後若要重新考慮手機 3D，要先跟使用者確認，並至少做到：只在首屏可見時渲染、離開畫面就停、低耗電模式降幀。
+- 只在**首頁**，手機與桌機都有，同時要符合：支援 WebGL、沒開「減少動態效果」、沒開省流量。頁面跑起來後才動態 `import()` Three.js（gzip 約 135KB），不影響首次載入；失敗就維持 SVG。
+- **手機也用 3D**（2026-12-02 使用者決定；12-01 曾因多 135KB、全螢幕畫布持續 60fps 耗電而只給桌機）。省電做法：佔位框捲出畫面（`IntersectionObserver`，留 50px）就停掉整個動畫迴圈，飛行中例外；觸控裝置（`pointer: coarse`）待機時降到約 30fps，飛行時照常；分頁在背景時瀏覽器本來就會暫停。
+- 互動：桌機頭跟著游標轉、滑鼠移上去輕跳；觸控時點一下小鵲會輕跳，點畫面其他地方小鵲會轉頭看過去。
 - 3D 的顏色、比例要和 SVG 小鵲一致（同一組品牌色，見 2.2）。
 
 ---
@@ -416,3 +417,5 @@ hover 只換顏色（`hover:border-primary`、`hover:text-primary-strong`、`hov
 | ---------- | --------------------------------------------------------------------------------------------------------------------------------- |
 | 2026-12-02 | 第一版：從線上版本（含手機 B 方案首屏）整理 token、元件與小鵲規範                                                                 |
 | 2026-12-02 | 補上同日合併的改動：條號標籤預覽浮窗、卡片閃外框（`--flash`）、句子標示、蓋章動畫、首屏收成標語與羽毛飄落、「傳截圖」改成圖示按鈕 |
+| 2026-12-02 | 手機也顯示 3D 小鵲：看不到就停、觸控裝置待機降到 30fps、點畫面時轉頭看過去（原則 5、首屏表格、9.3）                               |
+| 2026-12-02 | 小鵲飛回的起點手機改成往右 20px（原本 72px 會超出畫面右緣，把頁面撐寬、輸入框被擠出畫面），桌機維持 72px                          |
