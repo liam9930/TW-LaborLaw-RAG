@@ -2,7 +2,7 @@
 
 這份文件是網站視覺與互動的**唯一依據**（single source of truth）。之後任何設計相關的需求（新頁面、新元件、改配色、改小鵲）都先讀這份，照這裡的 token 與元件規格做；做了這裡沒寫的決定，就在同一個 PR 更新這份文件。
 
-- 內容整理自 2026-12-02 線上版本（`main` 的 `3bccc24`，含手機版 B 方案首屏）。品牌決定的來龍去脈在 PLAN.md §8 第 11 步，這裡只寫「現在的規則」。
+- 內容整理自 2026-12-02 `main` 的 `3bccc24`（含手機版 B 方案首屏、標籤預覽與卡片連動、首屏收成標語）。品牌決定的來龍去脈在 PLAN.md §8 第 11 步，這裡只寫「現在的規則」。
 - token 的實際定義在 [app/globals.css](../app/globals.css)，這份文件和它不一致時，先確認哪個是對的，再把兩邊改成一致。
 - 第 12 節列出目前程式裡**還沒照規則**的地方，以及建議的整理方式（還沒做，要先跟使用者確認）。
 
@@ -26,25 +26,25 @@
 
 定義在 `app/globals.css` 的 `:root`（淺色）與 `@media (prefers-color-scheme: dark)`（深色），再由 `@theme inline` 變成 Tailwind class。**元件裡不要寫 hex，也不要用 Tailwind 內建色票（`blue-600` 之類）表示品牌色。**
 
-| Tailwind class 名稱 | CSS 變數           | 淺色             | 深色      | 用途                                                                         |
-| ------------------- | ------------------ | ---------------- | --------- | ---------------------------------------------------------------------------- |
-| `background`        | `--background`     | `#F4F6F9` 晨灰   | `#0F141C` | 頁面底色、卡片內的條文卡底色、輸入列底色                                     |
-| `surface`           | `--surface`        | `#FFFFFF`        | `#161D28` | 浮在背景上的面：回答泡泡、輸入框、頁首（桌機）、頁尾、對話框、膠囊按鈕       |
-| `foreground`        | `--foreground`     | `#1A1D24` 墨黑   | `#E8ECF2` | 主要文字。內文次要層級用 `text-foreground/85`                                |
-| `muted`             | `--muted`          | `#4A5263`        | `#A5AFBF` | 說明文字、區塊小標、輔助按鈕文字；placeholder 用 `placeholder:text-muted/70` |
-| `line`              | `--line`           | `#DCE2EB`        | `#2A3445` | 邊框、分隔線、`ring-line`                                                    |
-| `primary`           | `--primary`        | `#2E63B8` 藍鵲藍 | `#7FA6E3` | 主要按鈕底色、focus 邊框、hover 邊框、狀態圓點、打字游標、尾羽分隔線         |
-| `primary-strong`    | `--primary-strong` | `#1E3F78` 夜藍   | `#A9C4EE` | 連結與次要按鈕文字、手機首屏標題、使用者泡泡底色                             |
-| `primary-tint`      | `--primary-tint`   | `#E3ECF8`        | `#18243A` | **只用在手機版**頁首與首頁首屏的淡藍底                                       |
-| `on-primary`        | `--on-primary`     | `#FFFFFF`        | `#0F141C` | 放在 `primary`／`primary-strong` 上的文字                                    |
-| `cite`              | `--cite-bg`        | `#FBE9E5`        | `#4A1E17` | 已驗證條號標籤底色                                                           |
-| `cite-hover`        | `--cite-bg-hover`  | `#F6D5CD`        | `#5E271E` | 條號標籤 hover                                                               |
-| `cite-fg`           | `--cite-fg`        | `#A82E1C`        | `#F6B4A8` | 條號標籤文字                                                                 |
+| Tailwind class 名稱 | CSS 變數           | 淺色             | 深色      | 用途                                                                               |
+| ------------------- | ------------------ | ---------------- | --------- | ---------------------------------------------------------------------------------- |
+| `background`        | `--background`     | `#F4F6F9` 晨灰   | `#0F141C` | 頁面底色、卡片內的條文卡底色、輸入列底色                                           |
+| `surface`           | `--surface`        | `#FFFFFF`        | `#161D28` | 浮在背景上的面：回答泡泡、輸入框、頁首（桌機）、頁尾、對話框、膠囊按鈕             |
+| `foreground`        | `--foreground`     | `#1A1D24` 墨黑   | `#E8ECF2` | 主要文字。內文次要層級用 `text-foreground/85`                                      |
+| `muted`             | `--muted`          | `#4A5263`        | `#A5AFBF` | 說明文字、區塊小標、輔助按鈕文字；placeholder 用 `placeholder:text-muted/70`       |
+| `line`              | `--line`           | `#DCE2EB`        | `#2A3445` | 邊框、分隔線、`ring-line`                                                          |
+| `primary`           | `--primary`        | `#2E63B8` 藍鵲藍 | `#7FA6E3` | 主要按鈕底色、focus 邊框、hover 邊框、狀態圓點、打字游標、尾羽分隔線               |
+| `primary-strong`    | `--primary-strong` | `#1E3F78` 夜藍   | `#A9C4EE` | 連結與次要按鈕文字、手機首屏標題、使用者泡泡底色                                   |
+| `primary-tint`      | `--primary-tint`   | `#E3ECF8`        | `#18243A` | 手機版頁首與首頁首屏（含收起後的標語列）的淡藍底；滑過卡片時標出回答裡引用它的句子 |
+| `on-primary`        | `--on-primary`     | `#FFFFFF`        | `#0F141C` | 放在 `primary`／`primary-strong` 上的文字                                          |
+| `cite`              | `--cite-bg`        | `#FBE9E5`        | `#4A1E17` | 已驗證條號標籤底色                                                                 |
+| `cite-hover`        | `--cite-bg-hover`  | `#F6D5CD`        | `#5E271E` | 條號標籤 hover                                                                     |
+| `cite-fg`           | `--cite-fg`        | `#A82E1C`        | `#F6B4A8` | 條號標籤文字                                                                       |
 
 使用規則：
 
 - **嘴紅系（`cite*`）只用在條號標籤**。不要拿來當錯誤色或強調色。
-- **`primary-tint` 只用在手機首屏**（頁首＋首頁 hero 連成一片）。桌機頁首是 `surface` 白底加下框線。
+- **`primary-tint` 只用在兩個地方**：手機首屏（頁首＋首頁 hero＋收起後的標語列連成一片），以及回答裡被標出的句子（`.cite-sentence-lit`）。桌機頁首是 `surface` 白底加下框線。不要拿來當一般卡片或區塊底色。
 - 文字顏色只用 `foreground`、`foreground/85`、`muted`、`primary-strong`、`on-primary`、`cite-fg`，加上 2.3 節的資料來源色。`primary`（較淺的藍）不當小字文字色。
 - 深色模式跟著系統（`prefers-color-scheme`），目前沒有手動切換。新增 token 一定要同時給淺色與深色的值。
 
@@ -105,20 +105,21 @@
 
 ### 3.1 字級
 
-| 角色       | class                                               | 大小／行高  | 用在                                                       |
-| ---------- | --------------------------------------------------- | ----------- | ---------------------------------------------------------- |
-| 首頁標題   | `text-[28px] sm:text-4xl leading-snug font-black`   | 28px → 36px | 首頁 hero `h1`（手機 `primary-strong`，桌機 `foreground`） |
-| 頁面標題   | `text-2xl font-black`                               | 24px        | 說明頁 `h1`                                                |
-| 段落標題   | `text-lg font-bold`                                 | 18px        | 說明頁 `h2`                                                |
-| 網站名稱   | `text-[17px] sm:text-lg font-black tracking-wide`   | 17px → 18px | 頁首 Logo 文字                                             |
-| 回答內文   | `leading-8`（16px）                                 | 16px / 32px | `AnswerText`，行高拉開讓條號標籤不擠                       |
-| 內文       | 預設 16px，`leading-7`                              | 16px / 28px | 首屏說明、說明頁                                           |
-| 小內文     | `text-sm leading-6`                                 | 14px / 24px | 卡片本文、按鈕、對話框、頁尾                               |
-| 區塊小標   | `text-sm font-bold text-muted`                      | 14px        | 「引用條文」「熱門問題」                                   |
-| 說明／註腳 | `text-xs`（`leading-5`）                            | 12px        | 提示文字、日期、資料核對日期                               |
-| 頁尾欄標   | `text-xs font-bold tracking-widest text-foreground` | 12px        | 「資料來源」                                               |
-| 選單連結   | `text-[15px]`                                       | 15px        | 頁首選單                                                   |
-| 首屏徽章   | `text-[13px] font-bold`                             | 13px        | 手機首屏的兩個膠囊                                         |
+| 角色             | class                                               | 大小／行高  | 用在                                                       |
+| ---------------- | --------------------------------------------------- | ----------- | ---------------------------------------------------------- |
+| 首頁標題         | `text-[28px] sm:text-4xl leading-snug font-black`   | 28px → 36px | 首頁 hero `h1`（手機 `primary-strong`，桌機 `foreground`） |
+| 首屏收起後的標語 | `text-[15px] sm:text-xl font-black leading-normal`  | 15px → 20px | 開始對話後取代首屏的一行標語                               |
+| 頁面標題         | `text-2xl font-black`                               | 24px        | 說明頁 `h1`                                                |
+| 段落標題         | `text-lg font-bold`                                 | 18px        | 說明頁 `h2`                                                |
+| 網站名稱         | `text-[17px] sm:text-lg font-black tracking-wide`   | 17px → 18px | 頁首 Logo 文字                                             |
+| 回答內文         | `leading-8`（16px）                                 | 16px / 32px | `AnswerText`，行高拉開讓條號標籤不擠                       |
+| 內文             | 預設 16px，`leading-7`                              | 16px / 28px | 首屏說明、說明頁                                           |
+| 小內文           | `text-sm leading-6`                                 | 14px / 24px | 卡片本文、按鈕、對話框、頁尾                               |
+| 區塊小標         | `text-sm font-bold text-muted`                      | 14px        | 「引用條文」「熱門問題」                                   |
+| 說明／註腳       | `text-xs`（`leading-5`）                            | 12px        | 提示文字、日期、資料核對日期                               |
+| 頁尾欄標         | `text-xs font-bold tracking-widest text-foreground` | 12px        | 「資料來源」                                               |
+| 選單連結         | `text-[15px]`                                       | 15px        | 頁首選單                                                   |
+| 首屏徽章         | `text-[13px] font-bold`                             | 13px        | 手機首屏的兩個膠囊                                         |
 
 字重只用 `font-medium`（500）、`font-bold`（700）、`font-black`（900，只給 Logo 文字與頁面標題）。數字表格用 `tabular-nums`。
 
@@ -175,29 +176,35 @@
 
 這個網站以**邊框 + 底色差**分層，幾乎不用陰影。陰影只給「浮在內容上方」的東西：
 
-| class       | 用在                                         |
-| ----------- | -------------------------------------------- |
-| `shadow-md` | 「送來 N 張條文卡 ↓」提示                    |
-| `shadow-lg` | 浮在輸入框上方的對話框（選題、截圖整理結果） |
+| class       | 用在                                                             |
+| ----------- | ---------------------------------------------------------------- |
+| `shadow-md` | 「送來 N 張條文卡 ↓」提示                                        |
+| `shadow-lg` | 浮在輸入框上方的對話框（選題、截圖整理結果）、條號標籤的預覽浮窗 |
 
 一般卡片、泡泡、頁首都**不加陰影**。
 
-z-index：`z-10` 小鵲與提示（輸入框上方）、`z-20` 對話框。3D 小鵲畫在固定的透明畫布上（`hero-scene.ts`），不放進文件流。
+z-index：`z-10` 小鵲與提示（輸入框上方）、`z-20` 對話框、`z-50` 條號標籤的預覽浮窗（`position: fixed`，要蓋過貼底的輸入列）。3D 小鵲畫在固定的透明畫布上（`hero-scene.ts`），不放進文件流。
 
 ---
 
 ## 7. 動態
 
-所有動畫 class 都在 `app/globals.css`，且都列在最後的 `@media (prefers-reduced-motion: reduce)` 裡關掉。**新增動畫時一定要加進那個清單**，關掉時要有合理的靜態畫面（例如卡片直接出現）。
+所有動畫 class 都在 `app/globals.css`，且都列在最後的 `@media (prefers-reduced-motion: reduce)` 裡關掉。**新增動畫時一定要加進那個清單**（`animation` 設 `none`、`transition` 設 `none`、純裝飾的元素 `display: none`），關掉時要有合理的靜態畫面（例如卡片直接出現、首屏直接收起）。用 JS 播的動畫（Web Animations API、捲動）要自己檢查 `prefers-reduced-motion`，改成瞬間跳轉。
 
-| 類型                              | 長度／曲線                         | class                                                             |
-| --------------------------------- | ---------------------------------- | ----------------------------------------------------------------- |
-| 微互動（提示出現、chip 依序出現） | 0.3s ease-out                      | `.sources-toast`、`.pending-chip`（每個延遲 0.08s）               |
-| 卡片落下                          | 0.45s ease-out，每張延遲 0.12s     | `.deliver-card`（`--deliver-index`）、未進畫面時 `.deliver-wait`  |
-| 小鵲飛走                          | 0.5s `cubic-bezier(0.5,0,0.75,0)`  | `.perch-depart`（= `PERCH_DEPART_MS`）                            |
-| 小鵲飛回                          | 0.6s `cubic-bezier(0.2,0.8,0.3,1)` | `.perch-return`（= `PERCH_RETURN_MS`）                            |
-| 讀取中                            | 1.2–1.4s 循環                      | `.skeleton`、`.status-pulse`、`.answer-caret`                     |
-| 小鵲待機                          | 3.6–11s 循環                       | `.magpie-breath`、`-eye`、`-head`、`-tail`、`-folded`、`-stretch` |
+| 類型                              | 長度／曲線                                                  | class                                                             |
+| --------------------------------- | ----------------------------------------------------------- | ----------------------------------------------------------------- |
+| 微互動（提示出現、chip 依序出現） | 0.3s ease-out                                               | `.sources-toast`、`.pending-chip`（每個延遲 0.08s）               |
+| 卡片落下                          | 0.45s ease-out，每張延遲 0.12s                              | `.deliver-card`（`--deliver-index`）、未進畫面時 `.deliver-wait`  |
+| 小鵲飛走                          | 0.5s `cubic-bezier(0.5,0,0.75,0)`                           | `.perch-depart`（= `PERCH_DEPART_MS`）                            |
+| 小鵲飛回                          | 0.6s `cubic-bezier(0.2,0.8,0.3,1)`                          | `.perch-return`（= `PERCH_RETURN_MS`）                            |
+| 讀取中                            | 1.2–1.4s 循環                                               | `.skeleton`、`.status-pulse`、`.answer-caret`                     |
+| 小鵲待機                          | 3.6–11s 循環                                                | `.magpie-breath`、`-eye`、`-head`、`-tail`、`-folded`、`-stretch` |
+| 預覽浮窗淡入                      | 0.15s ease-out                                              | `.cite-popover`                                                   |
+| 句子標示                          | 0.2s ease-out（`transition`）                               | `.cite-sentence` → `.cite-sentence-lit`                           |
+| 條號蓋章（串流中標籤剛出現）      | 0.32s `cubic-bezier(0.2,0.9,0.3,1.2)`（略微回彈）           | `.cite-stamp`                                                     |
+| 卡片閃外框（點標籤跳到卡片後）    | 1.2s ease-out（Web Animations API，寫在 `CitationTag.tsx`） | 顏色取自卡片的 `--flash` 變數                                     |
+| 首屏收成標語                      | 0.5s ease（`grid-template-rows`）＋ 0.35s 淡出              | `.hero-fold`、`.hero-tagline`、`.home-main`                       |
+| 首屏羽毛飄落                      | 1.1s ease-in-out（= `FEATHER_MS`）                          | `.hero-feather`                                                   |
 
 hover 只換顏色（`hover:border-primary`、`hover:text-primary-strong`、`hover:bg-background`），不做位移或縮放；唯一例外是首頁小鵲 hover 會跳一下。
 
@@ -209,20 +216,23 @@ hover 只換顏色（`hover:border-primary`、`hover:text-primary-strong`、`hov
 
 ### 8.1 按鈕
 
-| 種類             | class                                                                                                             | 例子                              |
-| ---------------- | ----------------------------------------------------------------------------------------------------------------- | --------------------------------- |
-| 主要             | `min-h-11 rounded-xl bg-primary px-5 font-bold text-on-primary disabled:opacity-40`                               | 送出（對話框內用 `px-4 text-sm`） |
-| 次要（外框）     | `min-h-11 rounded-xl border border-line px-3 text-sm text-primary-strong disabled:opacity-40`                     | 截圖、「照原本的問題一起問」      |
-| 文字按鈕         | `min-h-11 rounded-xl px-3 text-sm text-muted`                                                                     | 返回修改、取消                    |
-| 膠囊（建議問題） | `min-h-10 rounded-full border border-line bg-surface px-4 text-sm hover:border-primary hover:text-primary-strong` | 熱門問題、還沒問的問題            |
-| 選項             | `w-full rounded-xl border border-line px-3 py-2.5 text-left text-sm hover:border-primary hover:bg-background`     | 選題對話框的每一題                |
-| 圖示按鈕         | `flex size-11 items-center justify-center rounded-xl text-primary-strong`                                         | 手機頁首的 ⓘ                      |
+| 種類             | class                                                                                                                                                                       | 例子                                 |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
+| 主要             | `min-h-11 rounded-xl bg-primary px-5 font-bold text-on-primary disabled:opacity-40`                                                                                         | 送出（對話框內用 `px-4 text-sm`）    |
+| 次要（外框）     | `min-h-11 rounded-xl border border-line px-3 text-sm text-primary-strong disabled:opacity-40`                                                                               | 「照原本的問題一起問」               |
+| 文字按鈕         | `min-h-11 rounded-xl px-3 text-sm text-muted`                                                                                                                               | 返回修改、取消                       |
+| 膠囊（建議問題） | `min-h-10 rounded-full border border-line bg-surface px-4 text-sm hover:border-primary hover:text-primary-strong`                                                           | 熱門問題、還沒問的問題               |
+| 選項             | `w-full rounded-xl border border-line px-3 py-2.5 text-left text-sm hover:border-primary hover:bg-background`                                                               | 選題對話框的每一題                   |
+| 圖示按鈕         | `flex size-11 items-center justify-center rounded-xl text-primary-strong`                                                                                                   | 手機頁首的 ⓘ                         |
+| 圖示＋文字按鈕   | `flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-xl px-2.5 text-sm text-primary-strong hover:bg-background disabled:opacity-40`；文字 `hidden sm:inline` | 輸入框裡的「傳截圖」（手機只剩圖示） |
 
-每個畫面最多一個主要按鈕。停用狀態一律 `disabled:opacity-40`。
+每個畫面最多一個主要按鈕。停用狀態一律 `disabled:opacity-40`。只有圖示的按鈕要有 `aria-label`；圖示用 24×24 viewBox、`stroke="currentColor" strokeWidth="2"` 線條風格，大小 20–22px。
+
+按鈕內的讀取中：`size-5 animate-spin rounded-full border-2 border-current border-t-transparent motion-reduce:animate-none`。
 
 ### 8.2 輸入框
 
-- 外框：`relative flex gap-1.5 rounded-2xl border border-line bg-surface p-1.5 focus-within:border-primary`，裡面放截圖按鈕、文字框、送出按鈕。
+- 外框：`relative flex gap-1.5 rounded-2xl border border-line bg-surface p-1.5 focus-within:border-primary`，由左到右放「傳截圖」圖示按鈕、文字框、送出按鈕。
 - 文字框本身：`bg-transparent px-3 py-2 outline-none placeholder:text-muted/70`（focus 樣式由外框的 `focus-within` 負責）。
 - 整個表單 `sticky bottom-0 bg-background py-4`，永遠貼在畫面底部；下面一行 `text-xs text-muted` 提示。
 - 對話框裡的單獨輸入框：`rounded-xl border border-line bg-background px-3 py-2`。
@@ -251,7 +261,13 @@ hover 只換顏色（`hover:border-primary`、`hover:text-primary-strong`、`hov
 
 規格見 2.3 節。共同規則：
 
-- 只有通過引用檢查（`lib/citations.ts` 等）的條號／代號才做成可點的 `<a href="#卡片id">`，點了捲到對應卡片（`no-underline`）。
+- 只有通過引用檢查（`lib/citations.ts` 等）的條號／代號才做成 `CitationTag`（`app/components/CitationTag.tsx`，`<a href="#卡片id">`、`no-underline`）。
+- 互動：
+  - 滑鼠裝置：滑過顯示**預覽浮窗**，點了平滑捲到下方卡片，卡片閃一下外框。
+  - 觸控裝置：第一下顯示預覽，再點一下（或按浮窗裡的按鈕）才捲過去。
+  - 串流中標籤剛出現時播 `.cite-stamp` 蓋章動畫；卡片要等回答完成才出現，所以串流中只能預覽、不能跳轉。
+  - 滑鼠移到某張卡片上時，回答裡引用它的句子用 `primary-tint` 底色標出（`.cite-sentence-lit`，分句邏輯在 `lib/answer-sentences.ts`）。
+- 預覽浮窗：`cite-popover fixed z-50 flex flex-col gap-1.5 rounded-xl border border-line bg-surface p-3 text-sm shadow-lg`，內容依序是類型（`text-xs font-bold text-muted`）、標題（`font-bold`）、函釋的字號日期（`text-xs text-muted`）、本文前 120 字（`text-foreground/85`）。預設放標籤下方，下方被輸入列擋住時改放上方，左右不超出視窗。滑鼠裝置 `role="tooltip"`，觸控裝置 `role="dialog"`。**預覽內容只來自這一輪的檢索結果**，和卡片同一個規則。
 - 沒通過的用 amber 樣式、不可點，後面加 `<span className="ml-1 text-xs">（無法驗證）</span>`，`title` 說明原因。
 - 條文標籤比其他標籤稍大一點（`rounded-md px-1.5 font-medium`），因為條文是主要依據。
 
@@ -268,13 +284,13 @@ hover 只換顏色（`hover:border-primary`、`hover:text-primary-strong`、`hov
 </article>
 ```
 
-| 卡片                | 外觀                                           | 必要內容                                                                                        |
-| ------------------- | ---------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| 條文 `CitationCard` | `bg-background`，無邊框，`target:ring-primary` | 法規名＋第 N 條、章節（`text-xs text-muted`）、本文、法務部原文連結、（有的話）勞動部說明連結   |
-| 問答 `FaqCard`      | sky 邊框＋淡底                                 | 「勞動部問答 A」標籤、問題、答案、原文連結、「勞動部說明，不是法律條文」                        |
-| 函釋 `InterpCard`   | violet 邊框＋淡底                              | 「勞動部函釋 A」標籤、主旨、發文機關・字號・日期、原文連結、「勞動部的行政解釋，不是法律條文…」 |
+| 卡片                | 外觀                                                                       | 必要內容                                                                                        |
+| ------------------- | -------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| 條文 `CitationCard` | `bg-background`，無邊框，`target:ring-primary`，`[--flash:var(--primary)]` | 法規名＋第 N 條、章節（`text-xs text-muted`）、本文、法務部原文連結、（有的話）勞動部說明連結   |
+| 問答 `FaqCard`      | sky 邊框＋淡底，`[--flash:var(--color-sky-500)]`                           | 「勞動部問答 A」標籤、問題、答案、原文連結、「勞動部說明，不是法律條文」                        |
+| 函釋 `InterpCard`   | violet 邊框＋淡底，`[--flash:var(--color-violet-500)]`                     | 「勞動部函釋 A」標籤、主旨、發文機關・字號・日期、原文連結、「勞動部的行政解釋，不是法律條文…」 |
 
-卡片內容只能來自檢索結果（CLAUDE.md RAG 硬規則），不放小鵲。卡片區用 `<section aria-label>` 分組，組標題 `text-sm font-bold text-muted`。進場動畫見第 7 節。
+每張卡片都要設 `--flash`（跳到卡片時閃的外框色，和 `target:ring-*` 同色）。卡片內容只能來自檢索結果（CLAUDE.md RAG 硬規則），不放小鵲。卡片區用 `<section aria-label>` 分組，組標題 `text-sm font-bold text-muted`。進場動畫見第 7 節。
 
 ### 8.7 浮動對話框（輸入框上方）
 
@@ -310,6 +326,8 @@ hover 只換顏色（`hover:border-primary`、`hover:text-primary-strong`、`hov
 | 小鵲 | SVG 小鵲 `w-40`，右下角站在尾羽色帶上（`-mb-4`）                                                                                 | 標題右側，`sm:w-44 md:w-52`，裝置允許時換 3D |
 | 底邊 | 尾羽色帶滿版、`h-2` 直角                                                                                                         | 尾羽色帶 `h-1.5` 圓頭                        |
 
+**開始對話後收成一行標語**（2026-12-02 使用者選定，手機與桌機都收）：送出第一題時小鵲飛走，原地飄下一根羽毛（`.hero-feather`）；羽毛飄完，`HeroMagpie` 在空樹枝上加 `data-hero-gone`，`.home-main:has([data-hero-gone])` 讓首屏（`.hero-fold`）收起、換成一行標語（`.hero-tagline`，`aria-hidden`，螢幕閱讀器仍讀 `h1`）。標語：手機 `bg-primary-tint text-[15px] font-black text-primary-strong`，桌機 `sm:text-xl sm:text-foreground`、透明底。尾羽色帶留在標語下方。首頁維持 Server Component，收起只靠 CSS `:has()`。
+
 **尾羽色帶 `TailDivider`**：藍（`primary`，撐滿）＋黑（`foreground`，短）＋白（`surface`，略長），模仿藍鵲尾羽末端。是品牌的識別元素，只用在首頁首屏底邊，不要拿來當一般分隔線。
 
 ### 8.12 頁尾 `Footer`
@@ -338,7 +356,7 @@ hover 只換顏色（`hover:border-primary`、`hover:text-primary-strong`、`hov
 | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
 | `MagpieMark`（48×48 viewBox）      | 標誌：頁首、頁尾、回答頭像、網站圖示（`app/icon.svg`）。16–24px 時傳 `detailed={false}`（省略眼睛與尾羽白斑）                               |
 | `Magpie pose=…`（260×240 viewBox） | 插圖：`idle` 待機、`typing` 看輸入框、`flying` 飛行（可 `carrying` 叼卡片）、`delivering` 送來條文、`notFound` 查不到（低頭、空卡片虛線框） |
-| `Feather`                          | 小鵲飛走找條文時，留在輸入框上的一根羽毛                                                                                                    |
+| `Feather`                          | 小鵲飛走找條文時，留在輸入框上的一根羽毛；首頁小鵲飛走時，原地飄落的羽毛                                                                    |
 | 3D 小鵲（`hero-scene.ts`）         | 只在首頁首屏，見 9.3                                                                                                                        |
 
 ### 9.2 出現在哪裡
@@ -394,6 +412,7 @@ hover 只換顏色（`hover:border-primary`、`hover:text-primary-strong`、`hov
 
 ## 13. 變更紀錄
 
-| 日期       | 內容                                                              |
-| ---------- | ----------------------------------------------------------------- |
-| 2026-12-02 | 第一版：從線上版本（含手機 B 方案首屏）整理 token、元件與小鵲規範 |
+| 日期       | 內容                                                                                                                              |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-02 | 第一版：從線上版本（含手機 B 方案首屏）整理 token、元件與小鵲規範                                                                 |
+| 2026-12-02 | 補上同日合併的改動：條號標籤預覽浮窗、卡片閃外框（`--flash`）、句子標示、蓋章動畫、首屏收成標語與羽毛飄落、「傳截圖」改成圖示按鈕 |
