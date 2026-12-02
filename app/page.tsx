@@ -26,9 +26,16 @@ export default function Home() {
                 </p>
               </div>
               <div className="flex items-end justify-between sm:contents">
-                <ul className="flex flex-col items-start gap-2 pb-7 text-[13px] font-bold text-primary-strong sm:hidden">
-                  <li className="rounded-full bg-surface px-3 py-1">{LAWS.length} 部台灣勞動法規</li>
-                  <li className="rounded-full bg-surface px-3 py-1">每一句都附條號</li>
+                {/* 打勾清單而不是膠囊：白底圓角膠囊留給可以點的熱門問題，避免看起來像按鈕 */}
+                <ul className="flex flex-col items-start gap-1.5 pb-7 text-sm font-bold text-primary-strong sm:hidden">
+                  <li className="flex items-center gap-1.5">
+                    <CheckIcon />
+                    {LAWS.length} 部台灣勞動法規
+                  </li>
+                  <li className="flex items-center gap-1.5">
+                    <CheckIcon />
+                    每一句都附條號
+                  </li>
                 </ul>
                 <HeroMagpie className="relative z-10 -mr-2 -mb-4 w-40 shrink-0 sm:mr-0 sm:mb-0 sm:w-44 md:w-52" />
               </div>
@@ -47,6 +54,15 @@ export default function Home() {
       </div>
       <Chat popularQuestions={POPULAR_QUESTIONS} />
     </main>
+  );
+}
+
+/** 首屏清單的勾勾，純裝飾 */
+function CheckIcon() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" className="size-4 shrink-0 text-primary">
+      <path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
   );
 }
 
