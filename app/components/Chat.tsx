@@ -4,7 +4,7 @@ import { useChat } from '@ai-sdk/react';
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type FormEvent, type ReactNode } from 'react';
 import { answerOutcome, isNotFoundAnswer, type AnswerOutcome } from '@/lib/answer-state';
 import { articleKey } from '@/lib/article-ref';
-import { arrangeCards } from '@/lib/cards';
+import { arrangeCards, cardId, faqCardId, interpCardId } from '@/lib/cards';
 import type { ArticlesData, ChatUIMessage, RetrievedArticle } from '@/lib/chat-types';
 import { MAX_QUESTION_LENGTH } from '@/lib/chat-request';
 import { findCitations } from '@/lib/citations';
@@ -49,6 +49,8 @@ function analyzeMessage(message: ChatUIMessage) {
   return {
     text,
     articles,
+    faqs,
+    interps,
     officialLinks,
     showNextSteps,
     faqCitations,
@@ -97,10 +99,20 @@ function useRevealOnce() {
   return [ref, revealed] as const;
 }
 
-/** 送卡片動畫的一張卡片：卡片區捲進畫面後依序落下（globals.css 的 .deliver-card），減少動態效果時直接顯示。 */
-function Delivered({ index, revealed, children }: { index: number; revealed: boolean; children: ReactNode }) {
+/**
+ * 送卡片動畫的一張卡片：卡片區捲進畫面後依序落下（globals.css 的 .deliver-card），減少動態效果時直接顯示。
+ * 滑鼠移上去（或鍵盤聚焦在卡片內）時通知回答本文，標出引用這張卡片的句子。
+ */
+function Delivered({ index, revealed, cardId, onHighlight, children }: { index: number; revealed: boolean; cardId: string; onHighlight: (cardId: string | null) => void; children: ReactNode }) {
   return (
-    <div className={revealed ? 'deliver-card' : 'deliver-wait'} style={{ '--deliver-index': index } as CSSProperties}>
+    <div
+      className={revealed ? 'deliver-card' : 'deliver-wait'}
+      style={{ '--deliver-index': index } as CSSProperties}
+      onPointerEnter={(event) => event.pointerType === 'mouse' && onHighlight(cardId)}
+      onPointerLeave={(event) => event.pointerType === 'mouse' && onHighlight(null)}
+      onFocus={() => onHighlight(cardId)}
+      onBlur={() => onHighlight(null)}
+    >
       {children}
     </div>
   );
@@ -164,12 +176,27 @@ function PendingAnswer({ articles = [], faqCount = 0, interpCount = 0 }: { artic
  * 串流期間只顯示本文；完成後卡片區捲進畫面時，卡片依序落下（PLAN.md §8 第 11 步）。整題查不到時用虛線框。
  */
 function AssistantMessage({ message, streaming }: { message: ChatUIMessage; streaming: boolean }) {
-  const { text, articles, officialLinks, showNextSteps, faqCitations, citedFaqs, interpCitations, citedInterps, citations, cited, others, verifiedCount } = analyzeMessage(message);
+  const { text, articles, faqs, interps, officialLinks, showNextSteps, faqCitations, citedFaqs, interpCitations, citedInterps, citations, cited, others, verifiedCount } = analyzeMessage(message);
   const [sourcesRef, revealed] = useRevealOnce();
+  /** 滑鼠所在的卡片，回答本文標出引用它的句子 */
+  const [highlightedCardId, setHighlightedCardId] = useState<string | null>(null);
   const card = (article: (typeof articles)[number]) => (
     <CitationCard key={articleKey(article.lawName, article.articleNo)} messageId={message.id} article={article} officialLinks={officialLinks[articleKey(article.lawName, article.articleNo)] ?? []} />
   );
-  const answer = <AnswerText messageId={message.id} text={text} citations={citations} faqCitations={faqCitations} interpCitations={interpCitations} articles={articles} streaming={streaming} />;
+  const answer = (
+    <AnswerText
+      messageId={message.id}
+      text={text}
+      citations={citations}
+      faqCitations={faqCitations}
+      interpCitations={interpCitations}
+      articles={articles}
+      faqs={faqs}
+      interps={interps}
+      streaming={streaming}
+      highlightedCardId={highlightedCardId}
+    />
+  );
   const otherCards = others.length > 0 && (
     <details className="text-sm">
       <summary className="cursor-pointer text-muted">其他檢索到、但回答沒有引用的條文（{others.length} 條）</summary>
@@ -179,7 +206,6 @@ function AssistantMessage({ message, streaming }: { message: ChatUIMessage; stre
 
   // 串流剛開始：已收到檢索結果、文字還沒出來
   if (streaming && text.trim() === '') {
-    const { faqs = [], interps = [] } = messageArticles(message);
     return <PendingAnswer articles={articles} faqCount={faqs.length} interpCount={interps.length} />;
   }
 
@@ -205,7 +231,13 @@ function AssistantMessage({ message, streaming }: { message: ChatUIMessage; stre
               <section aria-label="引用條文" className="flex flex-col gap-2">
                 <h2 className="text-sm font-bold text-muted">引用條文</h2>
                 {cited.map((article) => (
-                  <Delivered key={articleKey(article.lawName, article.articleNo)} index={deliverIndex++} revealed={revealed}>
+                  <Delivered
+                    key={articleKey(article.lawName, article.articleNo)}
+                    index={deliverIndex++}
+                    revealed={revealed}
+                    cardId={cardId(message.id, article.lawCode, article.articleNo)}
+                    onHighlight={setHighlightedCardId}
+                  >
                     {card(article)}
                   </Delivered>
                 ))}
@@ -215,7 +247,7 @@ function AssistantMessage({ message, streaming }: { message: ChatUIMessage; stre
               <section aria-label="勞動部問答" className="flex flex-col gap-2">
                 <h2 className="text-sm font-bold text-muted">勞動部問答（勞動部說明，不是法律條文）</h2>
                 {citedFaqs.map((faq) => (
-                  <Delivered key={faq.label} index={deliverIndex++} revealed={revealed}>
+                  <Delivered key={faq.label} index={deliverIndex++} revealed={revealed} cardId={faqCardId(message.id, faq.label)} onHighlight={setHighlightedCardId}>
                     <FaqCard messageId={message.id} faq={faq} />
                   </Delivered>
                 ))}
@@ -225,7 +257,7 @@ function AssistantMessage({ message, streaming }: { message: ChatUIMessage; stre
               <section aria-label="勞動部函釋" className="flex flex-col gap-2">
                 <h2 className="text-sm font-bold text-muted">勞動部函釋（行政解釋，不是法律條文）</h2>
                 {citedInterps.map((interp) => (
-                  <Delivered key={interp.label} index={deliverIndex++} revealed={revealed}>
+                  <Delivered key={interp.label} index={deliverIndex++} revealed={revealed} cardId={interpCardId(message.id, interp.label)} onHighlight={setHighlightedCardId}>
                     <InterpCard messageId={message.id} interp={interp} />
                   </Delivered>
                 ))}
@@ -488,6 +520,14 @@ export function Chat({ popularQuestions }: { popularQuestions: readonly string[]
               }}
             />
           )}
+          <ScreenshotUpload
+            note={input}
+            disabled={busy}
+            onConfirm={(question) => {
+              ask(question);
+              updateInput('');
+            }}
+          />
           <label htmlFor="question" className="sr-only">
             輸入問題
           </label>
@@ -509,19 +549,15 @@ export function Chat({ popularQuestions }: { popularQuestions: readonly string[]
             placeholder={busy ? '小鵲正在找條文…' : '問小鵲：特休有幾天？'}
             className="min-w-0 flex-1 bg-transparent px-3 py-2 outline-none placeholder:text-muted/70"
           />
-          <ScreenshotUpload
-            note={input}
-            disabled={busy}
-            onConfirm={(question) => {
-              ask(question);
-              updateInput('');
-            }}
-          />
           <button type="submit" disabled={busy || input.trim() === ''} className="min-h-11 shrink-0 rounded-xl bg-primary px-5 font-bold text-on-primary disabled:opacity-40">
             送出
           </button>
         </div>
-        <p className="text-xs leading-5 text-muted">也可以直接輸入條號，例如「勞基法第 38 條」；或按「截圖」上傳對話或公告的截圖，輸入框的文字會當作補充說明；上傳前請先遮住姓名、電話等個人資料。</p>
+        {messages.length === 0 && (
+          <p className="text-xs leading-5 text-muted">
+            也可以直接輸入條號，例如「勞基法第 38 條」；或按左邊的圖片按鈕上傳對話或公告的截圖，輸入框的文字會當作補充說明；上傳前請先遮住姓名、電話等個人資料。
+          </p>
+        )}
       </form>
     </section>
   );

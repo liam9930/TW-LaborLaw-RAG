@@ -481,6 +481,135 @@ body {
   }
 }
 
+/* 回答本文的標籤：串流中剛出現時蓋章、預覽浮窗淡入、滑過卡片時標出引用它的句子 */
+.cite-stamp {
+  animation: cite-stamp 0.32s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+
+.cite-popover {
+  animation: cite-pop 0.15s ease-out both;
+}
+
+.cite-sentence {
+  border-radius: 4px;
+  box-decoration-break: clone;
+  transition: background-color 0.2s ease-out;
+}
+
+.cite-sentence-lit {
+  background-color: var(--primary-tint);
+}
+
+@keyframes cite-stamp {
+  0% {
+    opacity: 0;
+    transform: scale(1.5) rotate(-4deg);
+  }
+
+  60% {
+    opacity: 1;
+    transform: scale(0.94) rotate(1deg);
+  }
+
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes cite-pop {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/*
+ * 首頁首屏（PLAN.md §8 第 11 步）：送出第一題、小鵲飛走後（HeroMagpie 留下 data-hero-gone），
+ * 首屏收起、換成一行標語，回答一開始就看得到。羽毛飄完才加上 data-hero-gone，所以這裡不用延遲。
+ */
+.hero-fold,
+.hero-tagline {
+  display: grid;
+  transition:
+    grid-template-rows 0.5s ease,
+    opacity 0.35s ease;
+}
+
+.hero-fold {
+  grid-template-rows: 1fr;
+}
+
+.hero-tagline {
+  grid-template-rows: 0fr;
+  opacity: 0;
+}
+
+.hero-fold > *,
+.hero-tagline > * {
+  min-height: 0;
+}
+
+.hero-tagline > *,
+.home-main:has([data-hero-gone]) .hero-fold > * {
+  overflow: hidden;
+}
+
+.home-main:has([data-hero-gone]) .hero-fold {
+  grid-template-rows: 0fr;
+  opacity: 0;
+}
+
+.home-main:has([data-hero-gone]) .hero-tagline {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+@media (width >= 40rem) {
+  .home-main {
+    transition: padding-top 0.5s ease;
+  }
+
+  .home-main:has([data-hero-gone]) {
+    padding-top: 1.5rem;
+  }
+}
+
+/* 小鵲飛走時掉下的羽毛：左右擺盪、往樹枝飄、淡出（長度和 HeroMagpie.tsx 的 FEATHER_MS 一致） */
+.hero-feather {
+  animation: hero-feather-fall 1.1s ease-in-out both;
+}
+
+@keyframes hero-feather-fall {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 0) rotate(-20deg);
+  }
+
+  10% {
+    opacity: 1;
+  }
+
+  40% {
+    transform: translate(calc(-50% - 18px), 22px) rotate(14deg);
+  }
+
+  70% {
+    opacity: 1;
+    transform: translate(calc(-50% + 10px), 40px) rotate(-10deg);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% - 4px), 56px) rotate(6deg);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .magpie-wing,
   .magpie-breath,
@@ -500,8 +629,21 @@ body {
   .status-pulse,
   .pending-chip,
   .answer-caret,
-  .deliver-card {
+  .deliver-card,
+  .cite-stamp,
+  .cite-popover {
     animation: none;
+  }
+
+  .cite-sentence,
+  .hero-fold,
+  .hero-tagline,
+  .home-main {
+    transition: none;
+  }
+
+  .hero-feather {
+    display: none;
   }
 
   .deliver-wait {

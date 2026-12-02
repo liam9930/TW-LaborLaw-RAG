@@ -11,7 +11,7 @@ export function CitationCard({ messageId, article, officialLinks }: { messageId:
   const isTruncated = summary !== article.content.replace(/\s*\n\s*/g, ' ').trim();
 
   return (
-    <article id={cardId(messageId, article.lawCode, article.articleNo)} className="scroll-mt-4 rounded-xl bg-background p-4 target:ring-2 target:ring-primary">
+    <article id={cardId(messageId, article.lawCode, article.articleNo)} className="scroll-mt-4 rounded-xl bg-background p-4 [--flash:var(--primary)] target:ring-2 target:ring-primary">
       <header className="flex flex-wrap items-baseline gap-x-2">
         <h3 className="font-bold">
           {article.lawName} 第 {article.articleNo} 條
