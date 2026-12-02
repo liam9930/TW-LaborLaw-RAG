@@ -659,11 +659,12 @@ tests/                     # chunk、RRF、條號解析等單元測試
 
 分享預覽與 SEO
 
-- [ ] metadata：`metadataBase`（正式網址）、`title.template`、`openGraph`（`zh_TW`、`siteName`）、`twitter`（`summary_large_image`）、`alternates.canonical`；說明頁有自己的標題與說明
-- [ ] OG 圖：首頁、說明頁各一張靜態 PNG，附 alt 文字
-- [ ] `app/robots.ts`（禁止 `/api/`、附 sitemap 位置）、`app/sitemap.ts`（`/`、`/about`）
-- [ ] JSON-LD：`WebApplication`（名稱、說明、語言、免費）
-- [ ] 刪掉 `public/` 裡用不到的 Next 範本 SVG
+- [x] metadata：`metadataBase`（正式網址）、`title.template`、`openGraph`（`zh_TW`、`siteName`）、`twitter`（`summary_large_image`）、`alternates.canonical`；說明頁有自己的標題與說明
+- [x] OG 圖：首頁、說明頁各一張靜態 PNG，附 alt 文字
+- [x] `app/robots.ts`（禁止 `/api/`、附 sitemap 位置）、`app/sitemap.ts`（`/`、`/about`）
+- [x] JSON-LD：`WebApplication`（名稱、說明、語言、免費）
+- [x] 刪掉 `public/` 裡用不到的 Next 範本 SVG
+- 網站名稱改用品牌「小鵲勞動法規問答」：首頁標題「小鵲勞動法規問答｜台灣勞動法規條文查詢」，其他頁「頁名｜小鵲勞動法規問答」；共用設定在 `lib/site.ts`（有測試）
 
 PWA
 

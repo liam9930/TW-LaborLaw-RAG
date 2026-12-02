@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Noto_Sans_TC } from 'next/font/google';
 import { Footer } from './components/Footer';
+import { SHARED_OPEN_GRAPH, SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL } from '@/lib/site';
 import { SiteHeader } from './components/SiteHeader';
 import './globals.css';
 
@@ -11,9 +12,15 @@ const notoSansTC = Noto_Sans_TC({
   display: 'swap',
 });
 
+// 分享預覽圖由 app/opengraph-image.png 與 app/about/opengraph-image.png 提供（檔案慣例，優先於這裡的設定）。
+// canonical 與 openGraph.url 放在各頁：寫在 layout 會讓子頁面也指向首頁
 export const metadata: Metadata = {
-  title: '台灣勞動法規問答',
-  description: '用日常用語查詢勞基法、請假、性別平等工作、勞保、就保、勞退、職災保險等勞動法規，回答每一句都附上條號。',
+  metadataBase: new URL(SITE_URL),
+  title: { default: SITE_TITLE, template: `%s｜${SITE_NAME}` },
+  description: SITE_DESCRIPTION,
+  applicationName: SITE_NAME,
+  openGraph: SHARED_OPEN_GRAPH,
+  twitter: { card: 'summary_large_image' },
 };
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
