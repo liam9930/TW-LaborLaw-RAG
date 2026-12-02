@@ -7,7 +7,7 @@
 - 另外收錄勞基法、施行細則、勞工請假規則、最低工資法相關、沒有廢止的勞動部函釋（勞動法令查詢系統），回答時標成「勞動部函釋 A」
 - 不做：其他法規的函釋、法院判決、法律意見
 
-**線上網址：https://tw-labor-law-rag-s7fr.vercel.app**
+**線上網址：https://tw-labor-law-rag.vercel.app**
 
 完整規格與每一步的決定紀錄在 [PLAN.md](PLAN.md)。
 
