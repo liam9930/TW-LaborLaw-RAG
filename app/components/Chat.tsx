@@ -520,6 +520,14 @@ export function Chat({ popularQuestions }: { popularQuestions: readonly string[]
               }}
             />
           )}
+          <ScreenshotUpload
+            note={input}
+            disabled={busy}
+            onConfirm={(question) => {
+              ask(question);
+              updateInput('');
+            }}
+          />
           <label htmlFor="question" className="sr-only">
             輸入問題
           </label>
@@ -541,19 +549,13 @@ export function Chat({ popularQuestions }: { popularQuestions: readonly string[]
             placeholder={busy ? '小鵲正在找條文…' : '問小鵲：特休有幾天？'}
             className="min-w-0 flex-1 bg-transparent px-3 py-2 outline-none placeholder:text-muted/70"
           />
-          <ScreenshotUpload
-            note={input}
-            disabled={busy}
-            onConfirm={(question) => {
-              ask(question);
-              updateInput('');
-            }}
-          />
           <button type="submit" disabled={busy || input.trim() === ''} className="min-h-11 shrink-0 rounded-xl bg-primary px-5 font-bold text-on-primary disabled:opacity-40">
             送出
           </button>
         </div>
-        <p className="text-xs leading-5 text-muted">也可以直接輸入條號，例如「勞基法第 38 條」；或按「截圖」上傳對話或公告的截圖，輸入框的文字會當作補充說明；上傳前請先遮住姓名、電話等個人資料。</p>
+        <p className="text-xs leading-5 text-muted">
+          也可以直接輸入條號，例如「勞基法第 38 條」；或按左邊的圖片按鈕上傳對話或公告的截圖，輸入框的文字會當作補充說明；上傳前請先遮住姓名、電話等個人資料。
+        </p>
       </form>
     </section>
   );
