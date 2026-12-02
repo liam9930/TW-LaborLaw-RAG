@@ -4,12 +4,10 @@ import { useChat } from '@ai-sdk/react';
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type FormEvent, type ReactNode } from 'react';
 import { answerOutcome, isNotFoundAnswer, type AnswerOutcome } from '@/lib/answer-state';
 import { articleKey } from '@/lib/article-ref';
-import { arrangeCards, cardId, faqCardId, interpCardId } from '@/lib/cards';
+import { analyzeAnswer } from '@/lib/answer-sources';
+import { cardId, faqCardId, interpCardId } from '@/lib/cards';
 import type { ArticlesData, ChatUIMessage, RetrievedArticle } from '@/lib/chat-types';
 import { MAX_QUESTION_LENGTH } from '@/lib/chat-request';
-import { findCitations } from '@/lib/citations';
-import { findFaqCitations } from '@/lib/faq';
-import { findInterpCitations } from '@/lib/interp';
 import { citationName, findLaw } from '@/lib/laws';
 import { splitQuestions } from '@/lib/question-split';
 import { AnswerText } from './AnswerText';
@@ -34,34 +32,11 @@ function messageArticles(message: ChatUIMessage): ArticlesData {
   return message.parts.find((part) => part.type === 'data-articles')?.data ?? { articles: [], officialLinks: {} };
 }
 
-/** 引用檢查後的一則回答：本文、通過檢查的條文／問答／函釋，以及檢索到但沒有引用的條文。 */
+/** 引用檢查後的一則回答：本文、這一輪的來源，以及引用整理（lib/answer-sources.ts，和熱門問題靜態頁共用）。 */
 function analyzeMessage(message: ChatUIMessage) {
   const text = messageText(message);
   const { articles, officialLinks, showNextSteps, faqs = [], interps = [] } = messageArticles(message);
-  const faqCitations = findFaqCitations(text, new Set(faqs.map((faq) => faq.label)));
-  const citedFaqLabels = new Set(faqCitations.filter((citation) => citation.verified).map((citation) => citation.label));
-  const citedFaqs = faqs.filter((faq) => citedFaqLabels.has(faq.label));
-  const interpCitations = findInterpCitations(text, new Set(interps.map((interp) => interp.label)));
-  const citedInterpLabels = new Set(interpCitations.filter((citation) => citation.verified).map((citation) => citation.label));
-  const citedInterps = interps.filter((interp) => citedInterpLabels.has(interp.label));
-  const citations = findCitations(text, new Set(articles.map((article) => articleKey(article.lawName, article.articleNo))));
-  const { cited, others } = arrangeCards(articles, citations);
-  return {
-    text,
-    articles,
-    faqs,
-    interps,
-    officialLinks,
-    showNextSteps,
-    faqCitations,
-    citedFaqs,
-    interpCitations,
-    citedInterps,
-    citations,
-    cited,
-    others,
-    verifiedCount: cited.length + citedFaqs.length + citedInterps.length,
-  };
+  return { text, articles, faqs, interps, officialLinks, showNextSteps, ...analyzeAnswer(text, articles, faqs, interps) };
 }
 
 /** 一則回答的卡片區 id，小鵲的提示「送來 N 張條文卡」點了會捲到這裡 */

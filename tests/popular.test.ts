@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import popularAnswersJson from '@/data/popular-answers.json';
 import { CANDIDATE_MODELS } from '@/lib/llm';
-import { findPopularAnswer, parsePopularAnswers, POPULAR_MODEL_OVERRIDES, POPULAR_QUESTIONS } from '@/lib/popular';
+import { findPopularAnswer, findPopularBySlug, parsePopularAnswers, POPULAR_MODEL_OVERRIDES, POPULAR_QUESTIONS, POPULAR_SLUGS, popularDescription, popularSlug } from '@/lib/popular';
 
 const article = { lawName: '勞動基準法', lawCode: 'N0030001', articleNo: '38', chapter: null, content: '特別休假…', sourceUrl: 'https://law.moj.gov.tw/', similarity: 0.8 };
 const faq = { label: 'A', id: '7270', subcategory: '工資', question: '問題', answer: '答案', sourceUrl: 'https://www.mol.gov.tw/1607/x/7270/post', updated: '2026-04-15', similarity: 0.8 };
@@ -56,5 +56,35 @@ describe('POPULAR_MODEL_OVERRIDES', () => {
       const override = POPULAR_MODEL_OVERRIDES[answer.question];
       if (override && answer.model !== null) expect(answer.model).toBe(override);
     }
+  });
+});
+
+describe('熱門問題代稱', () => {
+  it('每一題都有代稱，代稱不重複、只用小寫英文數字與連字號', () => {
+    const slugs = POPULAR_QUESTIONS.map((question) => popularSlug(question));
+    expect(slugs.every((slug) => slug !== undefined && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug))).toBe(true);
+    expect(new Set(slugs).size).toBe(POPULAR_QUESTIONS.length);
+    expect(Object.keys(POPULAR_SLUGS).sort()).toEqual([...POPULAR_QUESTIONS].sort());
+  });
+
+  it('專案內每個代稱都找得到預先產生的回答（靜態頁不會缺頁）', () => {
+    const answers = parsePopularAnswers(popularAnswersJson);
+    for (const slug of Object.values(POPULAR_SLUGS)) expect(findPopularBySlug(answers, slug)).toBeDefined();
+  });
+
+  it('依代稱找到對應題目；未知代稱回傳 undefined', () => {
+    expect(findPopularBySlug([answer], 'annual-leave')?.question).toBe('特休有幾天？');
+    expect(findPopularBySlug([answer], 'unknown')).toBeUndefined();
+    expect(findPopularBySlug([answer], 'overtime-pay')).toBeUndefined();
+  });
+});
+
+describe('popularDescription', () => {
+  it('去掉條號與問答、函釋標註，空白合併', () => {
+    expect(popularDescription('有三日（勞基法第 38 條）。可以補休（勞動部問答 A）（勞動部函釋 B）。\n\n其餘（勞基法第 32-1 條）')).toBe('有三日。可以補休。 其餘');
+  });
+
+  it('超過長度截斷並加上…', () => {
+    expect(popularDescription('一二三四五六', 4)).toBe('一二三四…');
   });
 });
