@@ -1,4 +1,4 @@
-# 台灣勞動法規問答（tw-laborlaw-rag）
+# 小鵲勞動法規問答（tw-laborlaw-rag）
 
 用日常用語問勞動法規，系統從條文中找出相關條文，再根據這些條文串流回答。**回答的每一句都標出條號**，下方列出引用的條文卡片，可以點開法務部原文與勞動部的說明頁。
 
@@ -11,32 +11,50 @@
 
 完整規格與每一步的決定紀錄在 [PLAN.md](PLAN.md)。
 
+| 首頁                                                                       | 回答：每句附條號，下方是引用條文卡片                                                              |
+| -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| ![桌機首頁：標語、3D 小鵲、熱門問題與輸入框](docs/images/home-desktop.png) | ![回答「特休有幾天？」：每一點都標勞基法第 38 條，下方是條文卡片](docs/images/answer-desktop.png) |
+
+<img src="docs/images/home-mobile.png" alt="手機首頁：淡藍底首屏、小鵲站在尾羽色帶上" width="280" />
+
 ## 架構
 
 ```mermaid
 flowchart LR
-  subgraph 離線同步 pnpm sync
+  subgraph 離線同步
     A[歐噴 API<br/>法規全文] --> B[切分<br/>一條一個 chunk] --> C[Gemini embedding<br/>1536 維] --> D[(Supabase<br/>Postgres + pgvector)]
+    A2[勞動部常見問答<br/>pnpm sync:faq] --> C
+    A3[勞動部函釋<br/>pnpm sync:interp] --> C
   end
   subgraph 提問 POST /api/chat
-    Q[問題] --> E{只有條號？}
+    Q[問題] --> P{熱門問題？}
+    P -- 是 --> P1[預先產生的回答<br/>不呼叫 LLM]
+    P -- 否 --> R{IP 限流}
+    R -- 超過 --> R1[請稍後再問]
+    R -- 通過 --> E{只有條號？}
     E -- 是 --> F[直接回條文<br/>不呼叫 LLM]
-    E -- 否 --> G[條號精確比對 + 向量檢索] --> H{分數夠高？}
+    E -- 否 --> G[條文：條號精確比對 + 向量<br/>另外找勞動部問答、函釋] --> H{分數夠高？}
     H -- 否 --> I[回「依現有條文查不到」<br/>不呼叫 LLM]
-    H -- 是 --> J[streamText<br/>Gemini 3.8 Flash] --> K[引用檢查<br/>lib/citations.ts] --> L[回答 + 引用卡片]
+    H -- 是 --> C1{回答快取？}
+    C1 -- 命中 --> C2[回傳快取的回答]
+    C1 -- 沒有 --> B1{全站每日上限}
+    B1 -- 用完 --> B2[只列條文卡片]
+    B1 -- 還有 --> J[streamText<br/>Gemini 3.8 Flash] --> K[引用檢查<br/>條號、問答、函釋代號] --> L[回答 + 引用卡片]
   end
   D -.RPC.-> G
 ```
 
-| 部分     | 做法                                                                                                                                       |
-| -------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| 資料     | [歐噴資料庫](https://data.openfun.tw/)的法務部法規資料；同步可重複執行，條文沒變就不重算 embedding                                         |
-| 切分     | 一條一個 chunk，前面加「法規名稱 + 條號 + 章節」；勞基法第 2 條（用詞定義）依款切分，條號不變                                              |
-| 檢索     | 問題提到的條號永遠排第一，其餘用 pgvector 餘弦相似度；檢索函式包成 Postgres RPC（`match_articles_vector`、`match_articles_keyword`）       |
-| 回答     | Vercel AI SDK `streamText`；system prompt 要求只根據提供的條文、每句標條號，條文沒寫就說「依現有條文查不到」                               |
-| 卡片     | 只由檢索結果產生，透過 AI SDK 的 data part 送到前端；勞動部說明連結只來自人工整理的 [data/official-links.json](data/official-links.json)   |
-| 罰則     | 從罰則條文解析「違反第○條」產生對照表（[data/penalties.json](data/penalties.json)）；長問題或問到合不合法時補上對應的罰則條文              |
-| 省 token | 只送檢索到的 8 條；只輸入條號、查不到、熱門問題都不呼叫 LLM；多輪對話只保留最近 3 輪；每次呼叫的 token 數寫進 server log（不記錄問題內容） |
+| 部分       | 做法                                                                                                                                                                                                                           |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 資料       | [歐噴資料庫](https://data.openfun.tw/)的法務部法規資料；同步可重複執行，條文沒變就不重算 embedding                                                                                                                             |
+| 切分       | 一條一個 chunk，前面加「法規名稱 + 條號 + 章節」；勞基法第 2 條（用詞定義）依款切分，條號不變                                                                                                                                  |
+| 檢索       | 問題提到的條號永遠排第一，其餘用 pgvector 餘弦相似度；檢索函式包成 Postgres RPC（`match_articles_vector`、`match_articles_keyword`）                                                                                           |
+| 回答       | Vercel AI SDK `streamText`；system prompt 要求只根據提供的條文、每句標條號，條文沒寫就說「依現有條文查不到」                                                                                                                   |
+| 卡片       | 只由檢索結果產生，透過 AI SDK 的 data part 送到前端；勞動部說明連結只來自人工整理的 [data/official-links.json](data/official-links.json)                                                                                       |
+| 罰則       | 從罰則條文解析「違反第○條」產生對照表（[data/penalties.json](data/penalties.json)）；長問題或問到合不合法時補上對應的罰則條文                                                                                                  |
+| 問答與函釋 | 勞動部常見問答、函釋各自用向量檢索（`match_faqs_vector`、`match_interps_vector`，函釋另外依檢索到的條號補找 `match_interps_for_articles`），送進 prompt 時和條文分開，用「勞動部問答 A」「勞動部函釋 A」代號，一樣經過引用檢查 |
+| 成本保護   | 依 IP 限流、全站每日 LLM 上限、相似問題共用回答快取（快取鍵包含送進 prompt 的全部來源），都包成 Postgres RPC（`check_rate_limit`、`reserve_llm_call`、`use_answer_cache`）                                                     |
+| 省 token   | 只送檢索到的 8 條；只輸入條號、查不到、熱門問題都不呼叫 LLM；多輪對話只保留最近 3 輪；每次呼叫的 token 數寫進 server log（不記錄問題內容）                                                                                     |
 
 技術棧：Next.js 16（App Router）、React 19、Tailwind CSS 4、Supabase Postgres + pgvector、Vercel AI SDK、Google Gemini、Vitest。
 
