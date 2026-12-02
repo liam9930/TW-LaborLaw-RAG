@@ -1,3 +1,5 @@
+import { Analytics } from '@vercel/analytics/next';
+import { SpeedInsights } from '@vercel/speed-insights/next';
 import type { Metadata } from 'next';
 import { Noto_Sans_TC } from 'next/font/google';
 import { Footer } from './components/Footer';
@@ -30,6 +32,9 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
         <SiteHeader />
         {children}
         <Footer />
+        {/* 只統計瀏覽次數與載入速度，不用 cookie；問題只存在頁面狀態、不在網址裡，所以不會被收集（PLAN §8 第 12 步） */}
+        <Analytics />
+        <SpeedInsights />
       </body>
     </html>
   );
