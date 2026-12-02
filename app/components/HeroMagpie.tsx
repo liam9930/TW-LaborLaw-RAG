@@ -49,7 +49,7 @@ function FallingFeather({ onDone }: { onDone: () => void }) {
  * - 先顯示會動的 SVG 小鵲；裝置適合時在背景載入 Three.js（hero-scene.ts），換成 3D 小鵲，頭跟著游標轉、打字時看輸入框
  * - 送出第一題時飛到輸入框，原地掉下一根羽毛；落地後交給輸入框上的平面小鵲（magpie-bus.ts），這裡只留下樹枝；
  *   羽毛飄完（3D 小鵲起飛時就掉，落地時通常已經飄完）才讓首屏收成一行標語
- * - 手機寬度（小於 640px）只用 SVG 小鵲、不載入 3D（省電、省流量）；送出第一題時一樣把位置交給輸入框上的小鵲
+ * - 手機也用 3D（2026-12-02 使用者決定）；hero-scene.ts 只在首屏看得到時跑動畫、觸控裝置待機時降到約 30fps
  * 載入失敗、沒有 WebGL、減少動態效果或省流量時，維持 SVG 小鵲。
  */
 export function HeroMagpie({ className }: { className?: string }) {
@@ -84,7 +84,7 @@ export function HeroMagpie({ className }: { className?: string }) {
     });
     const offTyping = onTyping((typing) => scene?.setTyping(typing));
 
-    if (window.matchMedia('(min-width: 640px)').matches && canUse3d()) {
+    if (canUse3d()) {
       import('./hero-scene')
         .then(({ createHeroScene }) => {
           if (disposed) return;
