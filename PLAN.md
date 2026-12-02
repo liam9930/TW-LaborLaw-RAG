@@ -669,7 +669,7 @@ tests/                     # chunk、RRF、條號解析等單元測試
 作品集呈現
 
 - [x] Lighthouse：手機與桌機的效能、無障礙、最佳做法、SEO 都到 90 分以上，修正找到的問題；分數與測試日期記在 README（2026-12-02：首頁、說明頁的手機與桌機都在 90 分以上，不用修；說明頁桌機偶爾因中文字型晚到有版面位移）
-- [ ] Vercel Web Analytics 與 Speed Insights（`@vercel/analytics`、`@vercel/speed-insights`）：不收集問題內容，說明頁的隱私說明補一句
+- [x] Vercel Web Analytics 與 Speed Insights（`@vercel/analytics`、`@vercel/speed-insights`）：不收集問題內容，說明頁的隱私說明補一句（2026-12-02：放在 `app/layout.tsx`；問題只存在頁面狀態、不在網址裡；說明頁「限制」補一條）
 - [ ] README：評測數字換成目前的線上設定（加入函釋、回答改用 3.8 Flash 之後；要重跑 `pnpm eval`，執行前先確認），加上首頁與回答的截圖或短 GIF、架構圖、Lighthouse 分數
 - [ ] 說明頁加一小段評測結果摘要（Recall@5、MRR、拒答正確率），連到 README 的完整數字
 - [x] docs/DESIGN_SYSTEM.md 補上 OG 圖的規格與變更紀錄（8.15）

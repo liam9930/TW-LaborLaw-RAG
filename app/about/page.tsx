@@ -57,6 +57,7 @@ export default function AboutPage() {
           <li>AI 仍可能把條文意思講錯；請以卡片中的條文原文為準，重要事情請洽勞動部 1955 專線或各縣市勞工局。</li>
           <li>每年公告的金額（例如最低工資）不在條文裡，卡片會附上勞動部的說明頁面。</li>
           <li>多輪對話只參考最近 3 輪；每一輪都只根據這一輪找到的條文回答。</li>
+          <li>網站用 Vercel Web Analytics 與 Speed Insights 統計瀏覽次數與載入速度，不使用 cookie，也不收集你輸入的問題內容。</li>
         </ul>
       </section>
 
