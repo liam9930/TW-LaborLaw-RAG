@@ -346,7 +346,7 @@ hover 只換顏色（`hover:border-primary`、`hover:text-primary-strong`、`hov
 
 ### 8.15 分享預覽圖（OG 圖）
 
-靜態 PNG，1200×630，放在 `app/opengraph-image.png`（首頁）與 `app/about/opengraph-image.png`（說明頁），旁邊的 `opengraph-image.alt.txt` 是替代文字。不用 `ImageResponse` 即時產生（PLAN §8 第 12 步）。
+靜態 PNG，版面 1200×630、以 2 倍輸出成 2400×1260（1 倍在 LinkedIn 重新壓縮後會糊），放在 `app/opengraph-image.png`（首頁）與 `app/about/opengraph-image.png`（說明頁），旁邊的 `opengraph-image.alt.txt` 是替代文字。不用 `ImageResponse` 即時產生（PLAN §8 第 12 步）。
 
 | 區塊 | 規格                                                                                                     |
 | ---- | -------------------------------------------------------------------------------------------------------- |
@@ -356,7 +356,7 @@ hover 只換顏色（`hover:border-primary`、`hover:text-primary-strong`、`hov
 | 清單 | 左下兩項打勾清單 30px 700，勾勾同首屏清單（8.11）                                                        |
 | 小鵲 | 右下約 470px 寬：首頁用「送來條文」姿勢（叼著卡片），說明頁用待機姿勢；`animated={false}` 輸出的靜態 SVG |
 
-字體 Noto Sans TC。法規數量或標語改了要重做圖：把 `Magpie` 用 `renderToStaticMarkup` 輸出成 SVG，放進同版面的 HTML，用 Chrome 以 1200×630 截圖。
+字體 Noto Sans TC。法規數量或標語改了要重做圖：把 `Magpie` 用 `renderToStaticMarkup` 輸出成 SVG，放進同版面的 HTML，用 Chrome 以 1200×630、`deviceScaleFactor: 2` 截圖。
 
 ---
 
@@ -435,3 +435,4 @@ hover 只換顏色（`hover:border-primary`、`hover:text-primary-strong`、`hov
 | 2026-12-02 | 小鵲飛回的起點手機改成往右 20px（原本 72px 會超出畫面右緣，把頁面撐寬、輸入框被擠出畫面），桌機維持 72px                          |
 | 2026-12-02 | 手機首屏的兩個膠囊徽章改成打勾清單：原本跟可點的熱門問題膠囊太像；白底圓角膠囊只給可以點的東西                                    |
 | 2026-12-02 | 新增 8.15 分享預覽圖：首頁、說明頁各一張 1200×630 靜態 PNG                                                                        |
+| 2026-12-02 | 分享預覽圖改成 2 倍輸出（2400×1260）：1 倍在 LinkedIn 預覽偏糊                                                                    |
