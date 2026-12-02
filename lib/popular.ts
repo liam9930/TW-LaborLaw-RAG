@@ -14,6 +14,19 @@ export const POPULAR_QUESTIONS: readonly string[] = [
 ];
 
 /**
+ * 熱門問題靜態頁的網址代稱（PLAN.md §8 第 13 步）：/q/<slug>。用英文，改題目措辭時網址不變。
+ * 每一題都要有代稱，新增題目時一起加（tests/popular.test.ts 會檢查）。
+ */
+export const POPULAR_SLUGS: Readonly<Record<string, string>> = {
+  '老闆要我加班可以拒絕嗎？': 'refuse-overtime',
+  '特休有幾天？': 'annual-leave',
+  '加班費怎麼算？': 'overtime-pay',
+  '請病假會被扣全勤獎金嗎？': 'sick-leave-attendance-bonus',
+  '公司要資遣我，要提前多久通知？': 'layoff-notice',
+  '被資遣可以拿多少資遣費？': 'severance-pay',
+};
+
+/**
  * 個別題目固定使用的模型（使用者審閱後決定）。pnpm popular 沒有指定 --model 時照這裡；沒列的用線上模型。
  * 2026-11-27：「老闆要我加班可以拒絕嗎？」用 Flash-Lite 只答第 42 條，改用 3.8 Flash（補上第 5、32 條）。
  * 2026-11-30：「請病假會被扣全勤獎金嗎？」Flash-Lite 把第 9 條第 2 項講錯，改用 3.8 Flash。
@@ -99,4 +112,27 @@ export function parsePopularAnswers(raw: unknown): PopularAnswer[] {
 export function findPopularAnswer(answers: readonly PopularAnswer[], question: string): PopularAnswer | undefined {
   const normalized = question.trim();
   return answers.find((answer) => answer.question === normalized);
+}
+
+/** 熱門問題的靜態頁代稱；不是熱門問題時回傳 undefined。 */
+export function popularSlug(question: string): string | undefined {
+  return POPULAR_SLUGS[question];
+}
+
+/** 依代稱找預先產生的回答；代稱不存在或還沒產生回答時回傳 undefined（頁面回 404）。 */
+export function findPopularBySlug(answers: readonly PopularAnswer[], slug: string): PopularAnswer | undefined {
+  const question = Object.keys(POPULAR_SLUGS).find((key) => POPULAR_SLUGS[key] === slug);
+  return question === undefined ? undefined : answers.find((answer) => answer.question === question);
+}
+
+/**
+ * 靜態頁的 meta description：回答去掉括號裡的條號與代號標註，取開頭 maxLength 字。
+ * 只用在搜尋結果與分享預覽的摘要，頁面本文仍顯示完整回答與標註。
+ */
+export function popularDescription(answer: string, maxLength = 110): string {
+  const plain = answer
+    .replace(/（[^（）]*(第\s*[\d-]+\s*條|勞動部問答|勞動部函釋)[^（）]*）/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return plain.length > maxLength ? `${plain.slice(0, maxLength)}…` : plain;
 }

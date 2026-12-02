@@ -356,7 +356,21 @@ hover 只換顏色（`hover:border-primary`、`hover:text-primary-strong`、`hov
 | 清單 | 左下兩項打勾清單 30px 700，勾勾同首屏清單（8.11）                                                        |
 | 小鵲 | 右下約 470px 寬：首頁用「送來條文」姿勢（叼著卡片），說明頁用待機姿勢；`animated={false}` 輸出的靜態 SVG |
 
-字體 Noto Sans TC。法規數量或標語改了要重做圖：把 `Magpie` 用 `renderToStaticMarkup` 輸出成 SVG，放進同版面的 HTML，用 Chrome 以 1200×630、`deviceScaleFactor: 2` 截圖。
+熱門問題頁（`public/og/q/<slug>.png`，用 `metadata.openGraph.images` 指定）：同一個版面，品牌下方加「熱門問題」24px 700 `--muted`，標題換成問題（60px 900、寬 640px、`text-wrap: balance`，最多兩行），左下改成「回答引用的條文」22px 700 `--muted` 加單欄打勾清單（26px，最多 4 條，只列通過引用檢查的條號）。
+
+字體 Noto Sans TC。法規數量、標語或熱門問題的回答（`pnpm popular`）改了要重做圖：把 `Magpie` 用 `renderToStaticMarkup` 輸出成 SVG，放進同版面的 HTML，用 Chrome 以 1200×630、`deviceScaleFactor: 2` 截圖。
+
+### 8.16 熱門問題頁（`/q/<slug>`）
+
+| 區塊         | 規格                                                                                                                      |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------- |
+| 外框         | 同說明頁：`mx-auto max-w-3xl px-4`，上方 `pt-8 sm:pt-12`，區塊間 `gap-6`                                                  |
+| 麵包屑       | `text-sm text-muted`「首頁 ／ 熱門問題」，首頁是連結                                                                      |
+| 標題         | 問題本身，`text-2xl font-black leading-snug`；手機 `text-primary-strong`、桌機 `sm:text-3xl sm:text-foreground`（同首屏） |
+| 回答         | 和對話區的回答泡泡同一組 class（頭像 + `rounded-2xl rounded-tl-sm border` 泡泡）、同樣的條號標籤與卡片，但沒有送卡片動畫  |
+| 產生說明     | `text-sm leading-6 text-muted`：模型、產生日期、以條文原文為準、1955 專線                                                 |
+| 主要按鈕     | 「問小鵲其他問題」連回首頁，主要按鈕樣式（8.1）；整頁只有這一個主要按鈕                                                   |
+| 其他熱門問題 | 膠囊連結（8.1 膠囊），連到各題的 `/q/<slug>`                                                                              |
 
 ---
 
@@ -436,3 +450,4 @@ hover 只換顏色（`hover:border-primary`、`hover:text-primary-strong`、`hov
 | 2026-12-02 | 手機首屏的兩個膠囊徽章改成打勾清單：原本跟可點的熱門問題膠囊太像；白底圓角膠囊只給可以點的東西                                    |
 | 2026-12-02 | 新增 8.15 分享預覽圖：首頁、說明頁各一張 1200×630 靜態 PNG                                                                        |
 | 2026-12-02 | 分享預覽圖改成 2 倍輸出（2400×1260）：1 倍在 LinkedIn 預覽偏糊                                                                    |
+| 2026-12-02 | 新增 8.16 熱門問題頁；8.15 補上熱門問題頁的預覽圖規格（標題換成問題、清單換成引用的條號）                                         |

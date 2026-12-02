@@ -649,7 +649,7 @@ tests/                     # chunk、RRF、條號解析等單元測試
 1. OG 圖用設計好的靜態 PNG（1200×630，`app/opengraph-image.png` 加 `opengraph-image.alt.txt`），不用 `ImageResponse` 即時產生：內容不常變，即時產生還要另外載入中文字型。首頁、說明頁各一張，配色與小鵲照 docs/DESIGN_SYSTEM.md。
 2. ~~PWA 只做到「可加到主畫面」：manifest、圖示、主題色。~~ 2026-12-02 使用者決定不做 PWA。原本就不做 Service Worker 與離線功能（回答一定要連網檢索、呼叫 LLM，離線快取還會造成修法後仍顯示舊回答的問題）。
 3. `robots` 擋掉 `/api/`，避免爬蟲打到會花 LLM 額度的 API。
-4. 熱門問題各自的靜態頁（例如 `/q/<題目>`，讓搜尋引擎收錄預先產生的回答）**待決定**，不在這一步做。
+4. 熱門問題各自的靜態頁（例如 `/q/<題目>`，讓搜尋引擎收錄預先產生的回答）**待決定**，不在這一步做。（2026-12-02 使用者決定做，見第 13 步）
 
 **項目**
 
@@ -677,6 +677,27 @@ tests/                     # chunk、RRF、條號解析等單元測試
 **完成條件**：在 LINE 與 LinkedIn Post Inspector 貼上網址，看得到預覽圖和標題（2026-12-02 確認；LinkedIn 預覽偏糊，OG 圖改成 2 倍輸出）；Lighthouse 四項都在 90 分以上；README 的評測數字是最新設定的結果；lint、typecheck、test、format:check、lint:style 都通過；使用者確認。
 
 **2026-12-02 完成**：LINE 與 LinkedIn 預覽確認、Lighthouse 四項 90 分以上、評測以線上設定重跑、README 與說明頁更新，使用者確認（PR #14–#17）。PWA 經使用者決定不做；熱門問題靜態頁仍待決定。
+
+### 第 13 步：熱門問題靜態頁（2026-12-02 使用者決定）
+
+熱門問題的回答已經預先產生（`data/popular-answers.json`），每題做成一個可分享、可被搜尋引擎收錄的靜態頁，不呼叫 LLM。
+
+**決定**
+
+1. 網址用英文代稱：`/q/<slug>`（例如 `/q/annual-leave`），代稱寫在 `lib/popular.ts`，改題目措辭時網址不變。
+2. 每題一張分享預覽圖：沿用首頁 OG 圖版面（DESIGN_SYSTEM 8.15），標題換成問題，清單換成這題引用的條號；靜態 PNG 放在 `public/og/q/`。
+3. 首頁熱門問題按鈕維持在對話裡直接回答；靜態頁只放進 sitemap，各題頁面互相連結。
+4. 頁面內容只來自 `data/popular-answers.json`：回答本文照樣經過引用檢查，卡片只來自當時的檢索結果，勞動部說明連結只來自 `data/official-links.json`；標示產生日期，法規同步有變動時照舊重新產生（`pnpm popular`），重新產生後預覽圖也要重做。
+
+**項目**
+
+- [x] 熱門問題代稱與查詢函式（`lib/popular.ts`，有測試）；回答的引用整理抽成共用函式，對話區與靜態頁共用（有測試）
+- [x] `app/q/[slug]/page.tsx`：`generateStaticParams`、`generateMetadata`（標題、說明、canonical、預覽圖）；問題、回答、引用卡片、產生日期與聲明、其他熱門問題、回首頁提問
+- [x] 每題一張預覽圖（`public/og/q/<slug>.png`，2400×1260）
+- [x] sitemap 加上各題頁面
+- [x] docs/DESIGN_SYSTEM.md 補上熱門問題頁與預覽圖的規格
+
+**完成條件**：6 題都在 build 時產生靜態頁，未知代稱顯示找不到頁面（帶 `noindex`；開了 cacheComponents，未知代稱第一次請求時頁面外框已先送出，狀態碼是 200，之後同一網址回 404，Next 文件寫明的行為）；頁面的條號標籤與卡片跟首頁點同一題時一致；sitemap 列出 6 頁；分享單題網址時預覽圖是那一題；lint、typecheck、test、format:check、lint:style 都通過；使用者確認。
 
 ## 9. 決定與待決定事項
 
