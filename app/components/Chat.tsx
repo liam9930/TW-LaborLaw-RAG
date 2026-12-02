@@ -553,9 +553,11 @@ export function Chat({ popularQuestions }: { popularQuestions: readonly string[]
             送出
           </button>
         </div>
-        <p className="text-xs leading-5 text-muted">
-          也可以直接輸入條號，例如「勞基法第 38 條」；或按左邊的圖片按鈕上傳對話或公告的截圖，輸入框的文字會當作補充說明；上傳前請先遮住姓名、電話等個人資料。
-        </p>
+        {messages.length === 0 && (
+          <p className="text-xs leading-5 text-muted">
+            也可以直接輸入條號，例如「勞基法第 38 條」；或按左邊的圖片按鈕上傳對話或公告的截圖，輸入框的文字會當作補充說明；上傳前請先遮住姓名、電話等個人資料。
+          </p>
+        )}
       </form>
     </section>
   );
