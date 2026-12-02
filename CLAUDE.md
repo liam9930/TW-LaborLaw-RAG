@@ -72,6 +72,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - 切分：一條一個 chunk；`search_text` 前面加「法規名稱 + 條號 + 章節」；「（刪除）」的條文排除。例外：列在 `lib/chunk.ts` 的 `SPLIT_BY_CLAUSE` 的條文（目前只有勞基法第 2 條）依款切分，`content` 仍存整條、條號不變，新增項目要有評測數字佐證
 - 檢索：條號精確比對（「第 X 條」「第 X-1 條」）的結果永遠排最前面；RRF 的 k 值與取幾條是可調參數，改動要用評測數字佐證
 
+## 設計系統
+
+- 任何設計相關的改動（顏色、字體、間距、元件樣式、小鵲、動畫、新頁面）先讀 [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md)，照裡面的 token 與元件規格做；元件裡不寫 hex、不用 Tailwind 內建色票表示品牌色
+- 做了文件沒寫的設計決定，或改了 `app/globals.css` 的 token，要在同一個 PR 更新 docs/DESIGN_SYSTEM.md（含最後的變更紀錄）
+
 ## RAG 硬規則（不可違反）
 
 - System prompt 必須要求：只根據提供的條文回答、每一句標條號（例如「（勞基法第 32 條）」）；條文沒寫的就回「依現有條文查不到」，不得推測
