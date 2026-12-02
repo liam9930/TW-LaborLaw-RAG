@@ -33,6 +33,40 @@ export type Database = {
   };
   public: {
     Tables: {
+      answer_cache: {
+        Row: {
+          answer: string;
+          created_at: string;
+          embedding: string;
+          hit_count: number;
+          id: number;
+          last_hit_at: string | null;
+          model: string;
+          sources_key: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          answer: string;
+          created_at?: string;
+          embedding: string;
+          hit_count?: number;
+          id?: never;
+          last_hit_at?: string | null;
+          model: string;
+          sources_key: string;
+        };
+        Update: {
+          answer?: string;
+          created_at?: string;
+          embedding?: string;
+          hit_count?: number;
+          id?: never;
+          last_hit_at?: string | null;
+          model?: string;
+          sources_key?: string;
+        };
+        Relationships: [];
+      };
       law_articles: {
         Row: {
           article_no: string;
@@ -51,6 +85,7 @@ export type Database = {
           source_url: string;
           updated_at: string;
         };
+        ComputedFields: never;
         Insert: {
           article_no: string;
           article_order: number;
@@ -102,6 +137,7 @@ export type Database = {
           subcategory: string | null;
           updated_at: string;
         };
+        ComputedFields: never;
         Insert: {
           answer: string;
           category: string;
@@ -148,6 +184,7 @@ export type Database = {
           subject: string;
           updated_at: string;
         };
+        ComputedFields: never;
         Insert: {
           body: string;
           content_hash: string;
@@ -190,6 +227,7 @@ export type Database = {
           unchanged: number;
           updated: number;
         };
+        ComputedFields: never;
         Insert: {
           deleted: number;
           embedded: number;
@@ -210,13 +248,44 @@ export type Database = {
         };
         Relationships: [];
       };
+      usage_events: {
+        Row: {
+          created_at: string;
+          id: number;
+          ip_hash: string | null;
+          kind: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          id?: never;
+          ip_hash?: string | null;
+          kind: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: never;
+          ip_hash?: string | null;
+          kind?: string;
+        };
+        Relationships: [];
+      };
     };
     Views: {
       [_ in never]: never;
     };
     Functions: {
+      check_rate_limit: {
+        Args: {
+          p_ip_hash: string;
+          p_kind: string;
+          p_per_day: number;
+          p_per_minute: number;
+        };
+        Returns: string;
+      };
       law_versions: {
-        Args: never;
+        Args: Record<PropertyKey, never>;
         Returns: {
           article_count: number;
           law_code: string;
@@ -290,6 +359,18 @@ export type Database = {
           similarity: number;
           source_url: string;
           subject: string;
+        }[];
+      };
+      reserve_llm_call: { Args: { p_per_day: number }; Returns: boolean };
+      use_answer_cache: {
+        Args: {
+          p_min_similarity: number;
+          p_sources_key: string;
+          query_embedding: string;
+        };
+        Returns: {
+          answer: string;
+          similarity: number;
         }[];
       };
     };
