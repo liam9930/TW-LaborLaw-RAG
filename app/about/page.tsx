@@ -11,13 +11,18 @@ export const metadata: Metadata = {
   openGraph: { ...SHARED_OPEN_GRAPH, url: '/about', title: `使用說明｜${SITE_NAME}`, description: '這個網站怎麼找條文、怎麼回答，以及使用上的限制。' },
 };
 
-/** 評測摘要：數字來自 eval/results/2026-12-02-retrieval-step12.json 與 2026-12-02-answers-step12.json，重跑評測後一起更新 README */
+/** 評測摘要：數字來自 eval/results/2026-12-02-retrieval-step12.json 與 2026-12-02-answers-step12.json、2026-12-03-judge.json，重跑評測後一起更新 README */
 const EVAL_SUMMARY = [
   { name: '至少找到一條相關條文', value: '87.0%', meaning: '勞動部常見問答 138 題，前 5 條至少有一條是勞動部答案引用的條文（Hit@5）；換成口語問法是 88.4%' },
   { name: '找齊勞動部引用的條文', value: '69.2%', meaning: '勞動部答案引用的條號（含定義、罰則等連帶引用）出現在前 5 條的比例（Recall@5）；換成口語問法是 70.7%' },
   { name: '正確條文排名', value: '0.696', meaning: '第一個正確條號排名的倒數平均（MRR），1 代表每題都排第一' },
   { name: '引用可驗證', value: '100%', meaning: '回答 66 題，回答裡的條號都在這一輪找到的條文裡' },
   { name: '該查不到時查不到', value: '3 / 4 題', meaning: '刻意問收錄範圍外的問題，回「依現有條文查不到」的題數' },
+  {
+    name: '內容與勞動部答案一致',
+    value: '87%',
+    meaning: '勞動部常見問答 84 題（沒放進資料庫的），由評審模型對照勞動部答案：結論一致 87%（其中重點完整 32%、漏了部分條件或細節 55%），講錯 2%，整題查不到 11%',
+  },
   { name: '不該拒答卻拒答', value: '3%', meaning: '能回答的 62 題中，整題回查不到的比例（2 題）' },
 ] as const;
 
