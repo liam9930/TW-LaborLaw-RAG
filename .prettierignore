@@ -6,3 +6,5 @@ eval/results
 fixtures
 supabase/config.jsonc
 supabase/.temp
+# Google Search Console 驗證檔，內容要和 Google 給的完全一樣
+public/google*.html
