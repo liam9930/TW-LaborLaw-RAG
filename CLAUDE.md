@@ -42,7 +42,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - 同步勞動部函釋：`pnpm sync:interp`（`scripts/sync-mol-interp.ts`，逐頁抓勞動法令查詢系統、每個請求間隔 1 秒，原始頁面存 `data/raw/mol-interp/`；條文與函釋清單每次重抓、函釋詳細頁用快取）／`--dry-run`／`--cached`。會寫資料庫並花 embedding 額度，正式執行前先跟使用者確認
 - 資料庫型別：`pnpm exec supabase gen types typescript --remote > lib/database.types.ts`（每次套用 migration 後重新產生）
 - 測試：`pnpm test`（Vitest 單元測試，不連資料庫；設定在 `vitest.config.mts`，測試檔放 `tests/**/*.test.ts`）／`pnpm test:watch`
-- 評測：`pnpm eval`（`vitest.eval.config.mts`，跑 `eval/**/*.eval.ts`；連真實資料庫、會呼叫 Gemini 花額度，跟 `pnpm test` 分開）／`pnpm eval answers` 只跑回答評測，`EVAL_MODELS=<模型>` 只跑指定模型，`EVAL_LABEL=<名稱>` 讓檢索與回答評測的結果檔名加上這次改動的名稱（避免蓋掉前一次結果）；`pnpm eval rewrite`、`pnpm eval law-scoped` 是檢索前改寫問題的試驗（沒採用，PLAN §6.3），不帶篩選跑 `pnpm eval` 也會執行。執行前先跟使用者確認
+- 評測：`pnpm eval`（`vitest.eval.config.mts`，跑 `eval/**/*.eval.ts`；連真實資料庫、會呼叫 Gemini 花額度，跟 `pnpm test` 分開）／`pnpm eval answers` 只跑回答評測，`EVAL_MODELS=<模型>` 只跑指定模型，`EVAL_LABEL=<名稱>` 讓檢索與回答評測的結果檔名加上這次改動的名稱（避免蓋掉前一次結果）；`pnpm eval rewrite`、`pnpm eval law-scoped`、`pnpm eval enrichment` 是檢索改善的試驗（都沒採用，PLAN §6.3），不帶篩選跑 `pnpm eval` 也會執行。執行前先跟使用者確認
 - 評測題目：`pnpm eval:questions`（從勞動部常見問答重新產生 `eval/questions.json` 的勞動部題目，頁面快取在 `eval/.cache/`；`--offline` 只用快取，不連網）
 - 熱門問題：`pnpm popular`（`scripts/generate-popular-answers.ts`，預先產生 `lib/popular.ts` 清單的回答到 `data/popular-answers.json`；`--only=<題目> --model=<候選模型>` 只重新產生一題）。會呼叫 LLM，執行前先跟使用者確認；產生後要讓使用者審閱回答，法規同步有變動時也要重新產生
 
