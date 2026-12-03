@@ -1,17 +1,32 @@
 import { describe, expect, it } from 'vitest';
-import { buildJudgePrompt, buildJudgeSystemPrompt, MAX_REFERENCE_LENGTH, parseJudgment, summarizeJudgments, type Judgment } from '@/lib/judge';
+import { buildJudgePrompt, buildJudgeSystemPrompt, MAX_ARTICLE_LENGTH, MAX_ARTICLES, MAX_REFERENCE_LENGTH, parseJudgment, summarizeJudgments, type Judgment } from '@/lib/judge';
 
 describe('buildJudgeSystemPrompt', () => {
   it('說明四種評等與只輸出 JSON', () => {
     const system = buildJudgeSystemPrompt();
     for (const verdict of ['correct', 'partial', 'incorrect', 'refused']) expect(system).toContain(verdict);
     expect(system).toContain('只輸出一個 JSON 物件');
+    expect(system).toContain('不要用你自己記得的條文判斷');
   });
 });
 
 describe('buildJudgePrompt', () => {
   it('帶入問題、官方答案與回答', () => {
     expect(buildJudgePrompt({ question: 'Q', reference: 'R', answer: 'A' })).toBe('問題：\nQ\n\n勞動部官方答案：\nR\n\n網站的回答：\nA');
+  });
+
+  it('附上回答引用的現行條文', () => {
+    expect(buildJudgePrompt({ question: 'Q', reference: 'R', answer: 'A', articles: [{ name: '勞工請假規則第 2 條', content: '勞工結婚者給予婚假十四日，工資照給。' }] })).toBe(
+      '問題：\nQ\n\n勞動部官方答案：\nR\n\n網站的回答：\nA\n\n網站回答引用的現行條文：\n【勞工請假規則第 2 條】勞工結婚者給予婚假十四日，工資照給。',
+    );
+  });
+
+  it('條文太長時截斷、條數有上限，沒有條文時不加這段', () => {
+    const articles = Array.from({ length: MAX_ARTICLES + 2 }, (_, index) => ({ name: `第 ${index + 1} 條`, content: '字'.repeat(MAX_ARTICLE_LENGTH + 5) }));
+    const prompt = buildJudgePrompt({ question: 'Q', reference: 'R', answer: 'A', articles });
+    expect(prompt.match(/【/g)).toHaveLength(MAX_ARTICLES);
+    expect(prompt).not.toContain('字'.repeat(MAX_ARTICLE_LENGTH + 1));
+    expect(buildJudgePrompt({ question: 'Q', reference: 'R', answer: 'A', articles: [] })).not.toContain('現行條文');
   });
 
   it('官方答案太長時截斷', () => {

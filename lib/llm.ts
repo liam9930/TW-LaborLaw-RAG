@@ -32,7 +32,8 @@ export const JUDGE_MODEL: ChatModelId = 'gemini-3.8-flash';
 export function judgeModelSettings() {
   return {
     model: google(JUDGE_MODEL),
-    maxOutputTokens: 4096,
+    // 思考 token 也算在上限內；4096 時有 1 題思考用掉 3,933 個 token，輸出被截斷（2026-12-03）
+    maxOutputTokens: 8192,
     temperature: 0,
     providerOptions: {
       google: { thinkingConfig: { thinkingLevel: 'high', includeThoughts: false } } satisfies GoogleLanguageModelOptions,
