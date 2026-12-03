@@ -96,6 +96,8 @@ export async function POST(request: Request): Promise<Response> {
       const embedding = plan.embedding;
       const result = streamText({
         ...chatModelSettings(model),
+        // 使用者按停止（或關掉頁面）時中斷產生，不再花 token；中斷的回答 finishReason 不是 stop，不會寫進快取
+        abortSignal: request.signal,
         system: plan.system,
         // 最近 3 輪的對話只當上下文；條文只放這一輪檢索到的（PLAN.md §5.4）
         messages: [...history, { role: 'user', content: plan.prompt }],
@@ -105,6 +107,9 @@ export async function POST(request: Request): Promise<Response> {
           if (cacheKey && finishReason === 'stop' && text.trim() !== '' && !text.includes(NOT_FOUND_PHRASE)) {
             await saveCachedAnswer(embedding, cacheKey, text, model);
           }
+        },
+        onAbort: () => {
+          logChatUsage({ kind: 'llm', model, articleCount: plan.articles.length, finishReason: 'abort', durationMs: Date.now() - startedAt });
         },
       });
       writer.merge(toUIMessageStream({ stream: result.stream, sendStart: false, sendReasoning: false }));
