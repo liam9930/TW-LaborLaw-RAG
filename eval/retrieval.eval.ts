@@ -49,7 +49,7 @@ const CONFIGS: { name: string; settings: RetrievalSettings }[] = [
 const keysOf = (articles: readonly { lawName: string; articleNo: string }[]) => articles.map((article) => articleKey(article.lawName, article.articleNo));
 const fixed = (value: number | null, digits = 3) => (value === null ? null : Number(value.toFixed(digits)));
 
-it('檢索：Recall@5、Recall@8、MRR', async () => {
+it('檢索：Recall@5、Recall@8、Hit@5、Hit@8、MRR', async () => {
   const questions = JSON.parse(await readFile('eval/questions.json', 'utf8')) as EvalQuestion[];
 
   // 1. 每題跑一次三路檢索
@@ -80,6 +80,8 @@ it('檢索：Recall@5、Recall@8、MRR', async () => {
         設定: name,
         'Recall@5': fixed(groups[group.name].recallAt5),
         'Recall@8': fixed(groups[group.name].recallAt8),
+        'Hit@5': fixed(groups[group.name].hitAt5),
+        'Hit@8': fixed(groups[group.name].hitAt8),
         MRR: fixed(groups[group.name].mrr),
         查不到題卻回傳條文: fixed(groups[group.name].unanswerableRetrievedRate),
       })),
