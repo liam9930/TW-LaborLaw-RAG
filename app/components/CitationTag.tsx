@@ -198,7 +198,8 @@ export function CitationTag({
       <a
         ref={tagRef}
         href={`#${cardId}`}
-        className={`${className} inline-block${stamp ? 'cite-stamp' : ''}`}
+        // 用陣列組 class：寫成字串時 prettier-plugin-tailwindcss 會刪掉「' cite-stamp'」開頭的空格，黏成 inline-blockcite-stamp
+        className={[className, 'inline-block', stamp && 'cite-stamp'].filter(Boolean).join(' ')}
         aria-label={label}
         aria-describedby={open ? popoverId : undefined}
         onClick={handleClick}
