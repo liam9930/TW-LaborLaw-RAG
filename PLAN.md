@@ -676,7 +676,7 @@ tests/                     # chunk、RRF、條號解析等單元測試
 
 **完成條件**：在 LINE 與 LinkedIn Post Inspector 貼上網址，看得到預覽圖和標題（2026-12-02 確認；LinkedIn 預覽偏糊，OG 圖改成 2 倍輸出）；Lighthouse 四項都在 90 分以上；README 的評測數字是最新設定的結果；lint、typecheck、test、format:check、lint:style 都通過；使用者確認。
 
-**2026-12-02 完成**：LINE 與 LinkedIn 預覽確認、Lighthouse 四項 90 分以上、評測以線上設定重跑、README 與說明頁更新，使用者確認（PR #14–#17）。PWA 經使用者決定不做；熱門問題靜態頁仍待決定。
+**2026-12-02 完成**：LINE 與 LinkedIn 預覽確認、Lighthouse 四項 90 分以上、評測以線上設定重跑、README 與說明頁更新，使用者確認（PR #14–#17）。PWA 經使用者決定不做；熱門問題靜態頁之後決定做，見第 13 步。
 
 ### 第 13 步：熱門問題靜態頁（2026-12-02 使用者決定）
 
