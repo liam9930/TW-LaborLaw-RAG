@@ -45,3 +45,30 @@ export function groupSentences(segments: readonly AnswerSegment[]): AnswerSegmen
   }
   return merged;
 }
+
+/** 標註指向的來源（條文、問答、函釋分開）；沒通過引用檢查的回傳 null */
+function sourceOf(segment: AnswerSegment): string | null {
+  if (segment.type === 'text' || !segment.citation.verified) return null;
+  if (segment.type === 'faq') return `faq:${segment.citation.label}`;
+  if (segment.type === 'interp') return `interp:${segment.citation.label}`;
+  return segment.citation.key === null ? null : `article:${segment.citation.key}`;
+}
+
+/** 一句裡唯一的標註來源；沒有標註、有好幾個標註或沒通過檢查時為 null */
+function singleSource(group: readonly AnswerSegment[]): string | null {
+  const marks = group.filter((segment) => segment.type !== 'text');
+  return marks.length === 1 ? sourceOf(marks[0]) : null;
+}
+
+/**
+ * 每一句的標註是不是跟前一句一樣（「同上」）：
+ * 兩句都只有一個通過引用檢查的標註，而且指向同一個來源時為 true，前端把後面那個標籤縮成「同上」，
+ * 避免條列時每一點都重複一長串「勞基法第 38 條」。中間隔了沒有標註的句子就重新算。
+ */
+export function sameAsPrevious(groups: readonly (readonly AnswerSegment[])[]): boolean[] {
+  return groups.map((group, index) => {
+    if (index === 0) return false;
+    const source = singleSource(group);
+    return source !== null && source === singleSource(groups[index - 1]);
+  });
+}
