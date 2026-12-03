@@ -20,9 +20,9 @@ export interface AnswerSample {
 export interface AnswerScore {
   citationCount: number;
   verifiedCitationCount: number;
-  /** 整題拒答：回答以「依現有條文查不到」開頭 */
+  /** 整題拒答：回答以「依現有條文查不到」開頭，而且後面沒有任何一句帶著通過檢查的引用（見 isFullRefusal） */
   refused: boolean;
-  /** 部分查不到：先回答條文有寫的部分，再對沒寫到的部分說「依現有條文查不到」（system prompt 規則 3 要求的行為） */
+  /** 部分查不到：回答條文有寫的部分，對沒寫到的部分說「依現有條文查不到」（system prompt 規則 3 要求的行為） */
   partlyRefused: boolean;
   /** 回答至少引用了一條預期條號 */
   citedExpected: boolean;
@@ -44,14 +44,35 @@ function countInterpCitations(sample: AnswerSample): Pick<AnswerScore, 'interpCi
   return { interpCitationCount: citations.length, verifiedInterpCitationCount: citations.filter((citation) => citation.verified).length };
 }
 
+/** 句尾的括號標註（條號、問答、函釋代號），判斷一句有沒有內容時不算 */
+const BRACKETS_PATTERN = /（[^（）]*）/gu;
+
+/**
+ * 整題拒答：以「依現有條文查不到」開頭，而且之後沒有任何一句「有內容、帶著通過檢查的引用」。
+ * 開頭說某部分查不到、接著依條文回答其他部分的（例如「依現有條文查不到關於試用期的規定。不過，雇主……（勞基法第 11 條）」）
+ * 算部分查不到，不算整題拒答（2026-12-03 起；之前只看開頭，這類回答被算成誤拒）。
+ */
+function isFullRefusal(sample: AnswerSample): boolean {
+  const answer = sample.answer.trim();
+  if (!answer.startsWith(NOT_FOUND_PHRASE)) return false;
+  const sentences = answer.split(/(?<=[。！？\n])/u).slice(1);
+  return !sentences.some((sentence) => {
+    if (sentence.replace(BRACKETS_PATTERN, '').replace(/[\s。！？，、：；]/gu, '').length < 4) return false;
+    const articles = findCitations(sentence, new Set(sample.retrievedKeys));
+    const faqs = findFaqCitations(sentence, new Set(sample.faqLabels ?? []));
+    const interps = findInterpCitations(sentence, new Set(sample.interpLabels ?? []));
+    return [...articles, ...faqs, ...interps].some((citation) => citation.verified);
+  });
+}
+
 export function scoreAnswer(sample: AnswerSample): AnswerScore {
   const citations = findCitations(sample.answer, new Set(sample.retrievedKeys));
   const citedKeys = new Set(citations.map((citation) => citation.key));
   return {
     citationCount: citations.length,
     verifiedCitationCount: citations.filter((citation) => citation.verified).length,
-    refused: sample.answer.trim().startsWith(NOT_FOUND_PHRASE),
-    partlyRefused: !sample.answer.trim().startsWith(NOT_FOUND_PHRASE) && sample.answer.includes(NOT_FOUND_PHRASE),
+    refused: isFullRefusal(sample),
+    partlyRefused: !isFullRefusal(sample) && sample.answer.includes(NOT_FOUND_PHRASE),
     citedExpected: sample.expected.some((key) => citedKeys.has(key)),
     ...countFaqCitations(sample),
     ...countInterpCitations(sample),
