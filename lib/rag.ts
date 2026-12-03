@@ -80,7 +80,7 @@ export async function planAnswer(question: string, options: PlanOptions = {}): P
 }
 
 /** 依 articleKey（「勞動基準法:79」）取出條文。 */
-async function fetchArticlesByKey(keys: readonly string[]): Promise<RetrievedArticle[]> {
+export async function fetchArticlesByKey(keys: readonly string[]): Promise<RetrievedArticle[]> {
   const found = await Promise.all(
     keys.map(async (key) => {
       const [lawName, articleNo] = key.split(':');
