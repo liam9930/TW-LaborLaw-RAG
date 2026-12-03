@@ -3,6 +3,7 @@
  *
  *   pnpm eval retrieval
  *   EVAL_LABEL=split-clause pnpm eval retrieval   結果檔名加上這次改動的名稱，避免蓋掉前一次結果
+ *   EVAL_CANDIDATES=20 pnpm eval retrieval        向量、關鍵字各取 20 條存進 raw，供離線模擬（各設定仍只用前 candidateCount 條）
  *
  * 每題只跑一次三路檢索（條號、關鍵字、向量），不同設定用同一份結果合併後比較，不重算向量。
  * 結果寫入 eval/results/<日期>-retrieval[-<EVAL_LABEL>].json。
@@ -46,6 +47,12 @@ const CONFIGS: { name: string; settings: RetrievalSettings }[] = [
   { name: '向量 + trigram（≥0.3）+ 條號，k=20', settings: { ...VECTOR_ONLY, useExact: true, useKeyword: true, minKeywordScore: 0.3, rrfK: 20 } },
 ].map((config) => ({ ...config, settings: { ...config.settings, limit: 8 } }));
 
+/** 每題向量、關鍵字各取幾條存進 raw（預設 8）；比較設定時各設定只用前 settings.candidateCount 條，數字和取 8 條時一致。 */
+const RAW_CANDIDATES = Number(process.env.EVAL_CANDIDATES ?? 8);
+
+/** 只留前 n 條候選，模擬線上 candidateCount。 */
+const takeCandidates = (sources: RetrievalSources, count: number): RetrievalSources => ({ exact: sources.exact, vector: sources.vector.slice(0, count), keyword: sources.keyword.slice(0, count) });
+
 const keysOf = (articles: readonly { lawName: string; articleNo: string }[]) => articles.map((article) => articleKey(article.lawName, article.articleNo));
 const fixed = (value: number | null, digits = 3) => (value === null ? null : Number(value.toFixed(digits)));
 
@@ -56,7 +63,7 @@ it('檢索：Recall@5、Recall@8、Hit@5、Hit@8、MRR', async () => {
   const sources: RetrievalSources[] = [];
   for (const [index, question] of questions.entries()) {
     if (index > 0) await sleep(QUESTION_DELAY_MS);
-    sources.push(await fetchSources(question.q, { candidateCount: 8, useExact: true, useKeyword: true }));
+    sources.push(await fetchSources(question.q, { candidateCount: Math.max(RAW_CANDIDATES, 8), useExact: true, useKeyword: true }));
   }
 
   // 2. 每種設定用同一份結果合併
@@ -66,7 +73,7 @@ it('檢索：Recall@5、Recall@8、Hit@5、Hit@8、MRR', async () => {
       type: question.type,
       source: question.source,
       expected: question.expected,
-      retrieved: keysOf(combineResults(sources[index], settings)),
+      retrieved: keysOf(combineResults(takeCandidates(sources[index], settings.candidateCount), settings)),
     }));
     const groups = Object.fromEntries(GROUPS.map((group) => [group.name, summarizeRetrieval(perQuestion.filter((_, index) => group.filter(questions[index])))]));
     return { name, settings, summary: groups['全部'], groups, perQuestion };
