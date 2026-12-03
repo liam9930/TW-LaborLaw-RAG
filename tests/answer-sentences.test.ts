@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { groupSentences } from '@/lib/answer-sentences';
+import { groupSentences, sameAsPrevious } from '@/lib/answer-sentences';
 import { findCitations, segmentAnswer } from '@/lib/citations';
 
 const retrieved = new Set(['勞動基準法:32', '勞動基準法:24', '勞動基準法:38']);
@@ -36,5 +36,25 @@ describe('groupSentences', () => {
 
   it('空字串沒有句子', () => {
     expect(groupSentences([])).toEqual([]);
+  });
+});
+
+describe('sameAsPrevious', () => {
+  const flags = (answer: string) => sameAsPrevious(groupSentences(segmentAnswer(answer, findCitations(answer, retrieved))));
+
+  it('條列時跟前一句同一條的標成同上，第一次出現的不算', () => {
+    expect(flags('應給特別休假（勞基法第 38 條）：\n\n1. 半年有三日（勞基法第 38 條）。\n2. 一年有七日（勞基法第 38 條）。')).toEqual([false, true, true]);
+  });
+
+  it('條號不同、或中間隔了沒標註的句子時不算', () => {
+    expect(flags('加班要同意（勞基法第 32 條）。加班費另計（勞基法第 24 條）。說明如下。\n另外（勞基法第 24 條）。')).toEqual([false, false, false, false]);
+  });
+
+  it('一句有好幾個標註時不縮', () => {
+    expect(flags('都要看（勞基法第 32 條、第 24 條）。也要看（勞基法第 32 條、第 24 條）。')).toEqual([false, false]);
+  });
+
+  it('沒通過引用檢查的條號不縮，維持顯示無法驗證', () => {
+    expect(flags('甲（勞基法第 99 條）。乙（勞基法第 99 條）。')).toEqual([false, false]);
   });
 });

@@ -1,7 +1,7 @@
 'use client';
 
 import { articleKey } from '@/lib/article-ref';
-import { groupSentences } from '@/lib/answer-sentences';
+import { groupSentences, sameAsPrevious } from '@/lib/answer-sentences';
 import { cardId, faqCardId, interpCardId, summarizeContent } from '@/lib/cards';
 import type { RetrievedArticle, RetrievedFaq, RetrievedInterp } from '@/lib/chat-types';
 import { segmentAnswer, type AnswerSegment, type Citation } from '@/lib/citations';
@@ -21,6 +21,7 @@ interface ResolvedTag {
 /**
  * 回答本文：條號標註經過引用檢查（lib/citations.ts）。
  * 在這一輪檢索結果裡的條號做成可點的標籤（CitationTag：預覽、捲到卡片、蓋章動畫），不在的標示「無法驗證」，不可點。
+ * 跟前一句引用同一個來源的標籤縮成淡色的「同上」（lib/answer-sentences.ts 的 sameAsPrevious），一樣可預覽、可點。
  * highlightedCardId：滑鼠移到某張卡片上時，標出引用它的句子。
  * 串流中（streaming）在文字最後顯示閃爍的游標。
  */
@@ -48,6 +49,7 @@ export function AnswerText({
   highlightedCardId?: string | null;
 }) {
   const sentences = groupSentences(segmentAnswer(text, citations, faqCitations, interpCitations));
+  const repeated = sameAsPrevious(sentences);
 
   function resolve(segment: AnswerSegment): ResolvedTag | null {
     if (segment.type === 'text' || !segment.citation.verified) return null;
@@ -81,9 +83,24 @@ export function AnswerText({
       : null;
   }
 
-  function renderSegment(segment: AnswerSegment, index: number) {
+  function renderSegment(segment: AnswerSegment, index: number, ditto: boolean) {
     if (segment.type === 'text') return <span key={index}>{segment.text}</span>;
     const tag = resolve(segment);
+    if (tag && ditto) {
+      return (
+        <CitationTag
+          key={index}
+          cardId={tag.cardId}
+          className="rounded-md px-1 text-sm text-muted underline decoration-dotted underline-offset-4 hover:bg-cite hover:text-cite-fg"
+          preview={tag.preview}
+          stamp={streaming}
+          cardsReady={!streaming}
+          label={`同上：${segment.citation.text}`}
+        >
+          同上
+        </CitationTag>
+      );
+    }
     if (tag) {
       // 條文用嘴紅色、勞動部問答用天藍色、函釋用紫色，三種來源分開
       const className =
@@ -113,7 +130,7 @@ export function AnswerText({
         const lit = highlightedCardId !== null && sentence.some((segment) => resolve(segment)?.cardId === highlightedCardId);
         return (
           <span key={sentenceIndex} className={lit ? 'cite-sentence cite-sentence-lit' : 'cite-sentence'}>
-            {sentence.map(renderSegment)}
+            {sentence.map((segment, index) => renderSegment(segment, index, repeated[sentenceIndex]))}
           </span>
         );
       })}

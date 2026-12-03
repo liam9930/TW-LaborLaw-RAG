@@ -270,6 +270,7 @@ hover 只換顏色（`hover:border-primary`、`hover:text-primary-strong`、`hov
 - 預覽浮窗：`cite-popover fixed z-50 flex flex-col gap-1.5 rounded-xl border border-line bg-surface p-3 text-sm shadow-lg`，內容依序是類型（`text-xs font-bold text-muted`）、標題（`font-bold`）、函釋的字號日期（`text-xs text-muted`）、本文前 120 字（`text-foreground/85`）。預設放標籤下方，下方被輸入列擋住時改放上方，左右不超出視窗。滑鼠裝置 `role="tooltip"`，觸控裝置 `role="dialog"`。**預覽內容只來自這一輪的檢索結果**，和卡片同一個規則。
 - 沒通過的用 amber 樣式、不可點，後面加 `<span className="ml-1 text-xs">（無法驗證）</span>`，`title` 說明原因。
 - 條文標籤比其他標籤稍大一點（`rounded-md px-1.5 font-medium`），因為條文是主要依據。
+- **同上**：一句只有一個標註、而且跟前一句指向同一個來源時（判斷在 `lib/answer-sentences.ts` 的 `sameAsPrevious`），標籤字改成「同上」，樣式 `rounded-md px-1 text-sm text-muted underline decoration-dotted underline-offset-4 hover:bg-cite hover:text-cite-fg`，`aria-label` 寫「同上：勞基法第 38 條」。一樣可預覽、可點。避免條列時每一點都重複整串條號；第一次出現的、一句有好幾個標註的、沒通過引用檢查的都不縮。
 
 ### 8.6 來源卡片
 
@@ -451,3 +452,4 @@ hover 只換顏色（`hover:border-primary`、`hover:text-primary-strong`、`hov
 | 2026-12-02 | 新增 8.15 分享預覽圖：首頁、說明頁各一張 1200×630 靜態 PNG                                                                        |
 | 2026-12-02 | 分享預覽圖改成 2 倍輸出（2400×1260）：1 倍在 LinkedIn 預覽偏糊                                                                    |
 | 2026-12-02 | 新增 8.16 熱門問題頁；8.15 補上熱門問題頁的預覽圖規格（標題換成問題、清單換成引用的條號）                                         |
+| 2026-12-03 | 8.5 新增「同上」標籤：連續引用同一條時，後面的標籤縮成淡色「同上」                                                                |

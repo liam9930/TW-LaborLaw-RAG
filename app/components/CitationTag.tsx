@@ -112,6 +112,7 @@ export function CitationTag({
   preview,
   stamp,
   cardsReady,
+  label,
   children,
 }: {
   cardId: string;
@@ -121,6 +122,8 @@ export function CitationTag({
   stamp: boolean;
   /** 回答完成、下方卡片已經出現 */
   cardsReady: boolean;
+  /** 畫面上的字不是完整來源時（例如「同上」），給螢幕閱讀器的完整說法 */
+  label?: string;
   children: ReactNode;
 }) {
   const fineHover = useFineHover();
@@ -196,6 +199,7 @@ export function CitationTag({
         ref={tagRef}
         href={`#${cardId}`}
         className={`${className} inline-block${stamp ? 'cite-stamp' : ''}`}
+        aria-label={label}
         aria-describedby={open ? popoverId : undefined}
         onClick={handleClick}
         onFocus={fineHover ? openNow : undefined}
