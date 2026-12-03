@@ -2,6 +2,7 @@
 
 import { useChat } from '@ai-sdk/react';
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type FormEvent, type ReactNode } from 'react';
+import { formatAnswerForCopy } from '@/lib/answer-copy';
 import { answerOutcome, isNotFoundAnswer, type AnswerOutcome } from '@/lib/answer-state';
 import { articleKey } from '@/lib/article-ref';
 import { analyzeAnswer } from '@/lib/answer-sources';
@@ -146,11 +147,88 @@ function PendingAnswer({ articles = [], faqCount = 0, interpCount = 0 }: { artic
   );
 }
 
+/** 「已複製」顯示多久 */
+const COPIED_MS = 2000;
+
+/**
+ * 回答下方的操作列（2026-12-03）：複製回答（含依據清單，lib/answer-copy.ts）；停止的回答另外顯示「已停止」與重新回答。
+ */
+function AnswerActions({ copyText, stopped, onRetry }: { copyText: string; stopped: boolean; onRetry?: () => void }) {
+  const [copyState, setCopyState] = useState<'idle' | 'copied' | 'failed'>('idle');
+  const timer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(copyText);
+      setCopyState('copied');
+    } catch {
+      setCopyState('failed');
+    }
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => setCopyState('idle'), COPIED_MS);
+  }
+
+  return (
+    <div className="-mx-2.5 flex flex-wrap items-center gap-1">
+      {stopped && <p className="px-2.5 text-sm text-muted">已停止回答</p>}
+      {stopped && onRetry && (
+        <button type="button" onClick={onRetry} className="flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-xl px-2.5 text-sm text-primary-strong hover:bg-background">
+          <RetryIcon />
+          重新回答
+        </button>
+      )}
+      <button type="button" onClick={() => void copy()} className="flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-xl px-2.5 text-sm text-primary-strong hover:bg-background">
+        {copyState === 'copied' ? <CheckIcon /> : <CopyIcon />}
+        <span aria-live="polite">{copyState === 'copied' ? '已複製' : copyState === 'failed' ? '無法複製' : '複製回答'}</span>
+      </button>
+    </div>
+  );
+}
+
+const iconProps = { width: 20, height: 20, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true } as const;
+
+function CopyIcon() {
+  return (
+    <svg {...iconProps}>
+      <rect x="9" y="9" width="12" height="12" rx="2" />
+      <path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1" />
+    </svg>
+  );
+}
+
+function CheckIcon() {
+  return (
+    <svg {...iconProps}>
+      <path d="M5 12.5l4.5 4.5L19 7.5" />
+    </svg>
+  );
+}
+
+function RetryIcon() {
+  return (
+    <svg {...iconProps}>
+      <path d="M3 12a9 9 0 0 1 15.5-6.2L21 8" />
+      <path d="M21 3v5h-5" />
+      <path d="M21 12a9 9 0 0 1-15.5 6.2L3 16" />
+      <path d="M3 21v-5h5" />
+    </svg>
+  );
+}
+
+function StopIcon() {
+  return (
+    <svg {...iconProps}>
+      <rect x="6" y="6" width="12" height="12" rx="1.5" />
+    </svg>
+  );
+}
+
 /**
  * 一則回答：本文（條號標籤經過引用檢查）+ 引用卡片。
  * 串流期間只顯示本文；完成後卡片區捲進畫面時，卡片依序落下（PLAN.md §8 第 11 步）。整題查不到時用虛線框。
  */
-function AssistantMessage({ message, streaming }: { message: ChatUIMessage; streaming: boolean }) {
+function AssistantMessage({ message, question, streaming, stopped, onRetry }: { message: ChatUIMessage; question: string; streaming: boolean; stopped: boolean; onRetry?: () => void }) {
   const { text, articles, faqs, interps, officialLinks, showNextSteps, faqCitations, citedFaqs, interpCitations, citedInterps, citations, cited, others, verifiedCount } = analyzeMessage(message);
   const [sourcesRef, revealed] = useRevealOnce();
   /** 滑鼠所在的卡片，回答本文標出引用它的句子 */
@@ -172,6 +250,9 @@ function AssistantMessage({ message, streaming }: { message: ChatUIMessage; stre
       highlightedCardId={highlightedCardId}
     />
   );
+  const actions = !streaming && text.trim() !== '' && (
+    <AnswerActions copyText={formatAnswerForCopy({ question, text, articles: cited, faqs: citedFaqs, interps: citedInterps })} stopped={stopped} onRetry={onRetry} />
+  );
   const otherCards = others.length > 0 && (
     <details className="text-sm">
       <summary className="cursor-pointer text-muted">其他檢索到、但回答沒有引用的條文（{others.length} 條）</summary>
@@ -184,10 +265,11 @@ function AssistantMessage({ message, streaming }: { message: ChatUIMessage; stre
     return <PendingAnswer articles={articles} faqCount={faqs.length} interpCount={interps.length} />;
   }
 
-  if (!streaming && isNotFoundAnswer(text, verifiedCount)) {
+  if (!streaming && !stopped && isNotFoundAnswer(text, verifiedCount)) {
     return (
       <li className="flex flex-col gap-3 rounded-2xl border border-dashed border-line bg-surface px-5 py-4">
         {answer}
+        {actions}
         {otherCards}
       </li>
     );
@@ -200,6 +282,7 @@ function AssistantMessage({ message, streaming }: { message: ChatUIMessage; stre
       <AnswerAvatar />
       <div className="flex min-w-0 flex-1 flex-col gap-4 rounded-2xl rounded-tl-sm border border-line bg-surface px-4 py-4 sm:px-5">
         {answer}
+        {actions}
         {!streaming && (
           <div ref={sourcesRef} id={sourcesId(message.id)} className="flex scroll-mt-6 flex-col gap-4">
             {cited.length > 0 && (
@@ -350,7 +433,9 @@ export function Chat({ popularQuestions }: { popularQuestions: readonly string[]
     }
   }
 
-  const { messages, sendMessage, status, error } = useChat<ChatUIMessage>({
+  /** 使用者按了停止的回答（顯示「已停止回答」與重新回答） */
+  const [stoppedIds, setStoppedIds] = useState<ReadonlySet<string>>(new Set());
+  const { messages, sendMessage, regenerate, stop, status, error, clearError } = useChat<ChatUIMessage>({
     onFinish: ({ message, isError, isAbort }) => {
       if (isError || isAbort || message.role !== 'assistant') {
         comeBack('plain', null);
@@ -383,12 +468,30 @@ export function Chat({ popularQuestions }: { popularQuestions: readonly string[]
     updateInput('');
   }
 
+  /** 停止產生回答：已經出來的文字保留，標成「已停止」 */
+  function stopAnswer() {
+    const last = messages.at(-1);
+    if (last?.role === 'assistant') setStoppedIds((ids) => new Set(ids).add(last.id));
+    void stop();
+  }
+
+  /** 重新回答最後一題（停止或出錯後）：回答訊息會被換掉，小鵲一樣出發去找條文 */
+  function retry() {
+    if (busy) return;
+    clearError();
+    startAsking(() => void regenerate());
+  }
+
   /**
    * 送出問題：小鵲出發去找條文。第一題時首頁小鵲先飛到輸入框（分鏡 2），落地後再出發；
    * 回答比飛行還快完成時，飛回來的動作會等出發後才執行（pendingReturn）。
    */
   function ask(question: string) {
     if (busy) return;
+    startAsking(() => void sendMessage({ text: question }));
+  }
+
+  function startAsking(send: () => void) {
     clearTimers();
     setToast(null);
     pendingReturn.current = null;
@@ -405,7 +508,7 @@ export function Chat({ popularQuestions }: { popularQuestions: readonly string[]
       });
     if (summoned) setHeroFlying(true);
     else depart();
-    void sendMessage({ text: question });
+    send();
   }
 
   /** 把選到的問題放進輸入框，讓使用者修改後再送出 */
@@ -440,14 +543,41 @@ export function Chat({ popularQuestions }: { popularQuestions: readonly string[]
             );
           }
           // AI SDK 在「已送出」時就會先建立空的回答訊息，所以送出與串流期間的最後一則回答都算進行中
-          return <AssistantMessage key={message.id} message={message} streaming={busy && index === messages.length - 1} />;
+          const previous = messages[index - 1];
+          const last = index === messages.length - 1;
+          return (
+            <AssistantMessage
+              key={message.id}
+              message={message}
+              question={previous?.role === 'user' ? messageText(previous) : ''}
+              streaming={busy && last}
+              stopped={stoppedIds.has(message.id)}
+              onRetry={last ? retry : undefined}
+            />
+          );
         })}
         {/* 回答訊息還沒建立時才另外顯示等待畫面，避免和空的回答訊息重複 */}
         {status === 'submitted' && messages.at(-1)?.role !== 'assistant' && <PendingAnswer />}
       </ol>
 
       {/* 被 Vercel Firewall 的每 IP 請求上限擋下時也會走到這裡（HTTP 429） */}
-      {error && <p className="text-sm text-red-600 dark:text-red-400">系統暫時無法回答，可能是短時間內提問太多次，請稍後再試。</p>}
+      {error && (
+        <div className="flex flex-wrap items-center gap-2">
+          <p className="text-sm text-red-600 dark:text-red-400">系統暫時無法回答，可能是短時間內提問太多次，請稍後再試。</p>
+          <button type="button" onClick={retry} disabled={busy} className="min-h-11 rounded-xl border border-line px-3 text-sm text-primary-strong disabled:opacity-40">
+            重試
+          </button>
+        </div>
+      )}
+      {/* 還沒收到回答就按了停止：沒有回答訊息，讓使用者可以重新回答 */}
+      {!error && !busy && messages.at(-1)?.role === 'user' && (
+        <div className="flex flex-wrap items-center gap-2">
+          <p className="text-sm text-muted">已停止回答</p>
+          <button type="button" onClick={retry} className="min-h-11 rounded-xl border border-line px-3 text-sm text-primary-strong">
+            重新回答
+          </button>
+        </div>
+      )}
 
       <form onSubmit={handleSubmit} className="sticky bottom-0 flex flex-col gap-2 bg-background py-4">
         {pending.length > 0 && (
@@ -524,9 +654,16 @@ export function Chat({ popularQuestions }: { popularQuestions: readonly string[]
             placeholder={busy ? '小鵲正在找條文…' : '問小鵲：特休有幾天？'}
             className="min-w-0 flex-1 bg-transparent px-3 py-2 outline-none placeholder:text-muted/70"
           />
-          <button type="submit" disabled={busy || input.trim() === ''} className="min-h-11 shrink-0 rounded-xl bg-primary px-5 font-bold text-on-primary disabled:opacity-40">
-            送出
-          </button>
+          {busy ? (
+            <button type="button" onClick={stopAnswer} className="flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl border border-line px-3 text-sm text-primary-strong">
+              <StopIcon />
+              停止
+            </button>
+          ) : (
+            <button type="submit" disabled={input.trim() === ''} className="min-h-11 shrink-0 rounded-xl bg-primary px-5 font-bold text-on-primary disabled:opacity-40">
+              送出
+            </button>
+          )}
         </div>
         {messages.length === 0 && (
           <p className="text-xs leading-5 text-muted">
