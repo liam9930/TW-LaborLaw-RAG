@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { scoreAnswer, scoreFormat, summarizeAnswers, summarizeFormat, type AnswerSample } from '@/lib/answer-metrics';
+import { NOT_FOUND_REPLY } from '@/lib/prompt';
 
 const answered: AnswerSample = {
   question: '特休有幾天',
@@ -30,6 +31,29 @@ describe('scoreAnswer', () => {
   it('區分整題拒答與部分查不到', () => {
     expect(scoreAnswer(refused)).toMatchObject({ refused: true, partlyRefused: false });
     expect(scoreAnswer(partial)).toMatchObject({ refused: false, partlyRefused: true });
+  });
+
+  it('開頭說查不到、接著依條文回答其他部分的，算部分查不到', () => {
+    const leadingNotFound: AnswerSample = {
+      question: '試用期可以直接辭退嗎',
+      expected: ['勞動基準法:11'],
+      retrievedKeys: ['勞動基準法:11'],
+      answer: '依現有條文查不到關於「試用期」的規定。\n\n不過，雇主非有法定情事之一，不得預告終止契約（勞基法第 11 條）。',
+    };
+    expect(scoreAnswer(leadingNotFound)).toMatchObject({ refused: false, partlyRefused: true });
+  });
+
+  it('查不到後面只有括號標註、沒通過檢查的引用或固定的查不到回覆，仍算整題拒答', () => {
+    const base = { question: '特休未休工資算勞退嗎', expected: ['勞動基準法:38'], retrievedKeys: ['勞動基準法:38'] };
+    expect(scoreAnswer({ ...base, answer: '依現有條文查不到。（勞基法第 38 條）' })).toMatchObject({ refused: true });
+    expect(scoreAnswer({ ...base, answer: '依現有條文查不到。勞退要提繳（勞退條例第 14 條）。' })).toMatchObject({ refused: true });
+    expect(scoreAnswer({ ...base, answer: NOT_FOUND_REPLY })).toMatchObject({ refused: true, partlyRefused: false });
+  });
+
+  it('後面引用勞動部問答或函釋也算有回答', () => {
+    const base = { question: '喪假', expected: ['勞工請假規則:3'], retrievedKeys: [], faqLabels: ['A'], interpLabels: ['A'] };
+    expect(scoreAnswer({ ...base, answer: '依現有條文查不到。勞動部說明喪假得分次申請（勞動部問答 A）。' })).toMatchObject({ refused: false });
+    expect(scoreAnswer({ ...base, answer: '依現有條文查不到。勞動部函釋認為喪假得分次給假（勞動部函釋 A）。' })).toMatchObject({ refused: false });
   });
 });
 
