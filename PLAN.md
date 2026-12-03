@@ -676,7 +676,7 @@ tests/                     # chunk、RRF、條號解析等單元測試
 
 **完成條件**：在 LINE 與 LinkedIn Post Inspector 貼上網址，看得到預覽圖和標題（2026-12-02 確認；LinkedIn 預覽偏糊，OG 圖改成 2 倍輸出）；Lighthouse 四項都在 90 分以上；README 的評測數字是最新設定的結果；lint、typecheck、test、format:check、lint:style 都通過；使用者確認。
 
-**2026-12-02 完成**：LINE 與 LinkedIn 預覽確認、Lighthouse 四項 90 分以上、評測以線上設定重跑、README 與說明頁更新，使用者確認（PR #14–#17）。PWA 經使用者決定不做；熱門問題靜態頁仍待決定。
+**2026-12-02 完成**：LINE 與 LinkedIn 預覽確認、Lighthouse 四項 90 分以上、評測以線上設定重跑、README 與說明頁更新，使用者確認（PR #14–#17）。PWA 經使用者決定不做；熱門問題靜態頁之後決定做，見第 13 步。
 
 ### 第 13 步：熱門問題靜態頁（2026-12-02 使用者決定）
 
@@ -698,6 +698,8 @@ tests/                     # chunk、RRF、條號解析等單元測試
 - [x] docs/DESIGN_SYSTEM.md 補上熱門問題頁與預覽圖的規格
 
 **完成條件**：6 題都在 build 時產生靜態頁，未知代稱顯示找不到頁面（帶 `noindex`；開了 cacheComponents，未知代稱第一次請求時頁面外框已先送出，狀態碼是 200，之後同一網址回 404，Next 文件寫明的行為）；頁面的條號標籤與卡片跟首頁點同一題時一致；sitemap 列出 6 頁；分享單題網址時預覽圖是那一題；lint、typecheck、test、format:check、lint:style 都通過；使用者確認。
+
+**2026-12-02 完成**：6 頁上線並列進 sitemap，分享預覽圖為各題自己的圖，使用者確認（PR #18）。
 
 ## 9. 決定與待決定事項
 
