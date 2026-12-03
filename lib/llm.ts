@@ -23,6 +23,23 @@ const THINKING_LEVEL: Record<ChatModelId, NonNullable<GoogleLanguageModelOptions
   'gemini-3.8-flash': 'low',
 };
 
+/**
+ * 回答內容正確性的評審（只在評測使用，PLAN.md §6.1）：2026-12-03 使用者決定用 3.8 Flash、思考檔位調到 high。
+ * 和回答同一個模型，評自己可能偏寬，所以要人工抽查評分是否合理。
+ */
+export const JUDGE_MODEL: ChatModelId = 'gemini-3.8-flash';
+
+export function judgeModelSettings() {
+  return {
+    model: google(JUDGE_MODEL),
+    maxOutputTokens: 4096,
+    temperature: 0,
+    providerOptions: {
+      google: { thinkingConfig: { thinkingLevel: 'high', includeThoughts: false } } satisfies GoogleLanguageModelOptions,
+    },
+  };
+}
+
 /** streamText / generateText 共用的模型設定，金鑰從 GOOGLE_GENERATIVE_AI_API_KEY 讀取。 */
 export function chatModelSettings(modelId: ChatModelId = CHAT_MODEL) {
   return {
