@@ -1,7 +1,7 @@
 'use client';
 
 import { useChat } from '@ai-sdk/react';
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type FormEvent, type ReactNode } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type FormEvent, type ReactNode } from 'react';
 import { formatAnswerForCopy } from '@/lib/answer-copy';
 import { answerOutcome, isNotFoundAnswer, type AnswerOutcome } from '@/lib/answer-state';
 import { articleKey } from '@/lib/article-ref';
@@ -42,6 +42,9 @@ function analyzeMessage(message: ChatUIMessage) {
 
 /** 一則回答的卡片區 id，小鵲的提示「送來 N 張條文卡」點了會捲到這裡 */
 const sourcesId = (messageId: string) => `sources-${messageId}`;
+
+/** 動畫用的時間點（和 document.timeline 同一個時間軸）；只在事件處理裡呼叫 */
+const now = () => performance.now();
 
 const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -108,6 +111,9 @@ const articleLabel = (article: RetrievedArticle) => {
   return `${law ? citationName(law) : article.lawName} 第 ${article.articleNo} 條`;
 };
 
+/** 回答泡泡在送出後多久開始進場（和 globals.css 的 .answer-enter 一致），讓使用者的問題先出現 */
+const ANSWER_ENTER_DELAY_MS = 120;
+
 /** 整理回答時最多列出幾條找到的條文，其餘用「等 N 條」 */
 const PENDING_ARTICLE_CHIPS = 4;
 
@@ -116,11 +122,28 @@ const PENDING_ARTICLE_CHIPS = 4;
  * - 找條文：送出後、還沒收到檢索結果
  * - 整理回答：已收到檢索結果（條號標籤只來自檢索結果，不是 LLM 產生的），等 LLM 開始出字
  */
-function PendingAnswer({ articles = [], faqCount = 0, interpCount = 0 }: { articles?: readonly RetrievedArticle[]; faqCount?: number; interpCount?: number }) {
+function PendingAnswer({
+  articles = [],
+  faqCount = 0,
+  interpCount = 0,
+  enterAt,
+}: {
+  articles?: readonly RetrievedArticle[];
+  faqCount?: number;
+  interpCount?: number;
+  /** 送出問題的時間點（performance.now()）；有給才播進場動畫 */
+  enterAt?: number;
+}) {
   const found = articles.length > 0;
   const extras = [faqCount > 0 && `勞動部問答 ${faqCount} 則`, interpCount > 0 && `函釋 ${interpCount} 則`].filter(Boolean).join('、');
+  const ref = useRef<HTMLLIElement>(null);
+  // 等待畫面會從獨立的一則換成回答訊息裡的一則（重新掛載），依送出後經過的時間設定 delay，讓進場動畫接續播、不重播
+  useLayoutEffect(() => {
+    if (enterAt === undefined || ref.current === null) return;
+    ref.current.style.animationDelay = `${ANSWER_ENTER_DELAY_MS - (performance.now() - enterAt)}ms`;
+  }, [enterAt]);
   return (
-    <li className="flex items-start gap-2 sm:gap-3">
+    <li ref={ref} className={enterAt === undefined ? 'flex items-start gap-2 sm:gap-3' : 'answer-enter flex items-start gap-2 sm:gap-3'}>
       <AnswerAvatar />
       <div className="flex min-w-0 flex-1 flex-col gap-4 rounded-2xl rounded-tl-sm border border-line bg-surface px-4 py-4 sm:px-5">
         <p className="flex items-center gap-2 text-sm font-bold text-primary-strong">
@@ -228,7 +251,21 @@ function StopIcon() {
  * 一則回答：本文（條號標籤經過引用檢查）+ 引用卡片。
  * 串流期間只顯示本文；完成後卡片區捲進畫面時，卡片依序落下（PLAN.md §8 第 11 步）。整題查不到時用虛線框。
  */
-function AssistantMessage({ message, question, streaming, stopped, onRetry }: { message: ChatUIMessage; question: string; streaming: boolean; stopped: boolean; onRetry?: () => void }) {
+function AssistantMessage({
+  message,
+  question,
+  streaming,
+  stopped,
+  onRetry,
+  enterAt,
+}: {
+  message: ChatUIMessage;
+  question: string;
+  streaming: boolean;
+  stopped: boolean;
+  onRetry?: () => void;
+  enterAt?: number;
+}) {
   const { text, articles, faqs, interps, officialLinks, showNextSteps, faqCitations, citedFaqs, interpCitations, citedInterps, citations, cited, others, verifiedCount } = analyzeMessage(message);
   const [sourcesRef, revealed] = useRevealOnce();
   /** 滑鼠所在的卡片，回答本文標出引用它的句子 */
@@ -262,7 +299,7 @@ function AssistantMessage({ message, question, streaming, stopped, onRetry }: { 
 
   // 串流剛開始：已收到檢索結果、文字還沒出來
   if (streaming && text.trim() === '') {
-    return <PendingAnswer articles={articles} faqCount={faqs.length} interpCount={interps.length} />;
+    return <PendingAnswer articles={articles} faqCount={faqs.length} interpCount={interps.length} enterAt={enterAt} />;
   }
 
   if (!streaming && !stopped && isNotFoundAnswer(text, verifiedCount)) {
@@ -435,6 +472,8 @@ export function Chat({ popularQuestions }: { popularQuestions: readonly string[]
 
   /** 使用者按了停止的回答（顯示「已停止回答」與重新回答） */
   const [stoppedIds, setStoppedIds] = useState<ReadonlySet<string>>(new Set());
+  /** 最近一次送出問題的時間點，給回答泡泡的進場動畫接續播放用 */
+  const [enterAt, setEnterAt] = useState<number | undefined>(undefined);
   const { messages, sendMessage, regenerate, stop, status, error, clearError } = useChat<ChatUIMessage>({
     onFinish: ({ message, isError, isAbort }) => {
       if (isError || isAbort || message.role !== 'assistant') {
@@ -492,6 +531,7 @@ export function Chat({ popularQuestions }: { popularQuestions: readonly string[]
   }
 
   function startAsking(send: () => void) {
+    setEnterAt(now());
     clearTimers();
     setToast(null);
     pendingReturn.current = null;
@@ -537,7 +577,7 @@ export function Chat({ popularQuestions }: { popularQuestions: readonly string[]
         {messages.map((message, index) => {
           if (message.role === 'user') {
             return (
-              <li key={message.id} className="max-w-[85%] self-end rounded-2xl rounded-br-sm bg-primary-strong px-4 py-2.5 whitespace-pre-wrap text-on-primary">
+              <li key={message.id} className="message-enter-user max-w-[85%] self-end rounded-2xl rounded-br-sm bg-primary-strong px-4 py-2.5 whitespace-pre-wrap text-on-primary">
                 {messageText(message)}
               </li>
             );
@@ -553,11 +593,12 @@ export function Chat({ popularQuestions }: { popularQuestions: readonly string[]
               streaming={busy && last}
               stopped={stoppedIds.has(message.id)}
               onRetry={last ? retry : undefined}
+              enterAt={last ? enterAt : undefined}
             />
           );
         })}
         {/* 回答訊息還沒建立時才另外顯示等待畫面，避免和空的回答訊息重複 */}
-        {status === 'submitted' && messages.at(-1)?.role !== 'assistant' && <PendingAnswer />}
+        {status === 'submitted' && messages.at(-1)?.role !== 'assistant' && <PendingAnswer enterAt={enterAt} />}
       </ol>
 
       {/* 被 Vercel Firewall 的每 IP 請求上限擋下時也會走到這裡（HTTP 429） */}

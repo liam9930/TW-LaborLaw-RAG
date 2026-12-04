@@ -191,20 +191,23 @@ z-index：`z-10` 小鵲與提示（輸入框上方）、`z-20` 對話框、`z-50
 
 所有動畫 class 都在 `app/globals.css`，且都列在最後的 `@media (prefers-reduced-motion: reduce)` 裡關掉。**新增動畫時一定要加進那個清單**（`animation` 設 `none`、`transition` 設 `none`、純裝飾的元素 `display: none`），關掉時要有合理的靜態畫面（例如卡片直接出現、首屏直接收起）。用 JS 播的動畫（Web Animations API、捲動）要自己檢查 `prefers-reduced-motion`，改成瞬間跳轉。
 
-| 類型                              | 長度／曲線                                                  | class                                                                  |
-| --------------------------------- | ----------------------------------------------------------- | ---------------------------------------------------------------------- |
-| 微互動（提示出現、chip 依序出現） | 0.3s ease-out                                               | `.sources-toast`、`.pending-chip`（每個延遲 0.08s）                    |
-| 卡片落下                          | 0.45s ease-out，每張延遲 0.12s                              | `.deliver-card`（`--deliver-index`）、未進畫面時 `.deliver-wait`       |
-| 小鵲飛走                          | 0.5s `cubic-bezier(0.5,0,0.75,0)`                           | `.perch-depart`（= `PERCH_DEPART_MS`）                                 |
-| 小鵲飛回                          | 0.6s `cubic-bezier(0.2,0.8,0.3,1)`                          | `.perch-return`（= `PERCH_RETURN_MS`）；起點往右偏手機 20px、桌機 72px |
-| 讀取中                            | 1.2–1.4s 循環                                               | `.skeleton`、`.status-pulse`、`.answer-caret`                          |
-| 小鵲待機                          | 3.6–11s 循環                                                | `.magpie-breath`、`-eye`、`-head`、`-tail`、`-folded`、`-stretch`      |
-| 預覽浮窗淡入                      | 0.15s ease-out                                              | `.cite-popover`                                                        |
-| 句子標示                          | 0.2s ease-out（`transition`）                               | `.cite-sentence` → `.cite-sentence-lit`                                |
-| 條號蓋章（串流中標籤剛出現）      | 0.32s `cubic-bezier(0.2,0.9,0.3,1.2)`（略微回彈）           | `.cite-stamp`                                                          |
-| 卡片閃外框（點標籤跳到卡片後）    | 1.2s ease-out（Web Animations API，寫在 `CitationTag.tsx`） | 顏色取自卡片的 `--flash` 變數                                          |
-| 首屏收成標語                      | 0.5s ease（`grid-template-rows`）＋ 0.35s 淡出              | `.hero-fold`、`.hero-tagline`、`.home-main`                            |
-| 首屏羽毛飄落                      | 1.1s ease-in-out（= `FEATHER_MS`）                          | `.hero-feather`                                                        |
+| 類型                              | 長度／曲線                                                    | class                                                                  |
+| --------------------------------- | ------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| 微互動（提示出現、chip 依序出現） | 0.3s ease-out                                                 | `.sources-toast`、`.pending-chip`（每個延遲 0.08s）                    |
+| 問題泡泡進場（右下滑入）          | 0.25s ease-out                                                | `.message-enter-user`                                                  |
+| 回答泡泡進場（往上淡入）          | 0.3s ease-out，送出後 0.12s 開始（= `ANSWER_ENTER_DELAY_MS`） | `.answer-enter`（只在等待畫面；delay 由 `Chat.tsx` 依送出時間點設定）  |
+| 回答文字淡入（骨架線換成文字）    | 0.25s ease-out，只淡入不位移                                  | `.answer-reveal`（只在串流中加）                                       |
+| 卡片落下                          | 0.45s ease-out，每張延遲 0.12s                                | `.deliver-card`（`--deliver-index`）、未進畫面時 `.deliver-wait`       |
+| 小鵲飛走                          | 0.5s `cubic-bezier(0.5,0,0.75,0)`                             | `.perch-depart`（= `PERCH_DEPART_MS`）                                 |
+| 小鵲飛回                          | 0.6s `cubic-bezier(0.2,0.8,0.3,1)`                            | `.perch-return`（= `PERCH_RETURN_MS`）；起點往右偏手機 20px、桌機 72px |
+| 讀取中                            | 1.2–1.4s 循環                                                 | `.skeleton`、`.status-pulse`、`.answer-caret`                          |
+| 小鵲待機                          | 3.6–11s 循環                                                  | `.magpie-breath`、`-eye`、`-head`、`-tail`、`-folded`、`-stretch`      |
+| 預覽浮窗淡入                      | 0.15s ease-out                                                | `.cite-popover`                                                        |
+| 句子標示                          | 0.2s ease-out（`transition`）                                 | `.cite-sentence` → `.cite-sentence-lit`                                |
+| 條號蓋章（串流中標籤剛出現）      | 0.32s `cubic-bezier(0.2,0.9,0.3,1.2)`（略微回彈）             | `.cite-stamp`                                                          |
+| 卡片閃外框（點標籤跳到卡片後）    | 1.2s ease-out（Web Animations API，寫在 `CitationTag.tsx`）   | 顏色取自卡片的 `--flash` 變數                                          |
+| 首屏收成標語                      | 0.5s ease（`grid-template-rows`）＋ 0.35s 淡出                | `.hero-fold`、`.hero-tagline`、`.home-main`                            |
+| 首屏羽毛飄落                      | 1.1s ease-in-out（= `FEATHER_MS`）                            | `.hero-feather`                                                        |
 
 hover 只換顏色（`hover:border-primary`、`hover:text-primary-strong`、`hover:bg-background`），不做位移或縮放；唯一例外是首頁小鵲 hover 會跳一下。
 
@@ -247,6 +250,8 @@ hover 只換顏色（`hover:border-primary`、`hover:text-primary-strong`、`hov
 | 頭像     | `mt-1 shrink-0 rounded-full bg-surface p-1 ring-1 ring-line` 包 `MagpieMark detailed={false}`，`size-6 sm:size-7`                                             |
 
 訊息列表 `flex flex-col gap-6`，`aria-live="polite"`。
+
+進場動畫（2026-12-03）：使用者泡泡加 `.message-enter-user`。回答泡泡只在等待畫面（`PendingAnswer`）加 `.answer-enter`；等待畫面送出後會從「獨立的一則」換成「回答訊息裡的一則」而重新掛載，所以送出時記下時間點（`enterAt`），掛載時把 `animation-delay` 設成「0.12s − 已經過的時間」，動畫接續播、不會重播閃一下。出字後回答文字（`AnswerText` 的 `<p>`）只在串流中加 `.answer-reveal`，回答完成後換成「查不到」虛線框時不再淡入一次。淡入只用 `opacity`，不用 `transform`，以免影響條號預覽浮窗的定位。
 
 ### 8.3.1 回答操作列與停止按鈕（2026-12-03）
 
@@ -476,6 +481,7 @@ hover 只換顏色（`hover:border-primary`、`hover:text-primary-strong`、`hov
 | 2026-12-03 | 8.5 新增「同上」標籤：連續引用同一條時，後面的標籤縮成淡色「同上」                                                                                                                                                                                                                                                                                                            |
 | 2026-12-03 | 新增 8.3.1 回答操作列（複製回答、已停止回答、重新回答）與停止按鈕；錯誤訊息旁加「重試」                                                                                                                                                                                                                                                                                       |
 | 2026-12-03 | 修正條號標籤的 class 黏在一起（`inline-blockcite-stamp`）：蓋章動畫之前沒有播，標籤也會在行尾斷成兩行；現在動畫會播，標籤不再斷行                                                                                                                                                                                                                                             |
+| 2026-12-03 | 新增訊息進場動畫：問題泡泡右下滑入（`.message-enter-user`）、回答泡泡往上淡入（`.answer-enter`）、第一段文字淡入（`.answer-reveal`）；見第 7 節與 8.3                                                                                                                                                                                                                         |
 | 2026-12-04 | 3D 小鵲照真鳥的行為加上動作：兩腳一起跳（先蹲、落地壓扁、尾巴彈簧）、一跳轉身、頭一頓一頓地轉與歪頭、待機小動作、起飛前先蹲；腳改成兩節 IK（腳踝往後彎、跳時收腳與捲腳趾、落地前伸腳張腳趾、換腳站、飛行時收腳）；造型加上五根長尾羽、黑頭罩、疊羽翅膀、樹枝陰影；動作加上尾羽散開、頭的跟隨、空中俯仰、理毛、受驚；待機時畫布只包住小鵲；修正面向左飛行時機頭上下相反（9.3） |
 | 2026-12-04 | 3D 小鵲翅膀照實際比例加大（約是頭加身體的 0.74 倍）、順著背部收到尾巴根部上方；畫布範圍跟著加大（9.3）                                                                                                                                                                                                                                                                        |
 | 2026-12-04 | 3D 小鵲翅膀改成手臂加 9 根飛羽，張開時像扇子散開（參考台灣藍鵲飛行照片）（9.3）                                                                                                                                                                                                                                                                                               |
