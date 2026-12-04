@@ -170,6 +170,20 @@ function PendingAnswer({
   );
 }
 
+/** 還沒出字就停止的回答：一行說明，最後一則旁邊加「重新回答」（DESIGN_SYSTEM 8.3.1） */
+function StoppedNotice({ onRetry }: { onRetry?: () => void }) {
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <p className="text-sm text-muted">已停止回答</p>
+      {onRetry && (
+        <button type="button" onClick={onRetry} className="min-h-11 rounded-xl border border-line px-3 text-sm text-primary-strong">
+          重新回答
+        </button>
+      )}
+    </div>
+  );
+}
+
 /** 「已複製」顯示多久 */
 const COPIED_MS = 2000;
 
@@ -300,6 +314,15 @@ function AssistantMessage({
   // 串流剛開始：已收到檢索結果、文字還沒出來
   if (streaming && text.trim() === '') {
     return <PendingAnswer articles={articles} faqCount={faqs.length} interpCount={interps.length} enterAt={enterAt} />;
+  }
+
+  // 還沒出字就結束：AI SDK 已建立空的回答訊息，不留空白泡泡。按了停止的改成一行說明；出錯的不顯示（下方有錯誤訊息與重試）
+  if (!streaming && text.trim() === '') {
+    return stopped ? (
+      <li>
+        <StoppedNotice onRetry={onRetry} />
+      </li>
+    ) : null;
   }
 
   if (!streaming && !stopped && isNotFoundAnswer(text, verifiedCount)) {
@@ -611,14 +634,7 @@ export function Chat({ popularQuestions }: { popularQuestions: readonly string[]
         </div>
       )}
       {/* 還沒收到回答就按了停止：沒有回答訊息，讓使用者可以重新回答 */}
-      {!error && !busy && messages.at(-1)?.role === 'user' && (
-        <div className="flex flex-wrap items-center gap-2">
-          <p className="text-sm text-muted">已停止回答</p>
-          <button type="button" onClick={retry} className="min-h-11 rounded-xl border border-line px-3 text-sm text-primary-strong">
-            重新回答
-          </button>
-        </div>
-      )}
+      {!error && !busy && messages.at(-1)?.role === 'user' && <StoppedNotice onRetry={retry} />}
 
       <form onSubmit={handleSubmit} className="sticky bottom-0 flex flex-col gap-2 bg-background py-4">
         {pending.length > 0 && (
