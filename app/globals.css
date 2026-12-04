@@ -401,6 +401,44 @@ body {
   }
 }
 
+/*
+ * 新訊息進場：使用者的問題從右下滑入；小鵲的回答泡泡稍晚一點往上淡入。
+ * 回答泡泡會從「獨立的等待畫面」換成「回答訊息裡的等待畫面」（重新掛載），
+ * 所以 animation-delay 由 Chat.tsx 依送出時間點設定，接續播放、不重播。
+ */
+.message-enter-user {
+  animation: message-enter-user 0.25s ease-out;
+}
+
+.answer-enter {
+  animation: answer-enter 0.3s ease-out 0.12s backwards;
+}
+
+/* 第一段文字出來時淡入（骨架線換成文字） */
+.answer-reveal {
+  animation: answer-reveal 0.25s ease-out;
+}
+
+@keyframes message-enter-user {
+  from {
+    opacity: 0;
+    transform: translate(8px, 8px);
+  }
+}
+
+@keyframes answer-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@keyframes answer-reveal {
+  from {
+    opacity: 0;
+  }
+}
+
 /* 等待回答：骨架線條閃動、狀態圓點、找到的條號依序出現、出字時的游標 */
 .skeleton {
   background: linear-gradient(90deg, var(--line) 0%, var(--background) 50%, var(--line) 100%);
@@ -638,6 +676,9 @@ body {
   .perch-return,
   .perch-feather,
   .sources-toast,
+  .message-enter-user,
+  .answer-enter,
+  .answer-reveal,
   .skeleton,
   .status-pulse,
   .pending-chip,
