@@ -4,6 +4,8 @@
  *   pnpm eval judge
  *   EVAL_LABEL=<名稱> pnpm eval judge   結果檔名加上這次改動的名稱
  *   EVAL_JUDGE_ANSWERS=eval/results/<結果檔>.json pnpm eval judge   沿用結果檔裡的回答，只重新評審（改評審時用，每題只呼叫一次評審模型）
+ *   EVAL_THINKING=medium EVAL_MAX_OUTPUT_TOKENS=4096 pnpm eval judge   回答用指定的思考檔位（minimal、low、medium、high）與輸出上限；
+ *     思考 token 也算在輸出上限內，調高檔位時要一起調高上限，否則回答會被截斷（沒設定用線上的預設值）
  *
  * 每題各呼叫一次回答模型（CHAT_MODEL）與評審模型（JUDGE_MODEL），會花額度，執行前先跟使用者確認。
  * 評審會拿到回答引用、通過引用檢查的現行條文（2026-12-03 起，避免用修法前的條文判錯）。
@@ -18,7 +20,7 @@ import type { RetrievedArticle } from '@/lib/chat-types';
 import { findCitations } from '@/lib/citations';
 import { buildJudgePrompt, buildJudgeSystemPrompt, parseJudgment, summarizeJudgments, type JudgeArticle, type Judgment } from '@/lib/judge';
 import { citationName, findLaw } from '@/lib/laws';
-import { CHAT_MODEL, chatModelSettings, JUDGE_MODEL, judgeModelSettings } from '@/lib/llm';
+import { CHAT_MODEL, chatModelSettings, JUDGE_MODEL, judgeModelSettings, parseMaxOutputTokens, parseThinkingLevel } from '@/lib/llm';
 import { isHeldOut } from '@/lib/mol-faq';
 import { fetchArticlesByKey, planAnswer } from '@/lib/rag';
 import { createPageLoader, loadFaqEntries } from '../scripts/mol-faq-source';
@@ -57,7 +59,11 @@ interface Row {
   articleKeys: string[];
   judgment: Judgment | null;
   judgeRaw: string;
-  answerTokens?: { input?: number; output?: number };
+  answerTokens?: { input?: number; output?: number; reasoning?: number };
+  /** 回答模型的停止原因；length 表示輸出（含思考）超過上限被截斷 */
+  answerFinishReason?: string;
+  /** 呼叫回答模型到拿到完整回答的時間（毫秒） */
+  answerLatencyMs?: number;
   judgeTokens?: { input?: number; output?: number; reasoning?: number };
 }
 
@@ -75,6 +81,8 @@ it(
     const date = new Date().toISOString().slice(0, 10);
     const label = process.env.EVAL_LABEL ? `-${process.env.EVAL_LABEL.replace(/[^\w-]/g, '')}` : '';
     const file = `eval/results/${date}-judge${label}.json`;
+    const thinkingLevel = parseThinkingLevel(process.env.EVAL_THINKING);
+    const maxOutputTokens = parseMaxOutputTokens(process.env.EVAL_MAX_OUTPUT_TOKENS);
     await mkdir('eval/results', { recursive: true });
 
     // 沿用之前的回答時，條文依回答裡解析得到法規的條號從資料庫取（之前的結果檔沒有存檢索結果；線上引用正確率 100%）
@@ -90,7 +98,7 @@ it(
       };
       await writeFile(
         file,
-        `${JSON.stringify({ date, answerModel: CHAT_MODEL, judgeModel: JUDGE_MODEL, answersFrom: reuseFile ?? null, questionCount: questions.length, completed: rows.length, groups, rows }, null, 2)}\n`,
+        `${JSON.stringify({ date, answerModel: CHAT_MODEL, answerThinking: thinkingLevel ?? 'default', answerMaxOutputTokens: maxOutputTokens ?? 'default', judgeModel: JUDGE_MODEL, answersFrom: reuseFile ?? null, questionCount: questions.length, completed: rows.length, groups, rows }, null, 2)}\n`,
         'utf8',
       );
       return groups;
@@ -102,11 +110,13 @@ it(
       let answer: string;
       let answerKind: Row['answerKind'];
       let answerTokens: Row['answerTokens'];
+      let answerFinishReason: Row['answerFinishReason'];
+      let answerLatencyMs: Row['answerLatencyMs'];
       let articles: RetrievedArticle[];
       const reused = previous?.get(`${molId}|${question.q}`);
       if (previous !== null) {
         if (reused === undefined) throw new Error(`${reuseFile} 沒有這題的回答：${question.q}`);
-        ({ answer, answerKind, answerTokens } = reused);
+        ({ answer, answerKind, answerTokens, answerFinishReason, answerLatencyMs } = reused);
         const keys = [...new Set(findCitations(answer, new Set()).flatMap((citation) => (citation.key === null ? [] : [citation.key])))];
         articles = await fetchArticlesByKey(keys);
       } else {
@@ -117,9 +127,12 @@ it(
           answer = plan.reply;
         } else {
           await sleep(CALL_DELAY_MS);
-          const result = await generateText({ ...chatModelSettings(), system: plan.system, prompt: plan.prompt });
+          const startedAt = performance.now();
+          const result = await generateText({ ...chatModelSettings(CHAT_MODEL, { thinkingLevel, maxOutputTokens }), system: plan.system, prompt: plan.prompt });
+          answerLatencyMs = Math.round(performance.now() - startedAt);
           answer = result.text;
-          answerTokens = { input: result.totalUsage.inputTokens, output: result.totalUsage.outputTokens };
+          answerFinishReason = result.finishReason;
+          answerTokens = { input: result.totalUsage.inputTokens, output: result.totalUsage.outputTokens, reasoning: result.totalUsage.outputTokenDetails.reasoningTokens };
         }
       }
       const cited = citedArticles(answer, articles);
@@ -141,6 +154,8 @@ it(
         judgment: parseJudgment(judged.text),
         judgeRaw: judged.text,
         answerTokens,
+        answerFinishReason,
+        answerLatencyMs,
         judgeTokens: { input: judged.totalUsage.inputTokens, output: judged.totalUsage.outputTokens, reasoning: judged.totalUsage.outputTokenDetails.reasoningTokens },
       });
       await write();
