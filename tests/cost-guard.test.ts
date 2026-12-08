@@ -53,6 +53,25 @@ describe('answerCacheKey', () => {
     expect(answerCacheKey({ ...base, interps: [{ ...interp, label: 'B' }] })).not.toBe(key);
   });
 
+  it('最低工資公告不同（跨過生效日、金額或代號改變）時鍵不同', () => {
+    const wage = {
+      label: 'A',
+      status: 'upcoming' as const,
+      name: '最低工資' as const,
+      announcedOn: '2026-10-16',
+      effectiveOn: '2027-01-01',
+      monthly: 30900,
+      hourly: 205,
+      sourceUrl: 'https://www.mol.gov.tw/1607/28162/28166/28180/99861/28184/29016/',
+      checkedAt: '2026-12-08',
+    };
+    const key = answerCacheKey({ ...base, wages: [wage] });
+    expect(key).not.toBe(answerCacheKey(base));
+    expect(answerCacheKey({ ...base, wages: [{ ...wage, status: 'current' }] })).not.toBe(key);
+    expect(answerCacheKey({ ...base, wages: [{ ...wage, monthly: 31000 }] })).not.toBe(key);
+    expect(answerCacheKey({ ...base, wages: [] })).toBe(answerCacheKey(base));
+  });
+
   it('不受檢索分數影響', () => {
     expect(answerCacheKey({ ...base, articles: [{ ...article('38'), similarity: 0.5 }, article('39')] })).toBe(answerCacheKey(base));
   });

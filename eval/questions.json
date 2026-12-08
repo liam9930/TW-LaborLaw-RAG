@@ -333,6 +333,40 @@
     "q": "現在的基本工資是多少",
     "expected": ["勞動基準法:21", "最低工資法:18"],
     "type": "colloquial",
+    "answerEval": true,
+    "minimumWage": "amount",
+    "source": "self"
+  },
+  {
+    "q": "最低工資時薪多少？",
+    "expected": ["最低工資法:4", "最低工資法:5"],
+    "type": "colloquial",
+    "answerEval": true,
+    "minimumWage": "amount",
+    "source": "self"
+  },
+  {
+    "q": "老闆說時薪 190 元，這樣合法嗎？",
+    "expected": ["最低工資法:5"],
+    "type": "colloquial",
+    "answerEval": true,
+    "minimumWage": "amount",
+    "source": "self"
+  },
+  {
+    "q": "明年的最低工資會調到多少？什麼時候開始？",
+    "expected": ["最低工資法:14"],
+    "type": "colloquial",
+    "answerEval": true,
+    "minimumWage": "upcoming",
+    "source": "self"
+  },
+  {
+    "q": "加班費的時薪怎麼算？",
+    "expected": ["勞動基準法:24"],
+    "type": "colloquial",
+    "answerEval": true,
+    "minimumWage": "none",
     "source": "self"
   },
   {

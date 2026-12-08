@@ -1,4 +1,5 @@
-import type { RetrievedArticle, RetrievedFaq, RetrievedInterp } from '@/lib/chat-types';
+import type { RetrievedArticle, RetrievedFaq, RetrievedInterp, WageNotice } from '@/lib/chat-types';
+import { describeWageNotice } from '@/lib/minimum-wage';
 import { citationName, findLaw } from '@/lib/laws';
 import { SITE_NAME, SITE_URL } from '@/lib/site';
 
@@ -12,6 +13,7 @@ export interface CopyInput {
   articles: readonly RetrievedArticle[];
   faqs: readonly RetrievedFaq[];
   interps: readonly RetrievedInterp[];
+  wages?: readonly WageNotice[];
 }
 
 const articleName = (article: RetrievedArticle) => {
@@ -19,14 +21,15 @@ const articleName = (article: RetrievedArticle) => {
   return `${law ? citationName(law) : article.lawName}第 ${article.articleNo} 條`;
 };
 
-export function formatAnswerForCopy({ question, text, articles, faqs, interps }: CopyInput): string {
+export function formatAnswerForCopy({ question, text, articles, faqs, interps, wages = [] }: CopyInput): string {
   const sources = [
     ...articles.map((article) => `- ${articleName(article)}：${article.sourceUrl}`),
     ...faqs.map((faq) => `- 勞動部問答 ${faq.label}「${faq.question}」：${faq.sourceUrl}`),
     ...interps.map((interp) => `- 勞動部函釋 ${interp.label}「${interp.subject}」（${interp.docNo}）：${interp.sourceUrl}`),
+    ...wages.map((wage) => `- 勞動部公告 ${wage.label}「${describeWageNotice(wage)}」：${wage.sourceUrl}`),
   ];
   const parts = [`問：${question.trim()}`, text.trim()];
   if (sources.length > 0) parts.push(`依據：\n${sources.join('\n')}`);
-  parts.push(`以上整理自${SITE_NAME}（${SITE_URL}），依台灣現行法條本文、勞動部常見問答與部分勞動部函釋，非法律意見。`);
+  parts.push(`以上整理自${SITE_NAME}（${SITE_URL}），依台灣現行法條本文、勞動部常見問答、部分勞動部函釋與勞動部最低工資公告，非法律意見。`);
   return parts.join('\n\n');
 }

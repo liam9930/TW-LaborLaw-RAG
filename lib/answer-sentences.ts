@@ -46,11 +46,12 @@ export function groupSentences(segments: readonly AnswerSegment[]): AnswerSegmen
   return merged;
 }
 
-/** 標註指向的來源（條文、問答、函釋分開）；沒通過引用檢查的回傳 null */
+/** 標註指向的來源（條文、問答、函釋、最低工資公告分開）；沒通過引用檢查的回傳 null */
 function sourceOf(segment: AnswerSegment): string | null {
   if (segment.type === 'text' || !segment.citation.verified) return null;
   if (segment.type === 'faq') return `faq:${segment.citation.label}`;
   if (segment.type === 'interp') return `interp:${segment.citation.label}`;
+  if (segment.type === 'wage') return `wage:${segment.citation.label}`;
   return segment.citation.key === null ? null : `article:${segment.citation.key}`;
 }
 

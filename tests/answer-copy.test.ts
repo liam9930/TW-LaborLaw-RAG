@@ -35,7 +35,7 @@ describe('formatAnswerForCopy', () => {
         '問：特休有幾天？',
         '滿一年給七日（勞基法第 38 條）。',
         `依據：\n- 勞基法第 38 條：${article.sourceUrl}\n- 勞動部問答 A「特休怎麼算？」：${faq.sourceUrl}\n- 勞動部函釋 A「特別休假疑義」（勞動條 3 字第 1050131594 號）：${interp.sourceUrl}`,
-        `以上整理自小鵲勞動法規問答（${SITE_URL}），依台灣現行法條本文、勞動部常見問答與部分勞動部函釋，非法律意見。`,
+        `以上整理自小鵲勞動法規問答（${SITE_URL}），依台灣現行法條本文、勞動部常見問答、部分勞動部函釋與勞動部最低工資公告，非法律意見。`,
       ].join('\n\n'),
     );
   });
@@ -44,5 +44,22 @@ describe('formatAnswerForCopy', () => {
     const copied = formatAnswerForCopy({ question: 'Q', text: '依現有條文查不到。', articles: [], faqs: [], interps: [] });
     expect(copied).not.toContain('依據：');
     expect(copied).toContain('非法律意見');
+  });
+
+  it('引用最低工資公告時，依據清單寫出生效日與金額', () => {
+    const wage = {
+      label: 'A',
+      status: 'current' as const,
+      name: '最低工資' as const,
+      announcedOn: '2025-10-21',
+      effectiveOn: '2026-01-01',
+      monthly: 29500,
+      hourly: 196,
+      sourceUrl: 'https://www.mol.gov.tw/1607/28162/28166/28180/99861/28184/29016/',
+      checkedAt: '2026-12-08',
+    };
+    expect(formatAnswerForCopy({ question: 'Q', text: 'A', articles: [], faqs: [], interps: [], wages: [wage] })).toContain(
+      `- 勞動部公告 A「2026-01-01 起，每月最低工資 29,500 元，每小時最低工資 196 元」：${wage.sourceUrl}`,
+    );
   });
 });

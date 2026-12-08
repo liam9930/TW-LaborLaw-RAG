@@ -25,6 +25,8 @@ describe('scoreAnswer', () => {
       verifiedFaqCitationCount: 0,
       interpCitationCount: 0,
       verifiedInterpCitationCount: 0,
+      wageCitationCount: 0,
+      verifiedWageCitationCount: 0,
     });
   });
 
@@ -70,6 +72,8 @@ describe('summarizeAnswers', () => {
       faqCitedRate: null,
       interpCitationAccuracy: null,
       interpCitedRate: null,
+      wageCitationAccuracy: null,
+      wageCitedRate: null,
     });
   });
 
@@ -85,6 +89,8 @@ describe('summarizeAnswers', () => {
       faqCitedRate: null,
       interpCitationAccuracy: null,
       interpCitedRate: null,
+      wageCitationAccuracy: null,
+      wageCitedRate: null,
     });
   });
 });
@@ -103,6 +109,16 @@ describe('勞動部函釋標註', () => {
     const withInterp: AnswerSample = { ...answered, answer: '勞動部函釋認為可以（勞動部函釋 A）。另見（勞動部問答 A）。', interpLabels: ['A'] };
     expect(scoreAnswer(withInterp)).toMatchObject({ interpCitationCount: 1, verifiedInterpCitationCount: 1, faqCitationCount: 1, verifiedFaqCitationCount: 0 });
     expect(summarizeAnswers([withInterp, refused])).toMatchObject({ interpCitationAccuracy: 1, interpCitedRate: 1 });
+  });
+});
+
+describe('勞動部最低工資公告標註', () => {
+  it('計算公告標註的正確率與引用比例；有通過檢查的公告標註就不算整題拒答', () => {
+    const withWage: AnswerSample = { ...answered, answer: '目前每月 29,500 元（勞動部公告 A）。另見（勞動部公告 C）。', wageLabels: ['A', 'B'] };
+    expect(scoreAnswer(withWage)).toMatchObject({ wageCitationCount: 2, verifiedWageCitationCount: 1 });
+    expect(summarizeAnswers([withWage, refused])).toMatchObject({ wageCitationAccuracy: 1 / 2, wageCitedRate: 1 });
+    const partly: AnswerSample = { ...answered, answer: '依現有條文查不到日薪。不過，目前每月最低工資是 29,500 元（勞動部公告 A）。', wageLabels: ['A'] };
+    expect(scoreAnswer(partly).refused).toBe(false);
   });
 });
 

@@ -69,17 +69,18 @@
 
 ### 2.3 資料來源語意色
 
-回答裡會引用三種資料，加上「無法驗證」，各有固定顏色，標籤與卡片用同一色系，讓使用者一眼分得出「法律條文」和「勞動部說明」：
+回答裡會引用四種資料，加上「無法驗證」，各有固定顏色，標籤與卡片用同一色系，讓使用者一眼分得出「法律條文」和「勞動部說明」：
 
-| 類型                 | 色系              | 標籤（回答內文）                                                                                              | 卡片                                                                                      |
-| -------------------- | ----------------- | ------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| 法律條文（已驗證）   | 嘴紅 `cite` token | `rounded-md bg-cite px-1.5 font-medium text-cite-fg hover:bg-cite-hover`                                      | `rounded-xl bg-background p-4`（中性，條文本身最重要）                                    |
-| 勞動部常見問答       | Tailwind `sky`    | `rounded bg-sky-100 px-1 text-sky-900`（深色 `sky-900/40`、`sky-100`）                                        | `border-sky-200 bg-sky-50/50`（深色 `border-sky-900 bg-sky-950/20`），連結 `text-sky-700` |
-| 勞動部函釋           | Tailwind `violet` | 同上，換成 `violet`                                                                                           | 同上，換成 `violet`                                                                       |
-| 無法驗證的條號／代號 | Tailwind `amber`  | `rounded bg-amber-100 px-1 text-amber-900`（深色 `amber-900/40`、`amber-100`），後面加 `（無法驗證）`，不可點 | 無卡片                                                                                    |
-| 錯誤訊息             | Tailwind `red`    | `text-sm text-red-600`（深色 `red-400`）                                                                      | —                                                                                         |
+| 類型                 | 色系               | 標籤（回答內文）                                                                                              | 卡片                                                                                      |
+| -------------------- | ------------------ | ------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| 法律條文（已驗證）   | 嘴紅 `cite` token  | `rounded-md bg-cite px-1.5 font-medium text-cite-fg hover:bg-cite-hover`                                      | `rounded-xl bg-background p-4`（中性，條文本身最重要）                                    |
+| 勞動部常見問答       | Tailwind `sky`     | `rounded bg-sky-100 px-1 text-sky-900`（深色 `sky-900/40`、`sky-100`）                                        | `border-sky-200 bg-sky-50/50`（深色 `border-sky-900 bg-sky-950/20`），連結 `text-sky-700` |
+| 勞動部函釋           | Tailwind `violet`  | 同上，換成 `violet`                                                                                           | 同上，換成 `violet`                                                                       |
+| 勞動部最低工資公告   | Tailwind `emerald` | 同上，換成 `emerald`                                                                                          | 同上，換成 `emerald`                                                                      |
+| 無法驗證的條號／代號 | Tailwind `amber`   | `rounded bg-amber-100 px-1 text-amber-900`（深色 `amber-900/40`、`amber-100`），後面加 `（無法驗證）`，不可點 | 無卡片                                                                                    |
+| 錯誤訊息             | Tailwind `red`     | `text-sm text-red-600`（深色 `red-400`）                                                                      | —                                                                                         |
 
-問答、函釋、無法驗證、錯誤目前直接用 Tailwind 色票，還沒有 token；新增同類元件時照上表的 class 寫，整理成 token 的建議見第 12 節。
+問答、函釋、最低工資公告、無法驗證、錯誤目前直接用 Tailwind 色票，還沒有 token；新增同類元件時照上表的 class 寫，整理成 token 的建議見第 12 節。
 
 ### 2.4 對比度（WCAG）
 
@@ -299,11 +300,12 @@ hover 只換顏色（`hover:border-primary`、`hover:text-primary-strong`、`hov
 </article>
 ```
 
-| 卡片                | 外觀                                                                       | 必要內容                                                                                        |
-| ------------------- | -------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| 條文 `CitationCard` | `bg-background`，無邊框，`target:ring-primary`，`[--flash:var(--primary)]` | 法規名＋第 N 條、章節（`text-xs text-muted`）、本文、法務部原文連結、（有的話）勞動部說明連結   |
-| 問答 `FaqCard`      | sky 邊框＋淡底，`[--flash:var(--color-sky-500)]`                           | 「勞動部問答 A」標籤、問題、答案、原文連結、「勞動部說明，不是法律條文」                        |
-| 函釋 `InterpCard`   | violet 邊框＋淡底，`[--flash:var(--color-violet-500)]`                     | 「勞動部函釋 A」標籤、主旨、發文機關・字號・日期、原文連結、「勞動部的行政解釋，不是法律條文…」 |
+| 卡片                    | 外觀                                                                       | 必要內容                                                                                                                                                                     |
+| ----------------------- | -------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 條文 `CitationCard`     | `bg-background`，無邊框，`target:ring-primary`，`[--flash:var(--primary)]` | 法規名＋第 N 條、章節（`text-xs text-muted`）、本文、法務部原文連結、（有的話）勞動部說明連結                                                                                |
+| 問答 `FaqCard`          | sky 邊框＋淡底，`[--flash:var(--color-sky-500)]`                           | 「勞動部問答 A」標籤、問題、答案、原文連結、「勞動部說明，不是法律條文」                                                                                                     |
+| 函釋 `InterpCard`       | violet 邊框＋淡底，`[--flash:var(--color-violet-500)]`                     | 「勞動部函釋 A」標籤、主旨、發文機關・字號・日期、原文連結、「勞動部的行政解釋，不是法律條文…」                                                                              |
+| 最低工資公告 `WageCard` | emerald 邊框＋淡底，`[--flash:var(--color-emerald-500)]`                   | 「勞動部公告 A」標籤、名稱（生效日起）、「現在生效／已公告、尚未生效」、每月・每小時金額、發布日期・核對日期、勞動部頁面連結、「勞動部依最低工資法公告的金額，不是法律條文」 |
 
 每張卡片都要設 `--flash`（跳到卡片時閃的外框色，和 `target:ring-*` 同色）。卡片內容只能來自檢索結果（CLAUDE.md RAG 硬規則），不放小鵲。卡片區用 `<section aria-label>` 分組，組標題 `text-sm font-bold text-muted`。進場動畫見第 7 節。
 
@@ -456,7 +458,7 @@ hover 只換顏色（`hover:border-primary`、`hover:text-primary-strong`、`hov
 
 以下是盤點時發現、還沒照上面規則統一的地方。每一項都是**不改外觀**或**小幅改外觀**的整理，要先跟使用者確認再做，一次做一項：
 
-1. **資料來源色還沒有 token**：問答（sky）、函釋（violet）、無法驗證（amber）、錯誤（red）直接寫 Tailwind 色票，而且每處都要另外寫 `dark:`。建議在 `globals.css` 加 `--faq-*`、`--interp-*`、`--unverified-*`、`--danger` token（值先照現在的顏色，外觀不變），元件改用 `bg-faq`、`text-interp-fg` 這類 class，深色模式就跟其他 token 一樣自動切換。
+1. **資料來源色還沒有 token**：問答（sky）、函釋（violet）、最低工資公告（emerald）、無法驗證（amber）、錯誤（red）直接寫 Tailwind 色票，而且每處都要另外寫 `dark:`。建議在 `globals.css` 加 `--faq-*`、`--interp-*`、`--unverified-*`、`--danger` token（值先照現在的顏色，外觀不變），元件改用 `bg-faq`、`text-interp-fg` 這類 class，深色模式就跟其他 token 一樣自動切換。
 2. **小鵲品牌色寫了三份**（`Magpie.tsx`、`hero-scene.ts`、`HeroMagpie.tsx`）：建議抽成 `app/components/magpie-colors.ts` 一份常數，SVG 與 Three.js 都從這裡讀。
 3. **任意值字級**（`text-[28px]`、`[17px]`、`[15px]`、`[13px]`）：建議在 `@theme` 加具名字級（例如 `--text-hero-mobile: 28px`），或改用最接近的標準字級（需看過畫面再決定）。
 4. **沒有統一的鍵盤 focus 樣式**：目前除了輸入框外框，按鈕與連結都用瀏覽器預設外框。建議加一條全站規則，例如 `focus-visible:outline-2 outline-offset-2 outline-primary`。
@@ -486,3 +488,5 @@ hover 只換顏色（`hover:border-primary`、`hover:text-primary-strong`、`hov
 | 2026-12-04 | 3D 小鵲翅膀照實際比例加大（約是頭加身體的 0.74 倍）、順著背部收到尾巴根部上方；畫布範圍跟著加大（9.3）                                                                                                                                                                                                                                                                        |
 | 2026-12-04 | 3D 小鵲翅膀改成手臂加 9 根飛羽，張開時像扇子散開（參考台灣藍鵲飛行照片）（9.3）                                                                                                                                                                                                                                                                                               |
 | 2026-12-04 | 8.3.1 還沒出字就停止時，不留空白的回答泡泡，改成一行「已停止回答」（最後一則旁邊加「重新回答」）                                                                                                                                                                                                                                                                              |
+| 2026-12-08 | 新增第四種資料來源色：勞動部最低工資公告用 Tailwind `emerald`（2.3），新增 `WageCard`（8.6）；綠色和其他來源色（嘴紅、sky、violet、amber、red）都分得開                                                                                                                                                                                                                       |
+| 2026-12-08 | 8.16 熱門問題頁也顯示最低工資公告卡片（`WageCard`），產生說明補一句「金額依產生當天的勞動部公告」                                                                                                                                                                                                                                                                             |

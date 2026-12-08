@@ -6,7 +6,7 @@ import { formatAnswerForCopy } from '@/lib/answer-copy';
 import { answerOutcome, isNotFoundAnswer, type AnswerOutcome } from '@/lib/answer-state';
 import { articleKey } from '@/lib/article-ref';
 import { analyzeAnswer } from '@/lib/answer-sources';
-import { cardId, faqCardId, interpCardId } from '@/lib/cards';
+import { cardId, faqCardId, interpCardId, wageCardId } from '@/lib/cards';
 import type { ArticlesData, ChatUIMessage, RetrievedArticle } from '@/lib/chat-types';
 import { MAX_QUESTION_LENGTH } from '@/lib/chat-request';
 import { citationName, findLaw } from '@/lib/laws';
@@ -15,6 +15,7 @@ import { AnswerText } from './AnswerText';
 import { CitationCard } from './CitationCard';
 import { FaqCard } from './FaqCard';
 import { InterpCard } from './InterpCard';
+import { WageCard } from './WageCard';
 import { PERCH_DEPART_MS, PERCH_RETURN_MS, PerchedMagpie, SourcesToast, type PerchPhase } from './InputMagpie';
 import { MagpieMark } from './Magpie';
 import { getHeroPresent, setTyping, subscribeHeroPresence, summonHero } from './magpie-bus';
@@ -36,8 +37,8 @@ function messageArticles(message: ChatUIMessage): ArticlesData {
 /** 引用檢查後的一則回答：本文、這一輪的來源，以及引用整理（lib/answer-sources.ts，和熱門問題靜態頁共用）。 */
 function analyzeMessage(message: ChatUIMessage) {
   const text = messageText(message);
-  const { articles, officialLinks, showNextSteps, faqs = [], interps = [] } = messageArticles(message);
-  return { text, articles, faqs, interps, officialLinks, showNextSteps, ...analyzeAnswer(text, articles, faqs, interps) };
+  const { articles, officialLinks, showNextSteps, faqs = [], interps = [], wages = [] } = messageArticles(message);
+  return { text, articles, faqs, interps, wages, officialLinks, showNextSteps, ...analyzeAnswer(text, articles, faqs, interps, wages) };
 }
 
 /** 一則回答的卡片區 id，小鵲的提示「送來 N 張條文卡」點了會捲到這裡 */
@@ -280,7 +281,25 @@ function AssistantMessage({
   onRetry?: () => void;
   enterAt?: number;
 }) {
-  const { text, articles, faqs, interps, officialLinks, showNextSteps, faqCitations, citedFaqs, interpCitations, citedInterps, citations, cited, others, verifiedCount } = analyzeMessage(message);
+  const {
+    text,
+    articles,
+    faqs,
+    interps,
+    wages,
+    officialLinks,
+    showNextSteps,
+    faqCitations,
+    citedFaqs,
+    interpCitations,
+    citedInterps,
+    wageCitations,
+    citedWages,
+    citations,
+    cited,
+    others,
+    verifiedCount,
+  } = analyzeMessage(message);
   const [sourcesRef, revealed] = useRevealOnce();
   /** 滑鼠所在的卡片，回答本文標出引用它的句子 */
   const [highlightedCardId, setHighlightedCardId] = useState<string | null>(null);
@@ -294,15 +313,17 @@ function AssistantMessage({
       citations={citations}
       faqCitations={faqCitations}
       interpCitations={interpCitations}
+      wageCitations={wageCitations}
       articles={articles}
       faqs={faqs}
       interps={interps}
+      wages={wages}
       streaming={streaming}
       highlightedCardId={highlightedCardId}
     />
   );
   const actions = !streaming && text.trim() !== '' && (
-    <AnswerActions copyText={formatAnswerForCopy({ question, text, articles: cited, faqs: citedFaqs, interps: citedInterps })} stopped={stopped} onRetry={onRetry} />
+    <AnswerActions copyText={formatAnswerForCopy({ question, text, articles: cited, faqs: citedFaqs, interps: citedInterps, wages: citedWages })} stopped={stopped} onRetry={onRetry} />
   );
   const otherCards = others.length > 0 && (
     <details className="text-sm">
@@ -377,6 +398,16 @@ function AssistantMessage({
                 {citedInterps.map((interp) => (
                   <Delivered key={interp.label} index={deliverIndex++} revealed={revealed} cardId={interpCardId(message.id, interp.label)} onHighlight={setHighlightedCardId}>
                     <InterpCard messageId={message.id} interp={interp} />
+                  </Delivered>
+                ))}
+              </section>
+            )}
+            {citedWages.length > 0 && (
+              <section aria-label="勞動部最低工資公告" className="flex flex-col gap-2">
+                <h2 className="text-sm font-bold text-muted">勞動部最低工資公告（公告金額，不是法律條文）</h2>
+                {citedWages.map((wage) => (
+                  <Delivered key={wage.label} index={deliverIndex++} revealed={revealed} cardId={wageCardId(message.id, wage.label)} onHighlight={setHighlightedCardId}>
+                    <WageCard messageId={message.id} wage={wage} />
                   </Delivered>
                 ))}
               </section>
@@ -503,8 +534,8 @@ export function Chat({ popularQuestions }: { popularQuestions: readonly string[]
         comeBack('plain', null);
         return;
       }
-      const { text, verifiedCount, citedFaqs, citedInterps } = analyzeMessage(message);
-      comeBack(answerOutcome(text, verifiedCount), { count: verifiedCount, onlyArticles: citedFaqs.length + citedInterps.length === 0, targetId: sourcesId(message.id) });
+      const { text, verifiedCount, citedFaqs, citedInterps, citedWages } = analyzeMessage(message);
+      comeBack(answerOutcome(text, verifiedCount), { count: verifiedCount, onlyArticles: citedFaqs.length + citedInterps.length + citedWages.length === 0, targetId: sourcesId(message.id) });
     },
     onError: () => comeBack('plain', null),
   });

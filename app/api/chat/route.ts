@@ -7,7 +7,10 @@ import { checkRateLimit, findCachedAnswer, reserveLlmCall, saveCachedAnswer } fr
 import { CHAT_MODEL, chatModelSettings } from '@/lib/llm';
 import { linksForKeys } from '@/lib/official-links';
 import { OFFICIAL_LINKS } from '@/lib/official-links-data';
-import { findPopularAnswer } from '@/lib/popular';
+import { toTaipeiDate } from '@/lib/data-version';
+import { selectWageNotices } from '@/lib/minimum-wage';
+import { MINIMUM_WAGES } from '@/lib/minimum-wage-data';
+import { findPopularAnswer, isPopularCurrent } from '@/lib/popular';
 import { POPULAR_ANSWERS } from '@/lib/popular-data';
 import { NOT_FOUND_PHRASE } from '@/lib/prompt';
 import { planAnswer, type AnswerPlan } from '@/lib/rag';
@@ -32,7 +35,10 @@ export async function POST(request: Request): Promise<Response> {
       const history = extractHistory(body);
       const previousQuestion = history.findLast((message) => message.role === 'user')?.content;
       // 熱門問題（對話的第一題）直接用預先產生的回答，不呼叫 LLM（PLAN.md §5.4）
-      const popular = history.length === 0 ? findPopularAnswer(POPULAR_ANSWERS, parsed.question) : undefined;
+      // 帶最低工資公告的熱門問題，公告和今天的不同（過了生效日、加了新公告）時改成即時回答（PLAN.md §8 第 14 步）
+      const storedPopular = history.length === 0 ? findPopularAnswer(POPULAR_ANSWERS, parsed.question) : undefined;
+      const today = toTaipeiDate(new Date().toISOString()) ?? new Date().toISOString().slice(0, 10);
+      const popular = storedPopular && isPopularCurrent(storedPopular, selectWageNotices(MINIMUM_WAGES, today)) ? storedPopular : undefined;
 
       // 依 IP 限流（熱門問題不花額度，不算次數）
       if (!popular) {
@@ -59,10 +65,10 @@ export async function POST(request: Request): Promise<Response> {
 
       // 全站當天的 LLM 額度用完：只顯示檢索到的卡片，不呼叫 LLM
       if (plan.kind === 'llm' && cachedReply === null && !(await reserveLlmCall())) {
-        plan = { kind: 'direct', reason: 'budget', articles: plan.articles, reply: BUDGET_EXCEEDED_REPLY, faqs: plan.faqs, interps: plan.interps };
+        plan = { kind: 'direct', reason: 'budget', articles: plan.articles, reply: BUDGET_EXCEEDED_REPLY, faqs: plan.faqs, interps: plan.interps, wages: plan.wages };
       }
 
-      // 引用卡片、引用檢查與勞動部連結只用檢索結果和人工對照表，先送到前端（不讓 LLM 產生）
+      // 引用卡片、引用檢查與勞動部連結只用檢索結果和人工對照表（最低工資公告來自 data/minimum-wage.json），先送到前端（不讓 LLM 產生）
       const officialLinks = linksForKeys(
         OFFICIAL_LINKS,
         plan.articles.map((article) => articleKey(article.lawName, article.articleNo)),
@@ -76,6 +82,7 @@ export async function POST(request: Request): Promise<Response> {
           showNextSteps: plan.kind === 'llm',
           faqs: plan.kind === 'llm' ? plan.faqs : (plan.faqs ?? popular?.faqs ?? []),
           interps: plan.kind === 'llm' ? plan.interps : (plan.interps ?? popular?.interps ?? []),
+          wages: plan.kind === 'llm' ? plan.wages : (plan.wages ?? popular?.wages ?? []),
         },
       });
 

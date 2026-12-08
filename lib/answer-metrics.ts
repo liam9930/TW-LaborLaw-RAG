@@ -1,6 +1,7 @@
 import { findCitations } from '@/lib/citations';
 import { findFaqCitations } from '@/lib/faq';
 import { findInterpCitations } from '@/lib/interp';
+import { findWageCitations } from '@/lib/minimum-wage';
 import { NOT_FOUND_PHRASE } from '@/lib/prompt';
 
 /** 回答評測的一題（PLAN.md §6.1）。 */
@@ -15,6 +16,8 @@ export interface AnswerSample {
   faqLabels?: readonly string[];
   /** 這一輪送進 prompt 的勞動部函釋代號（第 10 步）；沒有時省略 */
   interpLabels?: readonly string[];
+  /** 這一輪送進 prompt 的勞動部最低工資公告代號（第 14 步）；沒有時省略 */
+  wageLabels?: readonly string[];
 }
 
 export interface AnswerScore {
@@ -32,6 +35,9 @@ export interface AnswerScore {
   /** 勞動部函釋標註的數量與通過檢查的數量 */
   interpCitationCount: number;
   verifiedInterpCitationCount: number;
+  /** 勞動部最低工資公告標註的數量與通過檢查的數量 */
+  wageCitationCount: number;
+  verifiedWageCitationCount: number;
 }
 
 function countFaqCitations(sample: AnswerSample): Pick<AnswerScore, 'faqCitationCount' | 'verifiedFaqCitationCount'> {
@@ -42,6 +48,11 @@ function countFaqCitations(sample: AnswerSample): Pick<AnswerScore, 'faqCitation
 function countInterpCitations(sample: AnswerSample): Pick<AnswerScore, 'interpCitationCount' | 'verifiedInterpCitationCount'> {
   const citations = findInterpCitations(sample.answer, new Set(sample.interpLabels ?? []));
   return { interpCitationCount: citations.length, verifiedInterpCitationCount: citations.filter((citation) => citation.verified).length };
+}
+
+function countWageCitations(sample: AnswerSample): Pick<AnswerScore, 'wageCitationCount' | 'verifiedWageCitationCount'> {
+  const citations = findWageCitations(sample.answer, new Set(sample.wageLabels ?? []));
+  return { wageCitationCount: citations.length, verifiedWageCitationCount: citations.filter((citation) => citation.verified).length };
 }
 
 /** 句尾的括號標註（條號、問答、函釋代號），判斷一句有沒有內容時不算 */
@@ -61,7 +72,8 @@ function isFullRefusal(sample: AnswerSample): boolean {
     const articles = findCitations(sentence, new Set(sample.retrievedKeys));
     const faqs = findFaqCitations(sentence, new Set(sample.faqLabels ?? []));
     const interps = findInterpCitations(sentence, new Set(sample.interpLabels ?? []));
-    return [...articles, ...faqs, ...interps].some((citation) => citation.verified);
+    const wages = findWageCitations(sentence, new Set(sample.wageLabels ?? []));
+    return [...articles, ...faqs, ...interps, ...wages].some((citation) => citation.verified);
   });
 }
 
@@ -76,6 +88,7 @@ export function scoreAnswer(sample: AnswerSample): AnswerScore {
     citedExpected: sample.expected.some((key) => citedKeys.has(key)),
     ...countFaqCitations(sample),
     ...countInterpCitations(sample),
+    ...countWageCitations(sample),
   };
 }
 
@@ -99,6 +112,10 @@ export interface AnswerSummary {
   interpCitationAccuracy: number | null;
   /** 有送函釋的題目中，回答引用了函釋的比例 */
   interpCitedRate: number | null;
+  /** 勞動部最低工資公告標註中，代號是這一輪送進去的比例；沒有任何公告標註時為 null */
+  wageCitationAccuracy: number | null;
+  /** 有送公告的題目中，回答引用了公告的比例 */
+  wageCitedRate: number | null;
 }
 
 const ratio = (numerator: number, denominator: number) => (denominator === 0 ? null : numerator / denominator);
@@ -132,6 +149,14 @@ export function summarizeAnswers(samples: readonly AnswerSample[]): AnswerSummar
     interpCitedRate: ratio(
       scored.filter(({ sample, score }) => (sample.interpLabels?.length ?? 0) > 0 && score.verifiedInterpCitationCount > 0).length,
       scored.filter(({ sample }) => (sample.interpLabels?.length ?? 0) > 0).length,
+    ),
+    wageCitationAccuracy: ratio(
+      scored.reduce((sum, { score }) => sum + score.verifiedWageCitationCount, 0),
+      scored.reduce((sum, { score }) => sum + score.wageCitationCount, 0),
+    ),
+    wageCitedRate: ratio(
+      scored.filter(({ sample, score }) => (sample.wageLabels?.length ?? 0) > 0 && score.verifiedWageCitationCount > 0).length,
+      scored.filter(({ sample }) => (sample.wageLabels?.length ?? 0) > 0).length,
     ),
   };
 }

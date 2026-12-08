@@ -1,0 +1,38 @@
+[
+  {
+    "name": "基本工資",
+    "announcedOn": "2023-09-14",
+    "effectiveOn": "2024-01-01",
+    "monthly": 27470,
+    "hourly": 183,
+    "sourceUrl": "https://www.mol.gov.tw/1607/28162/28166/28180/99861/28184/29016/",
+    "checkedAt": "2026-12-08"
+  },
+  {
+    "name": "最低工資",
+    "announcedOn": "2024-09-19",
+    "effectiveOn": "2025-01-01",
+    "monthly": 28590,
+    "hourly": 190,
+    "sourceUrl": "https://www.mol.gov.tw/1607/28162/28166/28180/99861/28184/29016/",
+    "checkedAt": "2026-12-08"
+  },
+  {
+    "name": "最低工資",
+    "announcedOn": "2025-10-21",
+    "effectiveOn": "2026-01-01",
+    "monthly": 29500,
+    "hourly": 196,
+    "sourceUrl": "https://www.mol.gov.tw/1607/28162/28166/28180/99861/28184/29016/",
+    "checkedAt": "2026-12-08"
+  },
+  {
+    "name": "最低工資",
+    "announcedOn": "2026-10-16",
+    "effectiveOn": "2027-01-01",
+    "monthly": 30900,
+    "hourly": 205,
+    "sourceUrl": "https://www.mol.gov.tw/1607/28162/28166/28180/99861/28184/29016/",
+    "checkedAt": "2026-12-08"
+  }
+]

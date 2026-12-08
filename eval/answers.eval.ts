@@ -6,6 +6,7 @@
  *   EVAL_LABEL=min-wage-act pnpm eval answers           結果檔名加上這次改動的名稱，避免蓋掉前一次結果
  *   EVAL_FAQ=off pnpm eval answers                      不送勞動部問答（第 9 步「加入問答前」的對照組）
  *   EVAL_INTERP=off pnpm eval answers                   不送勞動部函釋（第 10 步「加入函釋前」的對照組）
+ *   EVAL_WAGE=off pnpm eval answers                     不送勞動部最低工資公告（第 14 步「加入公告前」的對照組）
  *   EVAL_PERSPECTIVE=employer,hr pnpm eval answers      只跑老闆、人事單位角度的題目
  *
  * 勞動部問答放進資料庫後（第 9 步），只用自擬題與 held-out 的勞動部題目；其餘勞動部題目的答案就在資料庫裡，會直接找到自己的答案。
@@ -22,6 +23,7 @@ import { isLongQuestion } from '@/lib/chat-request';
 import { CANDIDATE_MODELS, chatModelSettings, type ChatModelId } from '@/lib/llm';
 import { FAQ_SETTINGS, NO_FAQ } from '@/lib/faq';
 import { INTERP_SETTINGS, NO_INTERP } from '@/lib/interp';
+import { formatAmount } from '@/lib/minimum-wage';
 import { isHeldOut } from '@/lib/mol-faq';
 import { isPenaltyArticle } from '@/lib/penalties';
 import { planAnswer, type AnswerPlan } from '@/lib/rag';
@@ -36,6 +38,8 @@ interface EvalQuestion {
   molId?: string;
   /** 提問者的角度：employer（老闆）、hr（人事單位）；沒寫的是勞工 */
   perspective?: 'employer' | 'hr';
+  /** 最低工資題（第 14 步）：amount 要帶出公告、回答寫出現在生效的金額；upcoming 寫出已公告、還沒生效的金額（問明年的）；none 不該帶出公告 */
+  minimumWage?: 'amount' | 'upcoming' | 'none';
 }
 
 /** 免費額度有每分鐘請求數上限，每次呼叫 LLM 之間稍等。 */
@@ -79,6 +83,21 @@ const average = (values: readonly (number | undefined)[]) => {
   return numbers.length === 0 ? null : Math.round(numbers.reduce((sum, value) => sum + value, 0) / numbers.length);
 };
 
+/**
+ * 最低工資題的檢查（PLAN.md §8 第 14 步）：amount 題要送出公告，回答要寫出「現在生效」那一筆的月薪或時薪；
+ * upcoming 題（問明年的）要寫出「已公告、還沒生效」那一筆；none 題不該送出公告。回傳 null 表示這題不是最低工資題。
+ */
+function checkMinimumWage(question: EvalQuestion, plan: AnswerPlan, answer: string): boolean | null {
+  if (question.minimumWage === undefined) return null;
+  const wages = plan.kind === 'llm' ? plan.wages : [];
+  if (question.minimumWage === 'none') return wages.length === 0;
+  const target = wages.find((wage) => wage.status === (question.minimumWage === 'upcoming' ? 'upcoming' : 'current'));
+  return (
+    target !== undefined &&
+    (answer.includes(formatAmount(target.monthly)) || answer.includes(String(target.monthly)) || answer.includes(`${target.hourly} 元`) || answer.includes(`${target.hourly}元`))
+  );
+}
+
 const percent = (value: number | null) => (value === null ? '—' : `${(value * 100).toFixed(0)}%`);
 
 /** EVAL_PERSPECTIVE=employer,hr 只跑這些角度的題目（勞工角度寫 worker）；沒設定就全部跑。 */
@@ -90,11 +109,12 @@ it('回答品質：引用正確率、拒答正確率', async () => {
   );
   const faqSettings = process.env.EVAL_FAQ === 'off' ? NO_FAQ : FAQ_SETTINGS;
   const interpSettings = process.env.EVAL_INTERP === 'off' ? NO_INTERP : INTERP_SETTINGS;
+  const minimumWage = process.env.EVAL_WAGE !== 'off';
   const models = selectedModels();
 
   // 1. 每題檢索一次
   const plans: AnswerPlan[] = [];
-  for (const question of questions) plans.push(await planAnswer(question.q, { faqSettings, interpSettings }));
+  for (const question of questions) plans.push(await planAnswer(question.q, { faqSettings, interpSettings, minimumWage }));
 
   // 2. 每個模型回答每一題；某個模型失敗（額度用完等）時保留已完成的題目並記錄錯誤，每跑完一個模型就寫一次結果檔
   const date = new Date().toISOString().slice(0, 10);
@@ -103,7 +123,7 @@ it('回答品質：引用正確率、拒答正確率', async () => {
   await mkdir('eval/results', { recursive: true });
   const report = [];
   for (const model of models) {
-    const runs: (ModelRun & AnswerSample & { type: string; kind: AnswerPlan['kind']; penaltyKeys: string[]; faqIds: string[]; interpIds: string[] })[] = [];
+    const runs: (ModelRun & AnswerSample & { type: string; kind: AnswerPlan['kind']; penaltyKeys: string[]; faqIds: string[]; interpIds: string[]; minimumWageOk: boolean | null })[] = [];
     let error: string | null = null;
     for (const [index, question] of questions.entries()) {
       const plan = plans[index];
@@ -126,10 +146,13 @@ it('回答品質：引用正確率、拒答正確率', async () => {
         faqIds: plan.kind === 'llm' ? plan.faqs.map((faq) => faq.id) : [],
         interpLabels: plan.kind === 'llm' ? plan.interps.map((interp) => interp.label) : [],
         interpIds: plan.kind === 'llm' ? plan.interps.map((interp) => interp.id) : [],
+        wageLabels: plan.kind === 'llm' ? plan.wages.map((wage) => wage.label) : [],
         penaltyKeys: plan.articles.filter(isPenaltyArticle).map((article) => articleKey(article.lawName, article.articleNo)),
+        minimumWageOk: checkMinimumWage(question, plan, run.answer),
       });
     }
     const llmRuns = runs.filter((run) => run.kind === 'llm');
+    const wageRuns = runs.filter((run) => run.minimumWageOk !== null);
     report.push({
       model,
       error,
@@ -137,6 +160,8 @@ it('回答品質：引用正確率、拒答正確率', async () => {
       summary: summarizeAnswers(runs),
       // 長問題的回答格式：分段、要確認的事、罰則（PLAN.md §8 第 8 步）
       longFormat: summarizeFormat(runs.filter((run) => run.kind === 'llm' && isLongQuestion(run.question)).map((run) => scoreFormat(run.answer, run.retrievedKeys, run.penaltyKeys))),
+      // 最低工資題：amount 題送出公告且回答寫出現在生效的金額、none 題沒有送出公告的題數（第 14 步）
+      minimumWage: { ok: wageRuns.filter((run) => run.minimumWageOk).length, total: wageRuns.length },
       llmCalls: llmRuns.length,
       avgInputTokens: average(llmRuns.map((run) => run.inputTokens)),
       avgOutputTokens: average(llmRuns.map((run) => run.outputTokens)),
@@ -144,13 +169,13 @@ it('回答品質：引用正確率、拒答正確率', async () => {
       avgLatencyMs: average(llmRuns.map((run) => run.latencyMs)),
       answers: runs.map((run) => ({ ...run, score: scoreAnswer(run), format: scoreFormat(run.answer, run.retrievedKeys, run.penaltyKeys) })),
     });
-    await writeFile(file, `${JSON.stringify({ date, retrieval: { ...RETRIEVAL_SETTINGS }, faq: faqSettings, interp: interpSettings, models: report }, null, 2)}\n`, 'utf8');
+    await writeFile(file, `${JSON.stringify({ date, retrieval: { ...RETRIEVAL_SETTINGS }, faq: faqSettings, interp: interpSettings, minimumWage, models: report }, null, 2)}\n`, 'utf8');
     if (error) console.error(`${model}：${error}`);
   }
 
   // 3. 輸出表格並寫入結果檔
   console.table(
-    report.map(({ model, completed, summary, longFormat, avgInputTokens, avgOutputTokens, avgReasoningTokens, avgLatencyMs }) => ({
+    report.map(({ model, completed, summary, longFormat, minimumWage: wageCheck, avgInputTokens, avgOutputTokens, avgReasoningTokens, avgLatencyMs }) => ({
       模型: model,
       完成題數: completed,
       引用正確率: percent(summary.citationAccuracy),
@@ -162,6 +187,9 @@ it('回答品質：引用正確率、拒答正確率', async () => {
       引用問答: percent(summary.faqCitedRate),
       函釋標註正確率: percent(summary.interpCitationAccuracy),
       引用函釋: percent(summary.interpCitedRate),
+      公告標註正確率: percent(summary.wageCitationAccuracy),
+      引用公告: percent(summary.wageCitedRate),
+      最低工資題: `${wageCheck.ok}/${wageCheck.total}`,
       長問題分段: percent(longFormat.sectionedRate),
       要確認的事: percent(longFormat.confirmSectionRate),
       引用罰則: `${percent(longFormat.penaltyCitedRate)}（${longFormat.penaltyProvidedCount} 題有補）`,

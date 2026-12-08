@@ -13,6 +13,9 @@ import { chunkLaw } from '@/lib/chunk';
 import { EMBEDDING_MODEL, embedDocuments, toPgVector } from '@/lib/embed';
 import { normalizeLawName } from '@/lib/law-record';
 import { LAWS } from '@/lib/laws';
+import { toTaipeiDate } from '@/lib/data-version';
+import { missingNextYearReminder } from '@/lib/minimum-wage';
+import { MINIMUM_WAGES } from '@/lib/minimum-wage-data';
 import { fetchLaw } from '@/lib/openfun';
 import { createAdminClient } from '@/lib/supabase';
 import { planSync, splitIntoBatches, withHash, type ExistingArticle, type HashedChunk } from '@/lib/sync-plan';
@@ -54,6 +57,9 @@ async function main(): Promise<void> {
   const dryRun = process.argv.includes('--dry-run');
   const openfunToken = requireEnv('OPENFUN_TOKEN');
   if (!dryRun) requireEnv('GOOGLE_GENERATIVE_AI_API_KEY');
+  // 最低工資是人工整理的（PLAN.md §8 第 14 步），同步時順便提醒有沒有忘了加下一年的公告
+  const wageReminder = missingNextYearReminder(MINIMUM_WAGES, toTaipeiDate(new Date().toISOString()) ?? '');
+  if (wageReminder) console.warn(`⚠ ${wageReminder}`);
   const supabase = createAdminClient();
 
   // 1. 抓資料、保留原始 JSON、切分
