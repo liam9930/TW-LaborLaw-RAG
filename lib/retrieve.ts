@@ -7,6 +7,7 @@ import { combineResults, type KeywordResult, type RetrievalSettings, type Retrie
 import type { LawSource } from '@/lib/laws';
 import { extractArticleRefs, type ArticleRef } from '@/lib/query-refs';
 import { splitQuestions } from '@/lib/question-split';
+import type { StageTimer } from '@/lib/stage-timer';
 import { createAdminClient } from '@/lib/supabase';
 
 /**
@@ -166,16 +167,19 @@ export interface RetrievalResult {
  * 條文、勞動部問答、勞動部函釋一起檢索，整句的問題向量只算一次。
  * 函釋有兩種來源（PLAN.md §8 第 10 步）：排名前幾的條文帶出的函釋優先，不足再補整體向量檢索的結果。
  */
-export async function retrieveWithSupplements(question: string, settings: RetrievalSettings, faqSettings: FaqSettings, interpSettings: InterpSettings): Promise<RetrievalResult> {
+export async function retrieveWithSupplements(question: string, settings: RetrievalSettings, faqSettings: FaqSettings, interpSettings: InterpSettings, timer?: StageTimer): Promise<RetrievalResult> {
   const embedding = await embedQuery(question);
+  timer?.mark('embed');
   const useInterps = interpSettings.count > 0;
   const [sources, faqs, globalInterps] = await Promise.all([
     fetchSources(question, settings, embedding),
     searchFaqs(question, embedding, faqSettings),
     useInterps ? searchInterpsGlobal(embedding, interpSettings.count) : Promise.resolve([]),
   ]);
+  timer?.mark('search');
   const articles = combineResults(sources, settings);
   const sourceKeys = articles.slice(0, interpSettings.sourceArticleCount).map((article) => articleKey(article.lawName, article.articleNo));
   const linkedInterps = useInterps ? await searchInterpsForArticles(embedding, sourceKeys, interpSettings.count) : [];
+  timer?.mark('linkedInterps');
   return { articles, faqs, interps: selectInterps(linkedInterps, globalInterps, interpSettings), embedding };
 }

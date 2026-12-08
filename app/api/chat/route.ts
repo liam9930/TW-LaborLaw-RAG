@@ -14,6 +14,7 @@ import { findPopularAnswer, isPopularCurrent } from '@/lib/popular';
 import { POPULAR_ANSWERS } from '@/lib/popular-data';
 import { NOT_FOUND_PHRASE } from '@/lib/prompt';
 import { planAnswer, type AnswerPlan } from '@/lib/rag';
+import { createStageTimer } from '@/lib/stage-timer';
 import { logChatUsage, usageFields } from '@/lib/usage-log';
 
 /** 問答 API：檢索條文 → 串流回答（PLAN.md §5.3）。 */
@@ -27,7 +28,7 @@ export async function POST(request: Request): Promise<Response> {
   const parsed = extractQuestion(body);
   if (!parsed.ok) return Response.json({ error: parsed.error }, { status: 400 });
 
-  const startedAt = Date.now();
+  const timer = createStageTimer();
   const ip = clientIp(request.headers);
   const stream = createUIMessageStream<ChatUIMessage>({
     execute: async ({ writer }) => {
@@ -45,12 +46,13 @@ export async function POST(request: Request): Promise<Response> {
         const limit = await checkRateLimit(ip, 'chat');
         if (limit !== 'ok') {
           writeDirectReply(writer, rateLimitReply(limit));
-          logChatUsage({ kind: 'direct', reason: `rate-limit-${limit}`, articleCount: 0, durationMs: Date.now() - startedAt });
+          logChatUsage({ kind: 'direct', reason: `rate-limit-${limit}`, articleCount: 0, durationMs: timer.elapsed(), stagesMs: timer.stages() });
           return;
         }
+        timer.mark('rateLimit');
       }
 
-      let plan: AnswerPlan = popular ? { kind: 'direct', reason: 'popular', articles: popular.articles, reply: popular.answer } : await planAnswer(parsed.question, { previousQuestion });
+      let plan: AnswerPlan = popular ? { kind: 'direct', reason: 'popular', articles: popular.articles, reply: popular.answer } : await planAnswer(parsed.question, { previousQuestion, timer });
 
       // 回答快取：檢索結果完全相同、問題向量夠接近時直接用舊回答（PLAN.md §5.4）
       const cacheKey = plan.kind === 'llm' && shouldUseAnswerCache(parsed.question, history.length) ? answerCacheKey({ model: CHAT_MODEL, ...plan }) : null;
@@ -61,11 +63,16 @@ export async function POST(request: Request): Promise<Response> {
           cachedReply = cached.answer;
           console.info(JSON.stringify({ event: 'answer_cache_hit', similarity: cached.similarity }));
         }
+        timer.mark('cache');
       }
 
       // 全站當天的 LLM 額度用完：只顯示檢索到的卡片，不呼叫 LLM
-      if (plan.kind === 'llm' && cachedReply === null && !(await reserveLlmCall())) {
-        plan = { kind: 'direct', reason: 'budget', articles: plan.articles, reply: BUDGET_EXCEEDED_REPLY, faqs: plan.faqs, interps: plan.interps, wages: plan.wages };
+      if (plan.kind === 'llm' && cachedReply === null) {
+        const reserved = await reserveLlmCall();
+        timer.mark('budget');
+        if (!reserved) {
+          plan = { kind: 'direct', reason: 'budget', articles: plan.articles, reply: BUDGET_EXCEEDED_REPLY, faqs: plan.faqs, interps: plan.interps, wages: plan.wages };
+        }
       }
 
       // 引用卡片、引用檢查與勞動部連結只用檢索結果和人工對照表（最低工資公告來自 data/minimum-wage.json），先送到前端（不讓 LLM 產生）
@@ -89,18 +96,19 @@ export async function POST(request: Request): Promise<Response> {
       if (plan.kind === 'direct') {
         // 條號直查、查不到、當天額度用完：不呼叫 LLM
         writeDirectReply(writer, plan.reply);
-        logChatUsage({ kind: 'direct', reason: plan.reason, articleCount: plan.articles.length, durationMs: Date.now() - startedAt });
+        logChatUsage({ kind: 'direct', reason: plan.reason, articleCount: plan.articles.length, durationMs: timer.elapsed(), stagesMs: timer.stages() });
         return;
       }
 
       if (cachedReply !== null) {
         writeDirectReply(writer, cachedReply);
-        logChatUsage({ kind: 'direct', reason: 'cache', articleCount: plan.articles.length, durationMs: Date.now() - startedAt });
+        logChatUsage({ kind: 'direct', reason: 'cache', articleCount: plan.articles.length, durationMs: timer.elapsed(), stagesMs: timer.stages() });
         return;
       }
 
       const model = CHAT_MODEL;
       const embedding = plan.embedding;
+      let firstTokenMs: number | undefined;
       const result = streamText({
         ...chatModelSettings(model),
         // 使用者按停止（或關掉頁面）時中斷產生，不再花 token；中斷的回答 finishReason 不是 stop，不會寫進快取
@@ -108,15 +116,18 @@ export async function POST(request: Request): Promise<Response> {
         system: plan.system,
         // 最近 3 輪的對話只當上下文；條文只放這一輪檢索到的（PLAN.md §5.4）
         messages: [...history, { role: 'user', content: plan.prompt }],
+        onChunk: ({ chunk }) => {
+          if (firstTokenMs === undefined && chunk.type === 'text-delta') firstTokenMs = timer.elapsed();
+        },
         onEnd: async ({ totalUsage, finishReason, text }) => {
-          logChatUsage({ kind: 'llm', model, articleCount: plan.articles.length, ...usageFields(totalUsage), finishReason, durationMs: Date.now() - startedAt });
+          logChatUsage({ kind: 'llm', model, articleCount: plan.articles.length, ...usageFields(totalUsage), finishReason, durationMs: timer.elapsed(), stagesMs: timer.stages(), firstTokenMs });
           // 完整回答才寫進快取；含「查不到」的回答不快取，避免把不完整的回答一直重複給別人
           if (cacheKey && finishReason === 'stop' && text.trim() !== '' && !text.includes(NOT_FOUND_PHRASE)) {
             await saveCachedAnswer(embedding, cacheKey, text, model);
           }
         },
         onAbort: () => {
-          logChatUsage({ kind: 'llm', model, articleCount: plan.articles.length, finishReason: 'abort', durationMs: Date.now() - startedAt });
+          logChatUsage({ kind: 'llm', model, articleCount: plan.articles.length, finishReason: 'abort', durationMs: timer.elapsed(), stagesMs: timer.stages(), firstTokenMs });
         },
       });
       writer.merge(toUIMessageStream({ stream: result.stream, sendStart: false, sendReasoning: false }));

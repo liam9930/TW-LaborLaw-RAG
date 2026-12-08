@@ -132,6 +132,9 @@
 - **控制對話歷史**：多輪對話只保留最近 N 輪（N 先設 3，之後可調）。舊回合用過的條文不重送，每一輪重新檢索，prompt 裡只放這一輪的條文。
 - **控制輸出**：system prompt 要求回答精簡，並設定合理的輸出長度上限。模型如果有思考深度或推理強度設定，先用低檔位，品質不夠再調高。
 - **記錄用量**：每次呼叫都記錄 input / output token 數（AI SDK 回傳的 usage），只寫進 server log，不記錄使用者的問題內容。之後調整任何參數，都用這個數字比較前後差異。
+- **回應速度**（2026-12-08）：`chat_usage` log 加上 `stagesMs`（各階段耗時：rateLimit、embed、search、linkedInterps、penalties、cache、budget，`lib/stage-timer.ts`）與 `firstTokenMs`（到 LLM 送出第一個字）。本機正式建置實測 5 題（不含冷啟動）：LLM 開始前約 1.0–1.3 秒，其中問題 embedding 約 0.4 秒、6 次依序的資料庫呼叫合計約 0.6–0.8 秒；第一個字在 2.4–3.6 秒出現。
+  - 線上的 Vercel 函式原本跑在美東（iad1，回應標頭 `x-vercel-id` 可確認），資料庫在東京（ap-northeast-1），每次資料庫呼叫都要跨太平洋。新增 `vercel.json` 把函式固定在東京（hnd1）；部署後用 log 的 `stagesMs` 比較前後。
+  - 限流和檢索改成同時跑：函式搬到東京後只省幾毫秒，被限流的請求還會多算 embedding，不做。
 - **Prompt caching**：走檢索路線時，system prompt 太短，達不到最低快取長度，先不使用。之後 prompt 變長再評估。
 - **成本保護**（2026-12-02 使用者決定，以公益服務為目標、不燒自己的錢）：程式在 `lib/cost-guard.ts`（純邏輯，有測試）、`lib/cost-guard-db.ts`，資料表與函式在 migration `cost_guard`。資料庫出錯時一律放行並寫 log，最後由 Gemini 後台的每月花費上限擋著。
   - [x] 依 IP 限流：問答每分鐘 6 次、每天 40 次；截圖每分鐘 3 次、每天 10 次（熱門問題不算）。IP 只存 HMAC 雜湊（`usage_events`，約保留 3 天）
