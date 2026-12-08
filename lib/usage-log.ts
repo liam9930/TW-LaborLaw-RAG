@@ -12,6 +12,10 @@ export interface ChatUsageLog {
   totalTokens?: number;
   finishReason?: string;
   durationMs: number;
+  /** 各階段耗時（毫秒），例如 rateLimit、embed、search、cache；見 lib/stage-timer.ts */
+  stagesMs?: Record<string, number>;
+  /** 從收到請求到 LLM 送出第一個字（毫秒） */
+  firstTokenMs?: number;
 }
 
 export function usageFields(usage: LanguageModelUsage): Pick<ChatUsageLog, 'inputTokens' | 'outputTokens' | 'reasoningTokens' | 'totalTokens'> {

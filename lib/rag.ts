@@ -12,6 +12,7 @@ import { PENALTY_INDEX } from '@/lib/penalties-data';
 import { buildSystemPrompt, buildUserPrompt, formatAmbiguousArticleReply, formatArticleReply, NOT_FOUND_PHRASE, NOT_FOUND_REPLY } from '@/lib/prompt';
 import { findArticle, retrieveWithSupplements } from '@/lib/retrieve';
 import { RETRIEVAL_SETTINGS } from '@/lib/retrieval-settings';
+import type { StageTimer } from '@/lib/stage-timer';
 
 /** 回答方式：直接回覆（條號直查、查不到）不呼叫 LLM；其餘把條文和問題交給 LLM。 */
 export type AnswerPlan =
@@ -38,6 +39,8 @@ export interface PlanOptions {
   minimumWage?: boolean;
   /** 台灣時間的今天 YYYY-MM-DD，決定哪一筆公告現在生效；沒給就用現在的時間 */
   today?: string;
+  /** 記錄各階段耗時（Route Handler 寫進 chat_usage log） */
+  timer?: StageTimer;
 }
 
 /** Route Handler 與回答評測共用：決定這一題要怎麼回答。 */
@@ -46,6 +49,7 @@ export async function planAnswer(question: string, options: PlanOptions = {}): P
   const articleQuery = parseArticleOnlyQuery(question);
   if (articleQuery) {
     const articles = await findArticle(articleQuery.law, articleQuery.articleNo);
+    options.timer?.mark('lookup');
     // 沒寫法規、又不只一部法規有這一條：請使用者補上法規名稱，不猜是哪一部
     if (articleQuery.law === null && articles.length > 1) {
       const example = findLaw(articles[0].lawName);
@@ -67,9 +71,9 @@ export async function planAnswer(question: string, options: PlanOptions = {}): P
   // 勞動部問答、函釋用同一個問題向量一起找（PLAN.md §8 第 9、10 步）；條文查不到時不單靠問答或函釋回答
   const faqSettings = options.faqSettings ?? FAQ_SETTINGS;
   const interpSettings = options.interpSettings ?? INTERP_SETTINGS;
-  let { articles, faqs, interps, embedding } = await retrieveWithSupplements(question, RETRIEVAL_SETTINGS, faqSettings, interpSettings);
+  let { articles, faqs, interps, embedding } = await retrieveWithSupplements(question, RETRIEVAL_SETTINGS, faqSettings, interpSettings, options.timer);
   if (articles.length === 0 && options.previousQuestion) {
-    ({ articles, faqs, interps, embedding } = await retrieveWithSupplements(`${options.previousQuestion}\n${question}`, RETRIEVAL_SETTINGS, faqSettings, interpSettings));
+    ({ articles, faqs, interps, embedding } = await retrieveWithSupplements(`${options.previousQuestion}\n${question}`, RETRIEVAL_SETTINGS, faqSettings, interpSettings, options.timer));
   }
   if (articles.length === 0) {
     return { kind: 'direct', reason: 'not-found', articles: [], reply: NOT_FOUND_REPLY };
@@ -82,6 +86,7 @@ export async function planAnswer(question: string, options: PlanOptions = {}): P
       PENALTY_INDEX,
     );
     articles = [...articles, ...(await fetchArticlesByKey(penaltyKeys))];
+    options.timer?.mark('penalties');
   }
 
   // 4. 問到最低工資、或檢索到最低工資相關條文時，帶出勞動部公告的金額（PLAN.md §8 第 14 步）；條文查不到時不單靠公告回答（上面已經返回）
