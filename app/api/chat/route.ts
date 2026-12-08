@@ -2,7 +2,7 @@ import { createUIMessageStream, createUIMessageStreamResponse, streamText, toUIM
 import type { ChatUIMessage } from '@/lib/chat-types';
 import { extractHistory, extractQuestion } from '@/lib/chat-request';
 import { articleKey } from '@/lib/article-ref';
-import { ANSWER_CACHE_MIN_SIMILARITY, answerCacheKey, BUDGET_EXCEEDED_REPLY, clientIp, rateLimitReply, shouldUseAnswerCache } from '@/lib/cost-guard';
+import { ANSWER_CACHE_MIN_SIMILARITY, answerCacheKey, BUDGET_EXCEEDED_REPLY, clientIp, isSpendingCapError, rateLimitReply, shouldUseAnswerCache, SPENDING_CAP_REPLY } from '@/lib/cost-guard';
 import { checkRateLimit, findCachedAnswer, reserveLlmCall, saveCachedAnswer } from '@/lib/cost-guard-db';
 import { CHAT_MODEL, chatModelSettings } from '@/lib/llm';
 import { linksForKeys } from '@/lib/official-links';
@@ -15,6 +15,7 @@ import { POPULAR_ANSWERS } from '@/lib/popular-data';
 import { NOT_FOUND_PHRASE } from '@/lib/prompt';
 import { planAnswer, type AnswerPlan } from '@/lib/rag';
 import { createStageTimer } from '@/lib/stage-timer';
+import { peekBeforeText } from '@/lib/stream-peek';
 import { logChatUsage, usageFields } from '@/lib/usage-log';
 
 /** 問答 API：檢索條文 → 串流回答（PLAN.md §5.3）。 */
@@ -80,18 +81,15 @@ export async function POST(request: Request): Promise<Response> {
         OFFICIAL_LINKS,
         plan.articles.map((article) => articleKey(article.lawName, article.articleNo)),
       );
-      writer.write({
-        type: 'data-articles',
-        id: 'articles',
-        data: {
-          articles: plan.articles,
-          officialLinks,
-          showNextSteps: plan.kind === 'llm',
-          faqs: plan.kind === 'llm' ? plan.faqs : (plan.faqs ?? popular?.faqs ?? []),
-          interps: plan.kind === 'llm' ? plan.interps : (plan.interps ?? popular?.interps ?? []),
-          wages: plan.kind === 'llm' ? plan.wages : (plan.wages ?? popular?.wages ?? []),
-        },
-      });
+      const articlesData = {
+        articles: plan.articles,
+        officialLinks,
+        showNextSteps: plan.kind === 'llm',
+        faqs: plan.kind === 'llm' ? plan.faqs : (plan.faqs ?? popular?.faqs ?? []),
+        interps: plan.kind === 'llm' ? plan.interps : (plan.interps ?? popular?.interps ?? []),
+        wages: plan.kind === 'llm' ? plan.wages : (plan.wages ?? popular?.wages ?? []),
+      };
+      writer.write({ type: 'data-articles', id: 'articles', data: articlesData });
 
       if (plan.kind === 'direct') {
         // 條號直查、查不到、當天額度用完：不呼叫 LLM
@@ -130,7 +128,18 @@ export async function POST(request: Request): Promise<Response> {
           logChatUsage({ kind: 'llm', model, articleCount: plan.articles.length, finishReason: 'abort', durationMs: timer.elapsed(), stagesMs: timer.stages(), firstTokenMs });
         },
       });
-      writer.merge(toUIMessageStream({ stream: result.stream, sendStart: false, sendReasoning: false }));
+      // 還沒出字就碰到 Gemini 每月花費上限：和每日額度用完一樣，改成只顯示條文卡片與說明，不顯示錯誤與重試（重試也不會成功）
+      const { errorBeforeText, stream: answerStream } = await peekBeforeText(result.stream);
+      if (errorBeforeText !== null && isSpendingCapError(errorBeforeText)) {
+        await answerStream.cancel();
+        // 同一個 id 的 data part 會覆蓋前一個：關掉「下一步建議」
+        writer.write({ type: 'data-articles', id: 'articles', data: { ...articlesData, showNextSteps: false } });
+        writeDirectReply(writer, SPENDING_CAP_REPLY);
+        console.error('chat 失敗：Gemini 已達花費上限，改成只顯示條文');
+        logChatUsage({ kind: 'direct', reason: 'spending-cap', articleCount: plan.articles.length, durationMs: timer.elapsed(), stagesMs: timer.stages() });
+        return;
+      }
+      writer.merge(toUIMessageStream({ stream: answerStream, sendStart: false, sendReasoning: false }));
     },
     onError: (error) => {
       console.error('chat 失敗：', error instanceof Error ? error.message : error);
