@@ -51,6 +51,23 @@ export interface RetrievedInterp {
   similarity: number;
 }
 
+/**
+ * 這一輪送進 prompt 的勞動部最低工資公告（PLAN.md §8 第 14 步），只來自人工整理的 data/minimum-wage.json。
+ * label 是這一輪的代號（A 是現在生效、B 是已公告還沒生效），回答用「（勞動部公告 A）」標註。
+ */
+export interface WageNotice {
+  label: string;
+  status: 'current' | 'upcoming';
+  name: '最低工資' | '基本工資';
+  announcedOn: string;
+  effectiveOn: string;
+  monthly: number;
+  hourly: number;
+  /** 勞動部頁面，必須是 https://www.mol.gov.tw/ 開頭 */
+  sourceUrl: string;
+  checkedAt: string;
+}
+
 /** 前後端共用的訊息型別：檢索結果與勞動部連結透過 data-articles part 送到前端。 */
 export interface ArticlesData {
   articles: RetrievedArticle[];
@@ -60,6 +77,8 @@ export interface ArticlesData {
   faqs?: RetrievedFaq[];
   /** 這一輪送進 prompt 的勞動部函釋；沒有時為空陣列或未提供（舊訊息） */
   interps?: RetrievedInterp[];
+  /** 這一輪送進 prompt 的勞動部最低工資公告；沒有時為空陣列或未提供（舊訊息） */
+  wages?: WageNotice[];
   /** 是否在回答下方顯示固定的「下一步」區塊（只有 LLM 回答才顯示；條號直查、查不到、熱門問題不顯示） */
   showNextSteps?: boolean;
 }

@@ -21,7 +21,7 @@ describe('buildSystemPrompt', () => {
   const prompt = buildSystemPrompt();
 
   it('包含兩條硬規則：只根據條文、每一句標條號，查不到就說查不到', () => {
-    expect(prompt).toContain('只根據提供的條文、勞動部問答與勞動部函釋回答');
+    expect(prompt).toContain('只根據提供的條文、勞動部問答、勞動部函釋與勞動部最低工資公告回答');
     expect(prompt).toContain('每一句都要在句尾');
     expect(prompt).toContain('（勞基法第 32 條）');
     expect(prompt).toContain(NOT_FOUND_PHRASE);
@@ -115,5 +115,36 @@ describe('buildUserPrompt 勞動部問答', () => {
 
   it('沒有問答時不出現問答區塊', () => {
     expect(buildUserPrompt('產假扣全勤合法嗎', [article9_1])).not.toContain('勞動部問答');
+  });
+});
+
+describe('buildUserPrompt 勞動部最低工資公告', () => {
+  const wage = {
+    label: 'A',
+    status: 'current' as const,
+    name: '最低工資' as const,
+    announcedOn: '2025-10-21',
+    effectiveOn: '2026-01-01',
+    monthly: 29500,
+    hourly: 196,
+    sourceUrl: 'https://www.mol.gov.tw/1607/28162/28166/28180/99861/28184/29016/',
+    checkedAt: '2026-12-08',
+  };
+
+  it('有公告時放在問題前面，附上今天的日期', () => {
+    const prompt = buildUserPrompt('最低工資多少', [article9_1], [], [], [wage], '2026-12-08');
+    expect(prompt).toContain(
+      '\n\n勞動部最低工資公告（今天是 2026-12-08）：\n[勞動部公告 A]現在生效：2026-01-01 起，每月最低工資 29,500 元，每小時最低工資 196 元（勞動部 2025-10-21 發布）\n\n問題：\n最低工資多少',
+    );
+  });
+
+  it('system prompt 要求寫出生效日、分開現在生效與尚未生效的金額', () => {
+    const system = buildSystemPrompt();
+    expect(system).toContain('（勞動部公告 A）');
+    expect(system).toContain('一定要寫出生效日');
+  });
+
+  it('沒有公告時不出現公告區塊', () => {
+    expect(buildUserPrompt('最低工資多少', [article9_1])).not.toContain('勞動部最低工資公告（');
   });
 });

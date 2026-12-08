@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { LAWS } from '@/lib/laws';
+import { MINIMUM_WAGES } from '@/lib/minimum-wage-data';
 import { REPO_URL, SHARED_OPEN_GRAPH, SITE_NAME } from '@/lib/site';
 import { DataVersionSection } from '../components/DataVersion';
 
@@ -27,6 +28,12 @@ const EVAL_SUMMARY = [
   { name: '不該拒答卻拒答', value: '3%', meaning: '能回答的 62 題中，整題回查不到的比例（2 題）' },
 ] as const;
 
+/** 最低工資資料最後一次人工核對的日期（data/minimum-wage.json 各筆 checkedAt 的最大值） */
+const latestWageCheck =
+  MINIMUM_WAGES.map((wage) => wage.checkedAt)
+    .sort()
+    .at(-1) ?? '未核對';
+
 /** 說明頁（Server Component）：除了「資料版本」區塊讀資料庫（快取一小時），其餘是靜態內容。 */
 export default function AboutPage() {
   return (
@@ -38,7 +45,8 @@ export default function AboutPage() {
         <p>用日常用語提問，系統會從勞動法規條文中找出相關條文，再根據這些條文回答。回答的每一句都會標出依據的條號，下方列出引用的條文卡片，可以點開法務部的原文。</p>
         <p>
           目前收錄：{LAWS.map((law) => `《${law.name}》`).join('、')}
-          的現行條文本文、勞動部常見問答（勞動部對常見問題的說明，約七成放進資料庫，其餘用來評測），以及《勞動基準法》《勞動基準法施行細則》《勞工請假規則》《最低工資法》相關、沒有廢止的勞動部函釋（勞動法令查詢系統，每月更新）。
+          的現行條文本文、勞動部常見問答（勞動部對常見問題的說明，約七成放進資料庫，其餘用來評測）、《勞動基準法》《勞動基準法施行細則》《勞工請假規則》《最低工資法》相關、沒有廢止的勞動部函釋（勞動法令查詢系統，每月更新），以及勞動部每年公告的最低工資金額（人工對照勞動部頁面整理，最後核對：
+          {latestWageCheck}）。
         </p>
       </section>
 
@@ -52,6 +60,10 @@ export default function AboutPage() {
           <li>
             也會找出相關的勞動部函釋：優先找掛在這次找到的條文底下的函釋，再找意思最接近的。回答會標成「勞動部函釋
             A」並另外列出函釋卡片，附發文字號、日期與勞動法令查詢系統原文；函釋是勞動部的行政解釋，不是法律條文，發文後法條若有修正，以條文為準。
+          </li>
+          <li>
+            問到最低工資，或找到的條文是《最低工資法》、勞基法第 21 條時，會一併提供勞動部公告的金額：現在生效的那一筆，以及已經公告、還沒生效的下一筆。回答會標成「勞動部公告
+            A」並寫出生效日，另外列出公告卡片，連到勞動部頁面；這是勞動部依最低工資法公告的金額，不是法律條文。
           </li>
           <li>只輸入條號（例如「勞基法第 42 條」）時，直接顯示條文原文，不經過 AI。</li>
         </ol>
@@ -100,9 +112,9 @@ export default function AboutPage() {
       <section className="flex flex-col gap-2">
         <h2 className="text-lg font-bold">限制</h2>
         <ul className="list-disc pl-6">
-          <li>只依法條本文、勞動部常見問答與部分勞動部函釋（只收上述 4 部法規相關、沒有廢止的），不含其他法規的函釋、法院判決與實務見解，也不是法律意見。</li>
+          <li>只依法條本文、勞動部常見問答、部分勞動部函釋（只收上述 4 部法規相關、沒有廢止的）與勞動部最低工資公告，不含其他法規的函釋、法院判決與實務見解，也不是法律意見。</li>
           <li>AI 仍可能把條文意思講錯；請以卡片中的條文原文為準，重要事情請洽勞動部 1955 專線或各縣市勞工局。</li>
-          <li>每年公告的金額（例如最低工資）不在條文裡，卡片會附上勞動部的說明頁面。</li>
+          <li>最低工資以外、由主管機關另外公告的金額不在條文裡，不會回答金額；最低工資是人工整理的，勞動部公告新的金額後才會更新。</li>
           <li>多輪對話只參考最近 3 輪；每一輪都只根據這一輪找到的條文回答。</li>
           <li>網站用 Vercel Web Analytics 與 Speed Insights 統計瀏覽次數與載入速度，不使用 cookie，也不收集你輸入的問題內容。</li>
         </ul>

@@ -41,6 +41,11 @@ export function faqCardId(messageId: string, label: string): string {
   return `faq-${messageId}-${label}`.replace(/[^\w-]/g, '_');
 }
 
+/** 勞動部最低工資公告卡片的 HTML id（回答裡的「勞動部公告 A」標籤連到這裡）。 */
+export function wageCardId(messageId: string, label: string): string {
+  return `wage-${messageId}-${label}`.replace(/[^\w-]/g, '_');
+}
+
 /** 勞動部函釋卡片的 HTML id（回答裡的「勞動部函釋 A」標籤連到這裡）。 */
 export function interpCardId(messageId: string, label: string): string {
   return `interp-${messageId}-${label}`.replace(/[^\w-]/g, '_');

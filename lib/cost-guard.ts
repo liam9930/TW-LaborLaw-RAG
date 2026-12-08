@@ -1,6 +1,6 @@
 import { createHash, createHmac } from 'node:crypto';
 import { articleKey } from '@/lib/article-ref';
-import type { RetrievedArticle, RetrievedFaq, RetrievedInterp } from '@/lib/chat-types';
+import type { RetrievedArticle, RetrievedFaq, RetrievedInterp, WageNotice } from '@/lib/chat-types';
 import { isLongQuestion } from '@/lib/chat-request';
 
 /**
@@ -65,13 +65,15 @@ export interface AnswerCacheSources {
   articles: readonly RetrievedArticle[];
   faqs: readonly RetrievedFaq[];
   interps: readonly RetrievedInterp[];
+  /** 勞動部最低工資公告；跨過生效日時帶入的公告（與代號）會變，快取就不會命中 */
+  wages?: readonly WageNotice[];
 }
 
 /**
  * 回答快取的鍵：模型、system prompt 與這一輪送進 prompt 的來源（含順序、代號與內容）完全相同才會一樣。
  * 所以命中的舊回答裡的條號、問答代號、函釋代號一定對得上這一輪的卡片；修法、改 prompt、換模型後自然不再命中。
  */
-export function answerCacheKey({ model, system, articles, faqs, interps }: AnswerCacheSources): string {
+export function answerCacheKey({ model, system, articles, faqs, interps, wages = [] }: AnswerCacheSources): string {
   const payload = JSON.stringify({
     v: ANSWER_CACHE_VERSION,
     model,
@@ -79,6 +81,7 @@ export function answerCacheKey({ model, system, articles, faqs, interps }: Answe
     articles: articles.map((article) => [articleKey(article.lawName, article.articleNo), article.content]),
     faqs: faqs.map((faq) => [faq.label, faq.id, faq.question, faq.answer]),
     interps: interps.map((interp) => [interp.label, interp.id, interp.subject, interp.body]),
+    wages: wages.map((wage) => [wage.label, wage.status, wage.name, wage.effectiveOn, wage.monthly, wage.hourly]),
   });
   return createHash('sha256').update(payload).digest('hex');
 }

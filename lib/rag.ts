@@ -1,9 +1,12 @@
 import { articleKey, parseArticleOnlyQuery } from '@/lib/article-ref';
 import { isLongQuestion } from '@/lib/chat-request';
-import type { RetrievedArticle, RetrievedFaq, RetrievedInterp } from '@/lib/chat-types';
+import type { RetrievedArticle, RetrievedFaq, RetrievedInterp, WageNotice } from '@/lib/chat-types';
+import { toTaipeiDate } from '@/lib/data-version';
 import { FAQ_SETTINGS, type FaqSettings } from '@/lib/faq';
 import { INTERP_SETTINGS, type InterpSettings } from '@/lib/interp';
 import { citationName, findLaw, LAWS } from '@/lib/laws';
+import { selectWageNotices, wantsMinimumWage } from '@/lib/minimum-wage';
+import { MINIMUM_WAGES } from '@/lib/minimum-wage-data';
 import { selectPenalties, wantsPenalties } from '@/lib/penalties';
 import { PENALTY_INDEX } from '@/lib/penalties-data';
 import { buildSystemPrompt, buildUserPrompt, formatAmbiguousArticleReply, formatArticleReply, NOT_FOUND_PHRASE, NOT_FOUND_REPLY } from '@/lib/prompt';
@@ -20,8 +23,9 @@ export type AnswerPlan =
       reply: string;
       faqs?: RetrievedFaq[];
       interps?: RetrievedInterp[];
+      wages?: WageNotice[];
     }
-  | { kind: 'llm'; articles: RetrievedArticle[]; faqs: RetrievedFaq[]; interps: RetrievedInterp[]; system: string; prompt: string; embedding: number[] };
+  | { kind: 'llm'; articles: RetrievedArticle[]; faqs: RetrievedFaq[]; interps: RetrievedInterp[]; wages: WageNotice[]; system: string; prompt: string; embedding: number[] };
 
 export interface PlanOptions {
   /** 上一則使用者問題；這一輪單獨檢索查不到時，合併上一題再檢索一次（追問，例如「那休息日呢」） */
@@ -30,6 +34,10 @@ export interface PlanOptions {
   faqSettings?: FaqSettings;
   /** 勞動部函釋的檢索設定；評測「加入函釋前」時傳 NO_INTERP */
   interpSettings?: InterpSettings;
+  /** 是否帶出勞動部最低工資公告；評測「加入公告前」時傳 false（PLAN.md §8 第 14 步） */
+  minimumWage?: boolean;
+  /** 台灣時間的今天 YYYY-MM-DD，決定哪一筆公告現在生效；沒給就用現在的時間 */
+  today?: string;
 }
 
 /** Route Handler 與回答評測共用：決定這一題要怎麼回答。 */
@@ -76,7 +84,12 @@ export async function planAnswer(question: string, options: PlanOptions = {}): P
     articles = [...articles, ...(await fetchArticlesByKey(penaltyKeys))];
   }
 
-  return { kind: 'llm', articles, faqs, interps, system: buildSystemPrompt(), prompt: buildUserPrompt(question, articles, faqs, interps), embedding };
+  // 4. 問到最低工資、或檢索到最低工資相關條文時，帶出勞動部公告的金額（PLAN.md §8 第 14 步）；條文查不到時不單靠公告回答（上面已經返回）
+  const today = options.today ?? toTaipeiDate(new Date().toISOString()) ?? new Date().toISOString().slice(0, 10);
+  const articleKeys = articles.map((article) => articleKey(article.lawName, article.articleNo));
+  const wages = options.minimumWage !== false && wantsMinimumWage(question, articleKeys) ? selectWageNotices(MINIMUM_WAGES, today) : [];
+
+  return { kind: 'llm', articles, faqs, interps, wages, system: buildSystemPrompt(), prompt: buildUserPrompt(question, articles, faqs, interps, wages, today), embedding };
 }
 
 /** 依 articleKey（「勞動基準法:79」）取出條文。 */

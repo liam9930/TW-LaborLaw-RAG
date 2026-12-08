@@ -2,11 +2,12 @@
 
 import { articleKey } from '@/lib/article-ref';
 import { groupSentences, sameAsPrevious } from '@/lib/answer-sentences';
-import { cardId, faqCardId, interpCardId, summarizeContent } from '@/lib/cards';
-import type { RetrievedArticle, RetrievedFaq, RetrievedInterp } from '@/lib/chat-types';
+import { cardId, faqCardId, interpCardId, summarizeContent, wageCardId } from '@/lib/cards';
+import type { RetrievedArticle, RetrievedFaq, RetrievedInterp, WageNotice } from '@/lib/chat-types';
 import { segmentAnswer, type AnswerSegment, type Citation } from '@/lib/citations';
 import type { FaqCitation } from '@/lib/faq';
 import type { InterpCitation } from '@/lib/interp';
+import { describeWageNotice, WAGE_STATUS_TEXT, type WageCitation } from '@/lib/minimum-wage';
 import { CitationTag, type TagPreview } from './CitationTag';
 
 /** 預覽浮窗的本文最多幾個字 */
@@ -31,9 +32,11 @@ export function AnswerText({
   citations,
   faqCitations,
   interpCitations,
+  wageCitations = [],
   articles,
   faqs,
   interps,
+  wages = [],
   streaming = false,
   highlightedCardId = null,
 }: {
@@ -42,13 +45,15 @@ export function AnswerText({
   citations: readonly Citation[];
   faqCitations: readonly FaqCitation[];
   interpCitations: readonly InterpCitation[];
+  wageCitations?: readonly WageCitation[];
   articles: readonly RetrievedArticle[];
   faqs: readonly RetrievedFaq[];
   interps: readonly RetrievedInterp[];
+  wages?: readonly WageNotice[];
   streaming?: boolean;
   highlightedCardId?: string | null;
 }) {
-  const sentences = groupSentences(segmentAnswer(text, citations, faqCitations, interpCitations));
+  const sentences = groupSentences(segmentAnswer(text, citations, faqCitations, interpCitations, wageCitations));
   const repeated = sameAsPrevious(sentences);
 
   function resolve(segment: AnswerSegment): ResolvedTag | null {
@@ -69,6 +74,20 @@ export function AnswerText({
               title: interp.subject,
               meta: `${interp.issuer}・${interp.docNo}${interp.issuedOn ? `・${interp.issuedOn}` : ''}`,
               body: summarizeContent(interp.body, PREVIEW_CHARS),
+            },
+          }
+        : null;
+    }
+    if (segment.type === 'wage') {
+      const wage = wages.find((item) => item.label === segment.citation.label);
+      return wage
+        ? {
+            cardId: wageCardId(messageId, wage.label),
+            preview: {
+              badge: `勞動部公告 ${wage.label}（不是法律條文）`,
+              title: `${wage.name}（${WAGE_STATUS_TEXT[wage.status]}）`,
+              meta: `勞動部 ${wage.announcedOn} 發布`,
+              body: describeWageNotice(wage),
             },
           }
         : null;
@@ -102,20 +121,29 @@ export function AnswerText({
       );
     }
     if (tag) {
-      // 條文用嘴紅色、勞動部問答用天藍色、函釋用紫色，三種來源分開
+      // 條文用嘴紅色、勞動部問答用天藍色、函釋用紫色、最低工資公告用綠色，四種來源分開
       const className =
         segment.type === 'faq'
           ? 'rounded bg-sky-100 px-1 text-sky-900 no-underline hover:bg-sky-200 dark:bg-sky-900/40 dark:text-sky-100 dark:hover:bg-sky-900/70'
           : segment.type === 'interp'
             ? 'rounded bg-violet-100 px-1 text-violet-900 no-underline hover:bg-violet-200 dark:bg-violet-900/40 dark:text-violet-100 dark:hover:bg-violet-900/70'
-            : 'rounded-md bg-cite px-1.5 font-medium text-cite-fg no-underline hover:bg-cite-hover';
+            : segment.type === 'wage'
+              ? 'rounded bg-emerald-100 px-1 text-emerald-900 no-underline hover:bg-emerald-200 dark:bg-emerald-900/40 dark:text-emerald-100 dark:hover:bg-emerald-900/70'
+              : 'rounded-md bg-cite px-1.5 font-medium text-cite-fg no-underline hover:bg-cite-hover';
       return (
         <CitationTag key={index} cardId={tag.cardId} className={className} preview={tag.preview} stamp={streaming} cardsReady={!streaming}>
           {segment.citation.text}
         </CitationTag>
       );
     }
-    const kind = segment.type === 'faq' ? '這個問答代號不在這次檢索到的問答裡' : segment.type === 'interp' ? '這個函釋代號不在這次檢索到的函釋裡' : '這個條號不在這次檢索到的條文裡';
+    const kind =
+      segment.type === 'faq'
+        ? '這個問答代號不在這次檢索到的問答裡'
+        : segment.type === 'interp'
+          ? '這個函釋代號不在這次檢索到的函釋裡'
+          : segment.type === 'wage'
+            ? '這個公告代號不在這次提供的最低工資公告裡'
+            : '這個條號不在這次檢索到的條文裡';
     return (
       <span key={index} className="rounded bg-amber-100 px-1 text-amber-900 dark:bg-amber-900/40 dark:text-amber-100" title={`${kind}，無法驗證`}>
         {segment.citation.text}

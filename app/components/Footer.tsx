@@ -7,10 +7,11 @@ const SOURCES = [
   { href: 'https://law.moj.gov.tw/', label: '法務部全國法規資料庫' },
   { href: 'https://www.mol.gov.tw/1607/28690/2282/', label: '勞動部常見問答' },
   { href: 'https://laws.mol.gov.tw/', label: '勞動部勞動法令查詢系統（函釋）' },
+  { href: 'https://www.mol.gov.tw/1607/28162/28166/28180/99861/28184/29016/', label: '勞動部歷年最低工資／基本工資調整' },
 ] as const;
 
 /**
- * 頁尾（Server Component）：固定顯示資料來源、勞動部問答與函釋的授權與免責聲明（CLAUDE.md RAG 硬規則）。
+ * 頁尾（Server Component）：固定顯示資料來源（含勞動部最低工資公告）、勞動部問答與函釋的授權與免責聲明（CLAUDE.md RAG 硬規則）。
  * 左欄是聲明，右欄是資料來源；最下面一列是資料核對日期與頁面連結。
  */
 export function Footer() {
@@ -22,7 +23,7 @@ export function Footer() {
             <MagpieMark size={28} detailed={false} />
             <span className="font-black tracking-wide">小鵲勞動法規問答</span>
           </Link>
-          <p className="leading-6 font-medium text-foreground">依中華民國（臺灣）現行法條本文、勞動部常見問答與部分勞動部函釋，非法律意見；不適用其他國家或地區。</p>
+          <p className="leading-6 font-medium text-foreground">依中華民國（臺灣）現行法條本文、勞動部常見問答、部分勞動部函釋與勞動部最低工資公告，非法律意見；不適用其他國家或地區。</p>
           <p className="leading-6">個案問題請洽勞動部 1955 專線或各縣市勞工局。</p>
         </div>
         <section aria-labelledby="footer-sources" className="flex flex-col gap-2">

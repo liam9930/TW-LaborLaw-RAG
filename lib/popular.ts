@@ -1,16 +1,19 @@
-import type { RetrievedArticle, RetrievedFaq, RetrievedInterp } from '@/lib/chat-types';
+import type { RetrievedArticle, RetrievedFaq, RetrievedInterp, WageNotice } from '@/lib/chat-types';
+import { sameWageNotices } from '@/lib/minimum-wage';
 
 /**
  * 熱門問題（PLAN.md §5.4）：回答由 scripts/generate-popular-answers.ts 預先產生，存在 data/popular-answers.json，
  * 使用者點選時直接回覆，不呼叫 LLM。改動清單後要重新產生（pnpm popular）。
+ * 2026-12-08 使用者決定：勞工、老闆、人資角度都要有，再加一題最低工資（PLAN.md §8 第 14 步）；
+ * 換掉「加班費怎麼算？」「公司要資遣我，要提前多久通知？」「被資遣可以拿多少資遣費？」，舊網址在 next.config.ts 轉到首頁。
  */
 export const POPULAR_QUESTIONS: readonly string[] = [
   '老闆要我加班可以拒絕嗎？',
   '特休有幾天？',
-  '加班費怎麼算？',
   '請病假會被扣全勤獎金嗎？',
-  '公司要資遣我，要提前多久通知？',
-  '被資遣可以拿多少資遣費？',
+  '現在最低工資是多少？',
+  '員工要離職，要提前多久跟公司說？',
+  '員工請特休，公司可以不准嗎？',
 ];
 
 /**
@@ -20,10 +23,10 @@ export const POPULAR_QUESTIONS: readonly string[] = [
 export const POPULAR_SLUGS: Readonly<Record<string, string>> = {
   '老闆要我加班可以拒絕嗎？': 'refuse-overtime',
   '特休有幾天？': 'annual-leave',
-  '加班費怎麼算？': 'overtime-pay',
   '請病假會被扣全勤獎金嗎？': 'sick-leave-attendance-bonus',
-  '公司要資遣我，要提前多久通知？': 'layoff-notice',
-  '被資遣可以拿多少資遣費？': 'severance-pay',
+  '現在最低工資是多少？': 'minimum-wage',
+  '員工要離職，要提前多久跟公司說？': 'resignation-notice',
+  '員工請特休，公司可以不准嗎？': 'deny-annual-leave',
 };
 
 /**
@@ -46,6 +49,8 @@ export interface PopularAnswer {
   faqs: RetrievedFaq[];
   /** 產生回答時送進 prompt 的勞動部函釋（第 10 步之前產生的回答沒有） */
   interps: RetrievedInterp[];
+  /** 產生回答時送進 prompt 的勞動部最低工資公告（第 14 步之前產生的回答沒有）；和現在的公告不同時，對話區改成即時回答 */
+  wages: WageNotice[];
   model: string | null;
   generatedAt: string;
 }
@@ -91,6 +96,20 @@ const isInterp = (value: unknown): value is RetrievedInterp =>
   value.sourceUrl.startsWith('https://laws.mol.gov.tw/') &&
   typeof value.similarity === 'number';
 
+const isWage = (value: unknown): value is WageNotice =>
+  isRecord(value) &&
+  typeof value.label === 'string' &&
+  (value.status === 'current' || value.status === 'upcoming') &&
+  (value.name === '最低工資' || value.name === '基本工資') &&
+  typeof value.announcedOn === 'string' &&
+  typeof value.effectiveOn === 'string' &&
+  typeof value.monthly === 'number' &&
+  typeof value.hourly === 'number' &&
+  // 公告卡片的連結只能是勞動部網站
+  typeof value.sourceUrl === 'string' &&
+  value.sourceUrl.startsWith('https://www.mol.gov.tw/') &&
+  typeof value.checkedAt === 'string';
+
 /** 驗證 data/popular-answers.json；格式不符時丟出錯誤。 */
 export function parsePopularAnswers(raw: unknown): PopularAnswer[] {
   if (!Array.isArray(raw)) throw new Error('popular-answers.json 必須是陣列');
@@ -103,9 +122,19 @@ export function parsePopularAnswers(raw: unknown): PopularAnswer[] {
     if (!Array.isArray(faqs) || !faqs.every(isFaq)) throw new Error(`popular-answers.json 第 ${index} 筆的 faqs 格式不符`);
     const interps: unknown = item.interps ?? [];
     if (!Array.isArray(interps) || !interps.every(isInterp)) throw new Error(`popular-answers.json 第 ${index} 筆的 interps 格式不符`);
+    const wages: unknown = item.wages ?? [];
+    if (!Array.isArray(wages) || !wages.every(isWage)) throw new Error(`popular-answers.json 第 ${index} 筆的 wages 格式不符`);
     if (item.model !== null && typeof item.model !== 'string') throw new Error(`popular-answers.json 第 ${index} 筆的 model 格式不符`);
-    return { question: item.question, answer: item.answer, articles: item.articles, faqs, interps, model: item.model, generatedAt: item.generatedAt };
+    return { question: item.question, answer: item.answer, articles: item.articles, faqs, interps, wages, model: item.model, generatedAt: item.generatedAt };
   });
+}
+
+/**
+ * 預先產生的回答還能不能用：沒帶最低工資公告的永遠可以；帶了公告的，要和今天挑出的公告（currentWages）相同，
+ * 否則金額或「現在生效」已經過時，對話區改成即時回答（PLAN.md §8 第 14 步）。
+ */
+export function isPopularCurrent(popular: Pick<PopularAnswer, 'wages'>, currentWages: readonly WageNotice[]): boolean {
+  return popular.wages.length === 0 || sameWageNotices(popular.wages, currentWages);
 }
 
 /** 問題和熱門問題完全相同（忽略前後空白）時回傳預先產生的回答。 */
@@ -131,7 +160,7 @@ export function findPopularBySlug(answers: readonly PopularAnswer[], slug: strin
  */
 export function popularDescription(answer: string, maxLength = 110): string {
   const plain = answer
-    .replace(/（[^（）]*(第\s*[\d-]+\s*條|勞動部問答|勞動部函釋)[^（）]*）/g, '')
+    .replace(/（[^（）]*(第\s*[\d-]+\s*條|勞動部問答|勞動部函釋|勞動部公告)[^（）]*）/g, '')
     .replace(/\s+/g, ' ')
     .trim();
   return plain.length > maxLength ? `${plain.slice(0, maxLength)}…` : plain;

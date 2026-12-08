@@ -12,6 +12,7 @@ import { AnswerText } from '../../components/AnswerText';
 import { CitationCard } from '../../components/CitationCard';
 import { FaqCard } from '../../components/FaqCard';
 import { InterpCard } from '../../components/InterpCard';
+import { WageCard } from '../../components/WageCard';
 import { MagpieMark } from '../../components/Magpie';
 
 /**
@@ -54,8 +55,8 @@ export default async function PopularQuestionPage({ params }: PageProps<'/q/[slu
   if (!popular) notFound();
 
   const messageId = `q-${slug}`;
-  const { articles, faqs, interps } = popular;
-  const { citations, faqCitations, interpCitations, cited, others: otherArticles, citedFaqs, citedInterps } = analyzeAnswer(popular.answer, articles, faqs, interps);
+  const { articles, faqs, interps, wages } = popular;
+  const { citations, faqCitations, interpCitations, wageCitations, cited, others: otherArticles, citedFaqs, citedInterps, citedWages } = analyzeAnswer(popular.answer, articles, faqs, interps, wages);
   const officialLinks = linksForKeys(
     OFFICIAL_LINKS,
     articles.map((article) => articleKey(article.lawName, article.articleNo)),
@@ -83,9 +84,11 @@ export default async function PopularQuestionPage({ params }: PageProps<'/q/[slu
             citations={citations}
             faqCitations={faqCitations}
             interpCitations={interpCitations}
+            wageCitations={wageCitations}
             articles={articles}
             faqs={faqs}
             interps={interps}
+            wages={wages}
           />
           {cited.length > 0 && (
             <section aria-label="引用條文" className="flex flex-col gap-2">
@@ -116,6 +119,14 @@ export default async function PopularQuestionPage({ params }: PageProps<'/q/[slu
               ))}
             </section>
           )}
+          {citedWages.length > 0 && (
+            <section aria-label="勞動部最低工資公告" className="flex flex-col gap-2">
+              <h2 className="text-sm font-bold text-muted">勞動部最低工資公告（公告金額，不是法律條文）</h2>
+              {citedWages.map((wage) => (
+                <WageCard key={wage.label} messageId={messageId} wage={wage} />
+              ))}
+            </section>
+          )}
           {otherArticles.length > 0 && (
             <details className="text-sm">
               <summary className="cursor-pointer text-muted">其他檢索到、但回答沒有引用的條文（{otherArticles.length} 條）</summary>
@@ -137,6 +148,7 @@ export default async function PopularQuestionPage({ params }: PageProps<'/q/[slu
       <p className="text-sm leading-6 text-muted">
         這個回答由 AI{popular.model ? `（${modelName(popular.model)}）` : ''}於 {generatedDate(popular.generatedAt)}{' '}
         根據上面的條文預先產生，法規修正後會重新產生。請以卡片中的條文原文為準；個案問題請洽勞動部 1955 專線或各縣市勞工局。
+        {wages.length > 0 && ` 最低工資的金額與「現在生效」是依產生當天（${generatedDate(popular.generatedAt)}）的勞動部公告，最新金額請以勞動部頁面為準。`}
       </p>
 
       <Link href="/" className="inline-flex min-h-11 items-center justify-center self-start rounded-xl bg-primary px-5 font-bold text-on-primary">
