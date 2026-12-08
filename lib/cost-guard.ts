@@ -54,6 +54,30 @@ export function rateLimitReply(reason: 'minute' | 'day'): string {
 /** 全站當天的 LLM 額度用完時的回覆；條文、問答、函釋卡片照樣顯示。 */
 export const BUDGET_EXCEEDED_REPLY = '今天的 AI 白話說明額度已經用完（臺灣時間每天 0 點重設）。下方列出這個問題檢索到的相關條文，請直接參考條文原文；也可以改用條號查詢（例如「勞基法第 38 條」）。';
 
+/** Gemini 專案超過每月花費上限時的回覆：和每日額度用完一樣，只顯示檢索到的條文卡片。不寫重設時間（上限由 Google 後台設定）。 */
+export const SPENDING_CAP_REPLY = '目前 AI 白話說明的使用額度已達上限，暫時無法產生說明。下方列出這個問題檢索到的相關條文，請直接參考條文原文；也可以改用條號查詢（例如「勞基法第 38 條」）。';
+
+/** 錯誤裡可能帶有說明文字的欄位：重試錯誤（RetryError）會把原本的錯誤放在 lastError、errors，API 錯誤的原文在 responseBody。 */
+const NESTED_ERROR_KEYS = ['lastError', 'errors', 'cause'] as const;
+
+function errorTexts(error: unknown, depth = 0): string[] {
+  if (depth > 4 || error === null || error === undefined) return [];
+  if (typeof error === 'string') return [error];
+  if (Array.isArray(error)) return error.flatMap((item) => errorTexts(item, depth + 1));
+  if (typeof error !== 'object') return [];
+  const record = error as Record<string, unknown>;
+  const texts = ['message', 'responseBody'].flatMap((key) => (typeof record[key] === 'string' ? [record[key]] : []));
+  return [...texts, ...NESTED_ERROR_KEYS.flatMap((key) => errorTexts(record[key], depth + 1))];
+}
+
+/**
+ * Gemini 回報專案超過（或快要超過）每月花費上限：「exceeded its monthly spending cap」「temporarily rate-limited to prevent exceeding its monthly spending cap」。
+ * 一般的每分鐘速率限制不算（稍後重試就好）。
+ */
+export function isSpendingCapError(error: unknown): boolean {
+  return errorTexts(error).some((text) => /spending cap/i.test(text));
+}
+
 /** 只快取對話第一題、而且是短問題：追問的回答依賴前文；長問題多半是個案情境，不會重複，也可能含個人資料。 */
 export function shouldUseAnswerCache(question: string, historyLength: number): boolean {
   return historyLength === 0 && !isLongQuestion(question);
