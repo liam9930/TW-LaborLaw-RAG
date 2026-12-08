@@ -8,6 +8,7 @@
  *   EVAL_INTERP=off pnpm eval answers                   不送勞動部函釋（第 10 步「加入函釋前」的對照組）
  *   EVAL_WAGE=off pnpm eval answers                     不送勞動部最低工資公告（第 14 步「加入公告前」的對照組）
  *   EVAL_PERSPECTIVE=employer,hr pnpm eval answers      只跑老闆、人事單位角度的題目
+ *   EVAL_THINKING=medium EVAL_MAX_OUTPUT_TOKENS=4096 pnpm eval answers   回答用指定的思考檔位與輸出上限（思考 token 也算在上限內，要一起調高）
  *
  * 勞動部問答放進資料庫後（第 9 步），只用自擬題與 held-out 的勞動部題目；其餘勞動部題目的答案就在資料庫裡，會直接找到自己的答案。
  *
@@ -20,7 +21,7 @@ import { expect, it } from 'vitest';
 import { scoreAnswer, scoreFormat, summarizeAnswers, summarizeFormat, type AnswerSample } from '@/lib/answer-metrics';
 import { articleKey } from '@/lib/article-ref';
 import { isLongQuestion } from '@/lib/chat-request';
-import { CANDIDATE_MODELS, chatModelSettings, type ChatModelId } from '@/lib/llm';
+import { CANDIDATE_MODELS, chatModelSettings, parseMaxOutputTokens, parseThinkingLevel, type ChatModelId } from '@/lib/llm';
 import { FAQ_SETTINGS, NO_FAQ } from '@/lib/faq';
 import { INTERP_SETTINGS, NO_INTERP } from '@/lib/interp';
 import { formatAmount } from '@/lib/minimum-wage';
@@ -67,15 +68,21 @@ interface ModelRun {
   reasoningTokens?: number;
   /** 呼叫 LLM 到拿到完整回答的時間（毫秒） */
   latencyMs?: number;
+  /** 停止原因；length 表示輸出（含思考）超過上限被截斷 */
+  finishReason?: string;
 }
+
+/** EVAL_THINKING=medium 讓回答用指定的思考檔位（比較思考強度用） */
+const thinkingLevel = parseThinkingLevel(process.env.EVAL_THINKING);
+const maxOutputTokens = parseMaxOutputTokens(process.env.EVAL_MAX_OUTPUT_TOKENS);
 
 async function answerWith(evalModel: EvalModel, question: string, plan: AnswerPlan): Promise<ModelRun> {
   if (plan.kind === 'direct') return { answer: plan.reply };
   const model = evalModel;
   const startedAt = performance.now();
-  const { text, totalUsage } = await generateText({ ...chatModelSettings(model), system: plan.system, prompt: plan.prompt });
+  const { text, totalUsage, finishReason } = await generateText({ ...chatModelSettings(model, { thinkingLevel, maxOutputTokens }), system: plan.system, prompt: plan.prompt });
   const latencyMs = Math.round(performance.now() - startedAt);
-  return { answer: text, model, inputTokens: totalUsage.inputTokens, outputTokens: totalUsage.outputTokens, reasoningTokens: totalUsage.outputTokenDetails.reasoningTokens, latencyMs };
+  return { answer: text, model, inputTokens: totalUsage.inputTokens, outputTokens: totalUsage.outputTokens, reasoningTokens: totalUsage.outputTokenDetails.reasoningTokens, latencyMs, finishReason };
 }
 
 const average = (values: readonly (number | undefined)[]) => {
@@ -169,7 +176,11 @@ it('回答品質：引用正確率、拒答正確率', async () => {
       avgLatencyMs: average(llmRuns.map((run) => run.latencyMs)),
       answers: runs.map((run) => ({ ...run, score: scoreAnswer(run), format: scoreFormat(run.answer, run.retrievedKeys, run.penaltyKeys) })),
     });
-    await writeFile(file, `${JSON.stringify({ date, retrieval: { ...RETRIEVAL_SETTINGS }, faq: faqSettings, interp: interpSettings, minimumWage, models: report }, null, 2)}\n`, 'utf8');
+    await writeFile(
+      file,
+      `${JSON.stringify({ date, thinking: thinkingLevel ?? 'default', maxOutputTokens: maxOutputTokens ?? 'default', retrieval: { ...RETRIEVAL_SETTINGS }, faq: faqSettings, interp: interpSettings, minimumWage, models: report }, null, 2)}\n`,
+      'utf8',
+    );
     if (error) console.error(`${model}：${error}`);
   }
 
