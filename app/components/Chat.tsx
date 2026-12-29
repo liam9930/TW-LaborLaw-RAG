@@ -1,11 +1,13 @@
 'use client';
 
 import { useChat } from '@ai-sdk/react';
-import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from 'react';
+import type { Driver } from 'driver.js';
+import { useEffect, useEffectEvent, useRef, useState, useSyncExternalStore, type FormEvent } from 'react';
 import { answerOutcome, type AnswerOutcome } from '@/lib/answer-state';
 import type { ChatUIMessage } from '@/lib/chat-types';
 import { MAX_QUESTION_LENGTH } from '@/lib/chat-request';
 import { splitQuestions } from '@/lib/question-split';
+import { TOUR_DEMO_QUESTION } from '@/lib/tour';
 import { StoppedNotice } from './AnswerActions';
 import { analyzeMessage, AssistantMessage, messageText, sourcesId } from './AssistantMessage';
 import { StopIcon } from './icons';
@@ -14,6 +16,8 @@ import { getHeroPresent, setTyping, subscribeHeroPresence, summonHero } from './
 import { PendingAnswer } from './PendingAnswer';
 import { QuestionPicker } from './QuestionPicker';
 import { ScreenshotUpload } from './ScreenshotUpload';
+import { hasAnswerToShow, startAnswerTour, startInputTour, type TourContinuation } from './tour';
+import { requestTour, TOUR_EVENT, TOUR_PARAM } from './tour-bus';
 
 /** 動畫用的時間點（和 document.timeline 同一個時間軸）；只在事件處理裡呼叫 */
 const now = () => performance.now();
@@ -30,6 +34,8 @@ interface ToastState {
 const TOAST_MS = 6000;
 /** 回答太快時（熱門問題、條號直查），小鵲至少離開這麼久才飛回來，看得出「去找了一趟」 */
 const MIN_AWAY_MS = 300;
+/** 示範題回答完成後，等小鵲飛回來、卡片落下再開始導覽第二段 */
+const TOUR_ANSWER_DELAY_MS = 600;
 
 /** 輸入框 + 對話區。熱門問題清單由 Server Component 傳入，還沒有對話時顯示成按鈕。 */
 export function Chat({ popularQuestions }: { popularQuestions: readonly string[] }) {
@@ -127,18 +133,85 @@ export function Chat({ popularQuestions }: { popularQuestions: readonly string[]
   const [stoppedIds, setStoppedIds] = useState<ReadonlySet<string>>(new Set());
   /** 最近一次送出問題的時間點，給回答泡泡的進場動畫接續播放用 */
   const [enterAt, setEnterAt] = useState<number | undefined>(undefined);
+  /** 導覽（tour.ts）：進行中的 driver、是否在等示範題回答、第二段的延遲計時器 */
+  const tourRef = useRef<Driver | null>(null);
+  const tourWaiting = useRef(false);
+  const tourTimer = useRef<number | undefined>(undefined);
   const { messages, sendMessage, regenerate, stop, status, error, clearError } = useChat<ChatUIMessage>({
     onFinish: ({ message, isError, isAbort }) => {
+      const tourNext = tourWaiting.current;
+      tourWaiting.current = false;
       if (isError || isAbort || message.role !== 'assistant') {
         comeBack('plain', null);
         return;
       }
       const { text, verifiedCount, citedFaqs, citedInterps, citedWages } = analyzeMessage(message);
       comeBack(answerOutcome(text, verifiedCount), { count: verifiedCount, onlyArticles: citedFaqs.length + citedInterps.length + citedWages.length === 0, targetId: sourcesId(message.id) });
+      if (tourNext) {
+        tourTimer.current = window.setTimeout(() => continueTour('demo'), TOUR_ANSWER_DELAY_MS);
+      }
     },
-    onError: () => comeBack('plain', null),
+    onError: () => {
+      tourWaiting.current = false;
+      comeBack('plain', null);
+    },
   });
   const busy = status === 'submitted' || status === 'streaming';
+
+  /** 每開始一次導覽就加一，等版面停下來期間又重新開始或卸載時，舊的第二段就不開始 */
+  const tourRun = useRef(0);
+
+  /** 導覽第二段：介紹最後一則回答與「複製回答」 */
+  function continueTour(continuation: 'demo' | 'existing') {
+    const run = tourRun.current;
+    void startAnswerTour(continuation, () => tourRun.current !== run).then((tour) => {
+      if (tour) tourRef.current = tour;
+    });
+  }
+
+  /**
+   * 開始導覽：還沒有對話時，輸入段結束後送出示範題（熱門問題，不花額度），回答完成再介紹回答與複製；
+   * 已經有對話時不送題目（不是第一題就會呼叫 LLM），改成介紹最後一則回答，沒有可介紹的回答就只介紹輸入方式。
+   */
+  function beginTour() {
+    if (busy) return;
+    tourRef.current?.destroy();
+    window.clearTimeout(tourTimer.current);
+    tourWaiting.current = false;
+    tourRun.current += 1;
+    const continuation: TourContinuation = messages.length === 0 ? 'demo' : hasAnswerToShow() ? 'existing' : 'none';
+    tourRef.current = startInputTour(continuation, () => {
+      if (continuation === 'demo') {
+        tourWaiting.current = true;
+        ask(TOUR_DEMO_QUESTION);
+      } else {
+        continueTour('existing');
+      }
+    });
+  }
+  const onTourRequest = useEffectEvent(beginTour);
+
+  useEffect(() => {
+    const handle = () => onTourRequest();
+    window.addEventListener(TOUR_EVENT, handle);
+    // 從其他頁按導覽：帶 ?tour=1 回到首頁。拿掉參數、開始導覽都放在計時器裡，開發模式重複執行 effect 時才不會漏掉
+    const fromUrl = new URLSearchParams(window.location.search).has(TOUR_PARAM)
+      ? window.setTimeout(() => {
+          const params = new URLSearchParams(window.location.search);
+          params.delete(TOUR_PARAM);
+          const query = params.toString();
+          window.history.replaceState(null, '', `${window.location.pathname}${query ? `?${query}` : ''}${window.location.hash}`);
+          onTourRequest();
+        }, 0)
+      : undefined;
+    return () => {
+      window.removeEventListener(TOUR_EVENT, handle);
+      window.clearTimeout(fromUrl);
+      window.clearTimeout(tourTimer.current);
+      tourRun.current += 1;
+      tourRef.current?.destroy();
+    };
+  }, []);
 
   /** 點提示：捲到這則回答的卡片，提示收起 */
   function showSources() {
@@ -354,7 +427,10 @@ export function Chat({ popularQuestions }: { popularQuestions: readonly string[]
         </div>
         {messages.length === 0 && (
           <p className="text-xs leading-5 text-muted">
-            也可以直接輸入條號，例如「勞基法第 38 條」；或按左邊的圖片按鈕上傳對話或公告的截圖，輸入框的文字會當作補充說明；上傳前請先遮住姓名、電話等個人資料。
+            也可以直接輸入條號，例如「勞基法第 38 條」；或按左邊的圖片按鈕上傳對話或公告的截圖，輸入框的文字會當作補充說明；上傳前請先遮住姓名、電話等個人資料。第一次用？
+            <button type="button" onClick={requestTour} className="text-primary-strong underline underline-offset-2">
+              看導覽
+            </button>
           </p>
         )}
       </form>

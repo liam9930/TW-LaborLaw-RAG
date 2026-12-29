@@ -56,7 +56,7 @@
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-sans);
+  font-family: var(--font-noto-sans-tc), system-ui, sans-serif;
 }
 
 /* 小鵲找資料中：翅膀拍動 */
@@ -661,6 +661,108 @@ body {
   }
 }
 
+/* 首頁導覽（driver.js，app/components/tour.ts）：蓋掉套件預設的白底與灰按鈕，改用網站的 token（DESIGN_SYSTEM 8.17）。
+   選擇器多加 .tour-popover，權重才高過套件的樣式 */
+.driver-popover.tour-popover {
+  max-width: min(340px, calc(100vw - 32px));
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background-color: var(--surface);
+
+  /* 同 Tailwind shadow-lg（浮在內容上方的對話框，DESIGN_SYSTEM 6） */
+  box-shadow:
+    0 10px 15px -3px rgb(0 0 0 / 10%),
+    0 4px 6px -4px rgb(0 0 0 / 10%);
+  color: var(--foreground);
+  font-family: var(--font-noto-sans-tc), system-ui, sans-serif;
+}
+
+.tour-popover .driver-popover-title {
+  padding-right: 32px;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.tour-popover .driver-popover-description {
+  font-size: 14px;
+  line-height: 1.75;
+}
+
+.tour-popover .driver-popover-progress-text {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.tour-popover .driver-popover-close-btn {
+  width: 44px;
+  height: 44px;
+  color: var(--muted);
+  font-size: 20px;
+}
+
+.tour-popover .driver-popover-close-btn:hover,
+.tour-popover .driver-popover-close-btn:focus-visible {
+  color: var(--foreground);
+}
+
+.tour-popover .driver-popover-footer {
+  margin-top: 12px;
+}
+
+/* 套件用 button + button 的左邊距隔開按鈕，這裡只放寬 */
+.tour-popover .driver-popover-navigation-btns button + button {
+  margin-inline-start: 8px;
+}
+
+/* 上一步：文字按鈕；下一步／完成：主要按鈕（DESIGN_SYSTEM 8.1），高度 44px 方便手指點 */
+.tour-popover .driver-popover-footer-btn {
+  min-height: 44px;
+  padding: 0 12px;
+  border: none;
+  border-radius: 12px;
+  background-color: transparent;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 44px;
+  text-shadow: none;
+}
+
+.tour-popover .driver-popover-footer-btn:hover,
+.tour-popover .driver-popover-footer-btn:focus-visible {
+  background-color: var(--background);
+}
+
+.tour-popover .driver-popover-next-btn {
+  padding: 0 16px;
+  background-color: var(--primary);
+  color: var(--on-primary);
+  font-weight: 700;
+}
+
+.tour-popover .driver-popover-next-btn:hover,
+.tour-popover .driver-popover-next-btn:focus-visible {
+  background-color: var(--primary);
+  opacity: 0.9;
+}
+
+.tour-popover .driver-popover-arrow-side-top {
+  border-top-color: var(--surface);
+}
+
+.tour-popover .driver-popover-arrow-side-bottom {
+  border-bottom-color: var(--surface);
+}
+
+.tour-popover .driver-popover-arrow-side-left {
+  border-left-color: var(--surface);
+}
+
+.tour-popover .driver-popover-arrow-side-right {
+  border-right-color: var(--surface);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .magpie-wing,
   .magpie-breath,
@@ -685,7 +787,9 @@ body {
   .answer-caret,
   .deliver-card,
   .cite-stamp,
-  .cite-popover {
+  .cite-popover,
+  .driver-fade .driver-overlay,
+  .driver-fade .driver-popover {
     animation: none;
   }
 
