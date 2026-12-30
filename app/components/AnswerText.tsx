@@ -154,7 +154,7 @@ export function AnswerText({
 
   return (
     // 串流中才加淡入：回答完成後換成「查不到」虛線框時會重新掛載，不要再淡入一次
-    <p className={streaming ? 'answer-reveal leading-8 whitespace-pre-wrap' : 'leading-8 whitespace-pre-wrap'}>
+    <p data-tour="answer" className={streaming ? 'answer-reveal leading-8 whitespace-pre-wrap' : 'leading-8 whitespace-pre-wrap'}>
       {sentences.map((sentence, sentenceIndex) => {
         const lit = highlightedCardId !== null && sentence.some((segment) => resolve(segment)?.cardId === highlightedCardId);
         return (
