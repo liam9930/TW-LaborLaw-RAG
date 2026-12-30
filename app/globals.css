@@ -664,6 +664,13 @@ body {
 /* 首頁導覽（driver.js，app/components/tour.ts）：蓋掉套件預設的白底與灰按鈕，改用網站的 token（DESIGN_SYSTEM 8.17）。
    選擇器多加 .tour-popover，權重才高過套件的樣式 */
 .driver-popover.tour-popover {
+  /* 點擊步驟的指示列：driver.js 預設灰底、橘點，改成網站的藍；完成時維持預設的綠色打勾（表示「做到了」） */
+  --driver-instruction-background: var(--primary-tint);
+  --driver-instruction-color: var(--primary-strong);
+  --driver-instruction-indicator-color: var(--primary);
+  --driver-instruction-radius: 12px;
+  --driver-instruction-next-color: var(--muted);
+
   max-width: min(340px, calc(100vw - 32px));
   padding: 16px;
   border: 1px solid var(--line);
@@ -676,6 +683,12 @@ body {
     0 4px 6px -4px rgb(0 0 0 / 10%);
   color: var(--foreground);
   font-family: var(--font-noto-sans-tc), system-ui, sans-serif;
+}
+
+/* 截圖示範那一步放大：動畫裡的舞台沒有內容寬度（子元素都是絕對定位），所以直接給寬度 */
+.driver-popover.tour-popover-wide {
+  width: min(440px, calc(100vw - 32px));
+  max-width: none;
 }
 
 .tour-popover .driver-popover-title {
@@ -747,6 +760,11 @@ body {
   opacity: 0.9;
 }
 
+/* 點擊步驟還沒做到時，「下一步」停用：套件設成白底，深色模式會冒出白塊，改成透明 */
+.tour-popover .driver-popover-footer .driver-popover-btn-disabled[aria-disabled] {
+  background-color: transparent;
+}
+
 .tour-popover .driver-popover-arrow-side-top {
   border-top-color: var(--surface);
 }
@@ -761,6 +779,459 @@ body {
 
 .tour-popover .driver-popover-arrow-side-right {
   border-right-color: var(--surface);
+}
+
+/* 導覽「截圖變成問題」那一步的示範動畫（app/components/screenshot-demo.ts，DESIGN_SYSTEM 8.17）：
+   一輪 10 秒，五句聊天依序出現 → 白光截圖 → 縮進圖片按鈕 → 整理成問題（停約 1.5 秒）。
+   尺寸是縮小版的輸入框與對話框，沒有對應的 utility，所以手寫 */
+.shot-demo {
+  /* 聊天截圖的顏色照 eval/screenshots 的測試圖片（通訊軟體常見的藍灰底、白色與綠色泡泡）。
+     這是「別的 App 的截圖」，不是本站的介面，所以不用品牌 token，深色模式也維持原樣 */
+  --shot-chat-bg: #8cabd8;
+  --shot-bubble-them: #fff;
+  --shot-bubble-me: #85e06c;
+  --shot-chat-text: #111;
+  --shot-chat-name: #3d4a5c;
+
+  margin: 10px 0;
+}
+
+.shot-stage {
+  position: relative;
+  height: 330px;
+  overflow: hidden;
+  border-radius: 12px;
+  background-color: var(--background);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.shot-chat {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  left: 12px;
+  padding: 6px 10px 10px;
+  border-radius: 10px;
+  background-color: var(--shot-chat-bg);
+  color: var(--shot-chat-text);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 15%);
+
+  /* 縮小的終點是下方的圖片按鈕中心（相對於這個框：舞台高 330 − 下緣 10 − 輸入列一半 17 − 框的 top 10） */
+  transform-origin: 14px 293px;
+  animation: shot-chat 10s ease-in-out infinite;
+}
+
+.shot-msg {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  opacity: 0;
+}
+
+.shot-msg + .shot-msg {
+  margin-top: 6px;
+}
+
+/* 五句依序出現，每句間隔 0.8 秒 */
+.shot-msg:nth-child(1) {
+  animation: shot-msg-1 10s ease-out infinite;
+}
+
+.shot-msg:nth-child(2) {
+  animation: shot-msg-2 10s ease-out infinite;
+}
+
+.shot-msg:nth-child(3) {
+  animation: shot-msg-3 10s ease-out infinite;
+}
+
+.shot-msg:nth-child(4) {
+  animation: shot-msg-4 10s ease-out infinite;
+}
+
+.shot-msg:nth-child(5) {
+  animation: shot-msg-5 10s ease-out infinite;
+}
+
+.shot-msg-me {
+  align-items: flex-end;
+}
+
+.shot-name {
+  color: var(--shot-chat-name);
+  font-size: 11px;
+}
+
+.shot-bubble {
+  max-width: 80%;
+  margin: 0;
+  padding: 4px 8px;
+  border-radius: 10px;
+  background-color: var(--shot-bubble-them);
+}
+
+.shot-msg-me .shot-bubble {
+  background-color: var(--shot-bubble-me);
+}
+
+.shot-flash {
+  position: absolute;
+  inset: 0;
+
+  /* 相機閃光：淺色、深色模式都是白光（surface 在深色模式是深色，閃了看不出來） */
+  background-color: white;
+  opacity: 0;
+  pointer-events: none;
+  animation: shot-flash 10s linear infinite;
+}
+
+.shot-input {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  left: 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 4px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background-color: var(--surface);
+}
+
+.shot-upload {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+  color: var(--primary-strong);
+  animation: shot-upload 10s ease-out infinite;
+}
+
+.shot-placeholder {
+  color: var(--muted);
+}
+
+.shot-result {
+  position: absolute;
+  right: 10px;
+  bottom: 52px;
+  left: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background-color: var(--surface);
+  box-shadow: 0 6px 18px rgb(0 0 0 / 12%);
+  opacity: 0;
+  animation: shot-result 10s ease-out infinite;
+}
+
+.shot-result p {
+  margin: 0;
+}
+
+.shot-result-label {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+/* 實際確認窗的文字框 */
+.shot-result-draft {
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background-color: var(--background);
+}
+
+.shot-result-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.shot-result-cancel {
+  padding: 4px 8px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.shot-result-btn {
+  padding: 5px 12px;
+  border-radius: 10px;
+  background-color: var(--primary);
+  color: var(--on-primary);
+  font-size: 12px;
+  font-weight: 700;
+  animation: shot-result-btn 10s ease-out infinite;
+}
+
+.shot-result-note {
+  color: var(--muted);
+  font-size: 10px;
+}
+
+@keyframes shot-chat {
+  0% {
+    opacity: 0;
+    transform: none;
+  }
+
+  3%,
+  44% {
+    box-shadow: none;
+    opacity: 1;
+    transform: none;
+  }
+
+  48% {
+    box-shadow: 0 0 0 2px var(--primary);
+    transform: scale(0.92);
+  }
+
+  60% {
+    box-shadow: 0 0 0 2px var(--primary);
+    opacity: 1;
+    transform: scale(0.28);
+  }
+
+  68%,
+  100% {
+    opacity: 0;
+    transform: scale(0.06);
+  }
+}
+
+@keyframes shot-msg-1 {
+  0%,
+  3% {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+
+  6%,
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes shot-msg-2 {
+  0%,
+  11% {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+
+  14%,
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes shot-msg-3 {
+  0%,
+  19% {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+
+  22%,
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes shot-msg-4 {
+  0%,
+  27% {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+
+  30%,
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes shot-msg-5 {
+  0%,
+  35% {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+
+  38%,
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes shot-flash {
+  0%,
+  44% {
+    opacity: 0;
+  }
+
+  46% {
+    opacity: 0.9;
+  }
+
+  52%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes shot-upload {
+  0%,
+  64% {
+    background-color: transparent;
+    transform: none;
+  }
+
+  68% {
+    background-color: var(--primary-tint);
+    transform: scale(1.2);
+  }
+
+  76%,
+  100% {
+    background-color: transparent;
+    transform: none;
+  }
+}
+
+@keyframes shot-result {
+  0%,
+  72% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  78%,
+  96% {
+    opacity: 1;
+    transform: none;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+/* 示範按下「用這段文字提問」 */
+@keyframes shot-result-btn {
+  0%,
+  86% {
+    box-shadow: none;
+    transform: none;
+  }
+
+  88% {
+    box-shadow: 0 0 0 3px var(--primary-tint);
+    transform: scale(0.94);
+  }
+
+  91%,
+  100% {
+    box-shadow: none;
+    transform: none;
+  }
+}
+
+/* 導覽的引導手指（app/components/tour-finger.ts，DESIGN_SYSTEM 8.17）：指尖對準要點的地方，一直做點擊的動作。
+   外層用 JS 設 transform 跟著目標移動，這裡只管手的樣子與點擊動畫；要蓋過 driver.js 的導覽框（z-index 1000000000） */
+.tour-finger {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 1000000001;
+  pointer-events: none;
+}
+
+/* 指尖在 svg 的 (19.25px, 2.75px)（viewBox 的 (14, 2) 放大 1.375 倍），往左上移回原點 */
+.tour-finger-hand {
+  position: absolute;
+  top: -3px;
+  left: -19px;
+  filter: drop-shadow(0 2px 3px rgb(0 0 0 / 25%));
+  transform-origin: 19px 3px;
+  animation: tour-finger-tap 1.2s ease-in-out infinite;
+}
+
+.tour-finger-outline {
+  fill: var(--foreground);
+  stroke: var(--foreground);
+  stroke-width: 3;
+}
+
+.tour-finger-fill {
+  fill: var(--surface);
+}
+
+.tour-finger-crease {
+  fill: none;
+  stroke: var(--muted);
+  stroke-linecap: round;
+  stroke-width: 1.5;
+}
+
+/* 指尖的水波：每點一下擴散一次 */
+.tour-finger-ripple {
+  position: absolute;
+  top: -14px;
+  left: -14px;
+  width: 28px;
+  height: 28px;
+  border: 2px solid var(--primary);
+  border-radius: 9999px;
+  opacity: 0;
+  animation: tour-finger-ripple 1.2s ease-out infinite;
+}
+
+@keyframes tour-finger-tap {
+  0%,
+  100% {
+    transform: translate(6px, 10px);
+  }
+
+  45% {
+    transform: none;
+  }
+
+  55% {
+    transform: scale(0.92);
+  }
+}
+
+@keyframes tour-finger-ripple {
+  0%,
+  50% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+
+  55% {
+    opacity: 0.9;
+  }
+
+  100% {
+    opacity: 0;
+    transform: scale(1.4);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -789,8 +1260,39 @@ body {
   .cite-stamp,
   .cite-popover,
   .driver-fade .driver-overlay,
-  .driver-fade .driver-popover {
+  .driver-fade .driver-popover,
+  .shot-chat,
+  .shot-msg,
+  .shot-flash,
+  .shot-upload,
+  .shot-result,
+  .shot-result-btn,
+  .tour-finger-hand {
     animation: none;
+  }
+
+  .tour-finger-ripple {
+    display: none;
+  }
+
+  /* 截圖示範改成靜態圖：左上角縮小的聊天截圖，確認窗疊在上面（留在原位）。
+     上面的 animation: none 權重蓋不過 .shot-msg:nth-child(n)，所以聊天句子這裡多一層選擇器 */
+  .shot-chat .shot-msg {
+    opacity: 1;
+    animation: none;
+  }
+
+  .shot-chat {
+    transform: scale(0.42);
+    transform-origin: top left;
+  }
+
+  .shot-flash {
+    display: none;
+  }
+
+  .shot-result {
+    opacity: 1;
   }
 
   .cite-sentence,

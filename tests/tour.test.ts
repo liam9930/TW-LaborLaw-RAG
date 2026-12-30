@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { POPULAR_ANSWERS } from '@/lib/popular-data';
 import { findPopularAnswer } from '@/lib/popular';
-import { isDemoQuestionFree, TOUR_DEMO_QUESTION, TOUR_FULL_STEP_COUNT, TOUR_INPUT_STEP_COUNT, tourProgress } from '@/lib/tour';
+import { isDemoQuestionFree, TOUR_DEMO_QUESTION, TOUR_FLOW_STEPS, TOUR_STEPS, tourPosition, tourProgress } from '@/lib/tour';
 
 describe('導覽示範題', () => {
   it('是熱門問題，送出時不呼叫 LLM', () => {
@@ -15,13 +15,32 @@ describe('導覽示範題', () => {
   });
 });
 
-describe('tourProgress', () => {
-  it('輸入步驟 4 步，加上回答與分享共 6 步', () => {
-    expect(TOUR_INPUT_STEP_COUNT).toBe(4);
-    expect(TOUR_FULL_STEP_COUNT).toBe(6);
+describe('導覽流程', () => {
+  it('已經有對話時不經過送出（不會多送一題）', () => {
+    expect(TOUR_FLOW_STEPS.existing).not.toContain('send');
+    expect(TOUR_FLOW_STEPS.none).not.toContain('send');
   });
 
-  it('顯示成「目前 / 總數」', () => {
-    expect(tourProgress(5, 6)).toBe('5 / 6');
+  it('每個流程最後都是點傳截圖 → 看截圖示範（點了不開選檔視窗，直接看示範）', () => {
+    for (const steps of Object.values(TOUR_FLOW_STEPS)) expect(steps.slice(-2)).toEqual(['screenshot', 'screenshotDemo']);
+  });
+
+  it('要點的步驟都有指示，看的步驟沒有', () => {
+    expect(TOUR_STEPS.ask.instruction).toBeTruthy();
+    expect(TOUR_STEPS.send.instruction).toBeTruthy();
+    expect(TOUR_STEPS.share.instruction).toBeTruthy();
+    expect(TOUR_STEPS.screenshot.instruction).toBeTruthy();
+    expect('instruction' in TOUR_STEPS.answer).toBe(false);
+    expect('instruction' in TOUR_STEPS.screenshotDemo).toBe(false);
+  });
+
+  it('算出第幾步、共幾步', () => {
+    expect(tourPosition('demo', 'answer')).toEqual({ current: 3, total: 6 });
+    expect(tourPosition('existing', 'answer')).toEqual({ current: 1, total: 4 });
+    expect(tourPosition('none', 'screenshotDemo')).toEqual({ current: 3, total: 3 });
+  });
+
+  it('進度顯示成「目前 / 總數」', () => {
+    expect(tourProgress(3, 5)).toBe('3 / 5');
   });
 });

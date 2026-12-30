@@ -7,7 +7,7 @@ import { answerOutcome, type AnswerOutcome } from '@/lib/answer-state';
 import type { ChatUIMessage } from '@/lib/chat-types';
 import { MAX_QUESTION_LENGTH } from '@/lib/chat-request';
 import { splitQuestions } from '@/lib/question-split';
-import { TOUR_DEMO_QUESTION } from '@/lib/tour';
+import { TOUR_DEMO_QUESTION, type TourFlow } from '@/lib/tour';
 import { StoppedNotice } from './AnswerActions';
 import { analyzeMessage, AssistantMessage, messageText, sourcesId } from './AssistantMessage';
 import { StopIcon } from './icons';
@@ -16,7 +16,7 @@ import { getHeroPresent, setTyping, subscribeHeroPresence, summonHero } from './
 import { PendingAnswer } from './PendingAnswer';
 import { QuestionPicker } from './QuestionPicker';
 import { ScreenshotUpload } from './ScreenshotUpload';
-import { hasAnswerToShow, startAnswerTour, startInputTour, type TourContinuation } from './tour';
+import { hasAnswerToShow, startAnswerTour, startInputTour } from './tour';
 import { requestTour, TOUR_EVENT, TOUR_PARAM } from './tour-bus';
 
 /** 動畫用的時間點（和 document.timeline 同一個時間軸）；只在事件處理裡呼叫 */
@@ -36,6 +36,8 @@ const TOAST_MS = 6000;
 const MIN_AWAY_MS = 300;
 /** 示範題回答完成後，等小鵲飛回來、卡片落下再開始導覽第二段 */
 const TOUR_ANSWER_DELAY_MS = 600;
+/** 導覽打出示範題時，每個字間隔多久 */
+const TOUR_TYPE_MS = 140;
 
 /** 輸入框 + 對話區。熱門問題清單由 Server Component 傳入，還沒有對話時顯示成按鈕。 */
 export function Chat({ popularQuestions }: { popularQuestions: readonly string[] }) {
@@ -161,17 +163,39 @@ export function Chat({ popularQuestions }: { popularQuestions: readonly string[]
   /** 每開始一次導覽就加一，等版面停下來期間又重新開始或卸載時，舊的第二段就不開始 */
   const tourRun = useRef(0);
 
-  /** 導覽第二段：介紹最後一則回答與「複製回答」 */
-  function continueTour(continuation: 'demo' | 'existing') {
+  /** 導覽第二段：看最後一則回答、點「複製回答」、點「傳截圖」 */
+  function continueTour(flow: Exclude<TourFlow, 'none'>) {
     const run = tourRun.current;
-    void startAnswerTour(continuation, () => tourRun.current !== run).then((tour) => {
+    void startAnswerTour(flow, () => tourRun.current !== run).then((tour) => {
       if (tour) tourRef.current = tour;
     });
   }
 
+  /** 導覽點了輸入框後，逐字打出示範題（小鵲會轉頭看）；減少動態效果時一次填好。重新開始導覽或卸載時停下來 */
+  function typeDemo(): Promise<void> {
+    const run = tourRun.current;
+    return new Promise((resolve) => {
+      if (prefersReducedMotion()) {
+        updateInput(TOUR_DEMO_QUESTION);
+        resolve();
+        return;
+      }
+      let length = 0;
+      updateInput('');
+      const typeNext = () => {
+        if (tourRun.current !== run) return;
+        length += 1;
+        updateInput(TOUR_DEMO_QUESTION.slice(0, length));
+        if (length < TOUR_DEMO_QUESTION.length) tourTimer.current = window.setTimeout(typeNext, TOUR_TYPE_MS);
+        else tourTimer.current = window.setTimeout(resolve, TOUR_TYPE_MS * 2);
+      };
+      tourTimer.current = window.setTimeout(typeNext, TOUR_TYPE_MS);
+    });
+  }
+
   /**
-   * 開始導覽：還沒有對話時，輸入段結束後送出示範題（熱門問題，不花額度），回答完成再介紹回答與複製；
-   * 已經有對話時不送題目（不是第一題就會呼叫 LLM），改成介紹最後一則回答，沒有可介紹的回答就只介紹輸入方式。
+   * 開始導覽：還沒有對話時，點輸入框、看示範題打出來、按送出（熱門問題，不花額度），回答完成再介紹回答、複製與截圖；
+   * 已經有對話時不送題目（不是第一題就會呼叫 LLM），從最後一則回答開始，沒有可介紹的回答就只介紹輸入框與截圖。
    */
   function beginTour() {
     if (busy) return;
@@ -179,14 +203,17 @@ export function Chat({ popularQuestions }: { popularQuestions: readonly string[]
     window.clearTimeout(tourTimer.current);
     tourWaiting.current = false;
     tourRun.current += 1;
-    const continuation: TourContinuation = messages.length === 0 ? 'demo' : hasAnswerToShow() ? 'existing' : 'none';
-    tourRef.current = startInputTour(continuation, () => {
-      if (continuation === 'demo') {
+    const flow: TourFlow = messages.length === 0 ? 'demo' : hasAnswerToShow() ? 'existing' : 'none';
+    if (flow === 'existing') {
+      tourRef.current = null;
+      continueTour('existing');
+      return;
+    }
+    tourRef.current = startInputTour(flow, {
+      typeDemo,
+      onDemoSent: () => {
         tourWaiting.current = true;
-        ask(TOUR_DEMO_QUESTION);
-      } else {
-        continueTour('existing');
-      }
+      },
     });
   }
   const onTourRequest = useEffectEvent(beginTour);
@@ -420,7 +447,7 @@ export function Chat({ popularQuestions }: { popularQuestions: readonly string[]
               停止
             </button>
           ) : (
-            <button type="submit" disabled={input.trim() === ''} className="min-h-11 shrink-0 rounded-xl bg-primary px-5 font-bold text-on-primary disabled:opacity-40">
+            <button type="submit" data-tour="send" disabled={input.trim() === ''} className="min-h-11 shrink-0 rounded-xl bg-primary px-5 font-bold text-on-primary disabled:opacity-40">
               送出
             </button>
           )}
