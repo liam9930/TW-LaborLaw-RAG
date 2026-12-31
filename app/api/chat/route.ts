@@ -8,6 +8,7 @@ import { CHAT_MODEL, chatModelSettings } from '@/lib/llm';
 import { linksForKeys } from '@/lib/official-links';
 import { OFFICIAL_LINKS } from '@/lib/official-links-data';
 import { toTaipeiDate } from '@/lib/data-version';
+import { getDataVersion } from '@/lib/data-version-db';
 import { selectWageNotices } from '@/lib/minimum-wage';
 import { MINIMUM_WAGES } from '@/lib/minimum-wage-data';
 import { findPopularAnswer, isPopularCurrent } from '@/lib/popular';
@@ -53,7 +54,11 @@ export async function POST(request: Request): Promise<Response> {
         timer.mark('rateLimit');
       }
 
-      let plan: AnswerPlan = popular ? { kind: 'direct', reason: 'popular', articles: popular.articles, reply: popular.answer } : await planAnswer(parsed.question, { previousQuestion, timer });
+      // 對話第一題問到勞動部常見問答時直接顯示原文（PLAN.md §8 第 16 步）；追問常省略主詞，不判斷
+      const directFaq = history.length === 0 ? { lawModified: loadLawModified } : undefined;
+      let plan: AnswerPlan = popular
+        ? { kind: 'direct', reason: 'popular', articles: popular.articles, reply: popular.answer }
+        : await planAnswer(parsed.question, { previousQuestion, timer, directFaq });
 
       // 回答快取：檢索結果完全相同、問題向量夠接近時直接用舊回答（PLAN.md §5.4）
       const cacheKey = plan.kind === 'llm' && shouldUseAnswerCache(parsed.question, history.length) ? answerCacheKey({ model: CHAT_MODEL, ...plan }) : null;
@@ -85,6 +90,7 @@ export async function POST(request: Request): Promise<Response> {
         articles: plan.articles,
         officialLinks,
         showNextSteps: plan.kind === 'llm',
+        faqDirect: plan.kind === 'direct' && plan.reason === 'faq-direct',
         faqs: plan.kind === 'llm' ? plan.faqs : (plan.faqs ?? popular?.faqs ?? []),
         interps: plan.kind === 'llm' ? plan.interps : (plan.interps ?? popular?.interps ?? []),
         wages: plan.kind === 'llm' ? plan.wages : (plan.wages ?? popular?.wages ?? []),
@@ -92,7 +98,7 @@ export async function POST(request: Request): Promise<Response> {
       writer.write({ type: 'data-articles', id: 'articles', data: articlesData });
 
       if (plan.kind === 'direct') {
-        // 條號直查、查不到、當天額度用完：不呼叫 LLM
+        // 條號直查、查不到、當天額度用完、直接顯示勞動部問答原文：不呼叫 LLM
         writeDirectReply(writer, plan.reply);
         logChatUsage({ kind: 'direct', reason: plan.reason, articleCount: plan.articles.length, durationMs: timer.elapsed(), stagesMs: timer.stages() });
         return;
@@ -148,6 +154,12 @@ export async function POST(request: Request): Promise<Response> {
   });
 
   return createUIMessageStreamResponse({ stream });
+}
+
+/** 各法規的最後修正日期（「法規已修正」提醒用）；讀取失敗時是空的，回覆就不加提醒（開頭仍寫「條文以下方的現行條文為準」）。 */
+async function loadLawModified(): Promise<ReadonlyMap<string, string | null>> {
+  const version = await getDataVersion();
+  return new Map((version?.laws ?? []).map((law) => [law.name, law.modifiedAt]));
 }
 
 /** 不經過 LLM 的回覆（條號直查、查不到、限流、額度用完、快取）一次寫完。 */

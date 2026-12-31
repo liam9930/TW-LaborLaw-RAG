@@ -243,12 +243,13 @@ hover 只換顏色（`hover:border-primary`、`hover:text-primary-strong`、`hov
 
 ### 8.3 對話泡泡
 
-| 角色     | class                                                                                                                                                         |
-| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 使用者   | `max-w-[85%] self-end rounded-2xl rounded-br-sm bg-primary-strong px-4 py-2.5 whitespace-pre-wrap text-on-primary`                                            |
-| 小鵲回答 | 外層 `flex items-start gap-2 sm:gap-3`：頭像 + `flex min-w-0 flex-1 flex-col gap-4 rounded-2xl rounded-tl-sm border border-line bg-surface px-4 py-4 sm:px-5` |
-| 查不到   | `flex flex-col gap-3 rounded-2xl border border-dashed border-line bg-surface px-5 py-4`（虛線框、不放頭像）                                                   |
-| 頭像     | `mt-1 shrink-0 rounded-full bg-surface p-1 ring-1 ring-line` 包 `MagpieMark detailed={false}`，`size-6 sm:size-7`                                             |
+| 角色       | class                                                                                                                                                                                                                                                                                                    |
+| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 使用者     | `max-w-[85%] self-end rounded-2xl rounded-br-sm bg-primary-strong px-4 py-2.5 whitespace-pre-wrap text-on-primary`                                                                                                                                                                                       |
+| 小鵲回答   | 外層 `flex items-start gap-2 sm:gap-3`：頭像 + `flex min-w-0 flex-1 flex-col gap-4 rounded-2xl rounded-tl-sm border border-line bg-surface px-4 py-4 sm:px-5`                                                                                                                                            |
+| 查不到     | `flex flex-col gap-3 rounded-2xl border border-dashed border-line bg-surface px-5 py-4`（虛線框、不放頭像）                                                                                                                                                                                              |
+| 勞動部原文 | 同小鵲回答，本文上方加標示 `w-fit rounded bg-sky-100 px-1.5 text-xs text-sky-900 dark:bg-sky-900/50 dark:text-sky-100`「勞動部常見問答原文」（顏色同問答卡片的類型標籤）；操作列下方放次要按鈕「請小鵲依條文回答」與一行 `text-xs text-muted` 說明，只在最後一則顯示；不顯示「下一步」區塊（2026-12-31） |
+| 頭像       | `mt-1 shrink-0 rounded-full bg-surface p-1 ring-1 ring-line` 包 `MagpieMark detailed={false}`，`size-6 sm:size-7`                                                                                                                                                                                        |
 
 訊息列表 `flex flex-col gap-6`，`aria-live="polite"`。
 
@@ -516,3 +517,4 @@ hover 只換顏色（`hover:border-primary`、`hover:text-primary-strong`、`hov
 | 2026-12-29 | 8.17 導覽第 3 步加上截圖示範動畫：聊天 → 截圖 → 上傳 → 整理成問題，一直重播；減少動態效果時是靜態圖                                                                                                                                                                                                                                                                           |
 | 2026-12-29 | 8.17 導覽改成點擊引導：引導手指（點擊動作、水波、貼底時從右邊指）、示範題逐字打出、指示列改用 `primary` 系；截圖改成最後一步，點了打開選檔視窗                                                                                                                                                                                                                                |
 | 2026-12-30 | 8.17 截圖示範改成測試圖片的通訊軟體樣式（藍灰底、白與綠泡泡、「老闆」「我」）；點「傳截圖」不開選檔視窗，改成下一步看示範；這一步導覽框加寬到 440px，聊天改成來回五句（字放大到 13px）、一輪 10 秒，最後浮出照實際樣子做的確認窗並示範按下「用這段文字提問」                                                                                                                  |
+| 2026-12-31 | 8.3 新增「勞動部原文」回答：問到勞動部常見問答時直接顯示原文，本文上方加 sky 標示，操作列下方加「請小鵲依條文回答」次要按鈕                                                                                                                                                                                                                                                   |

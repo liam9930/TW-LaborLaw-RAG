@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { lawsAmendedAfter, pickDirectFaq } from '@/lib/faq-direct';
+import { FAQ_DIRECT_SETTINGS, formatDirectFaqReply, lawsAmendedAfter, pickDirectFaq } from '@/lib/faq-direct';
 
 describe('pickDirectFaq', () => {
   const settings = { minSimilarity: 0.9, minMargin: 0.03 };
@@ -55,5 +55,30 @@ describe('lawsAmendedAfter', () => {
 
   it('問答沒有更新日期時，有修正日期的法規都算；法規沒有修正日期時不算', () => {
     expect(lawsAmendedAfter(['勞動基準法:38', '勞工請假規則:7', '最低工資法:5'], null, lawModified)).toEqual(['勞動基準法', '勞工請假規則']);
+  });
+});
+
+describe('FAQ_DIRECT_SETTINGS', () => {
+  it('是使用者決定的門檻（2026-12-31）：0.80、領先 0.02', () => {
+    expect(FAQ_DIRECT_SETTINGS).toEqual({ minSimilarity: 0.8, minMargin: 0.02 });
+  });
+});
+
+describe('formatDirectFaqReply', () => {
+  const faq = { label: 'A', question: '資遣費給付期限為何？', answer: '  應於終止勞動契約30日內發給。\n ', updated: '2023-08-31' };
+
+  it('開頭標明是勞動部說明、帶問答代號與更新日期，接著是原文', () => {
+    expect(formatDirectFaqReply(faq, [])).toBe(
+      '以下是勞動部常見問答的原文（勞動部問答 A，更新日期 2023-08-31），是勞動部的說明，不是法律條文；條文以下方的現行條文為準。\n\n問：資遣費給付期限為何？\n\n答：應於終止勞動契約30日內發給。',
+    );
+  });
+
+  it('引用的法規修正過時加一行提醒', () => {
+    const reply = formatDirectFaqReply(faq, [{ name: '勞動基準法', modifiedAt: '2024-07-31' }]);
+    expect(reply.split('\n')[1]).toBe('提醒：這則問答更新後，勞動基準法曾修正（2024-07-31），內容可能和現行條文不同。');
+  });
+
+  it('沒有更新日期時不寫日期', () => {
+    expect(formatDirectFaqReply({ ...faq, updated: null }, [])).toMatch(/^以下是勞動部常見問答的原文（勞動部問答 A），/);
   });
 });
