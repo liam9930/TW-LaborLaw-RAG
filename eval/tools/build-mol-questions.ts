@@ -27,7 +27,7 @@ async function loadValidKeys(): Promise<Set<string>> {
 }
 
 async function main(): Promise<void> {
-  const entries = await loadFaqEntries(createPageLoader(CACHE_DIR, process.argv.includes('--offline') ? 'offline' : 'prefer-cache'));
+  const entries = await loadFaqEntries(createPageLoader(CACHE_DIR, process.argv.includes('--offline') ? 'offline' : 'prefer-cache'), { complete: false });
 
   const colloquial = JSON.parse(await readFile(COLLOQUIAL_FILE, 'utf8')) as Record<string, string>;
   const { questions, excluded } = buildMolQuestions(entries, colloquial, await loadValidKeys());

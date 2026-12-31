@@ -8,7 +8,7 @@ import type { RetrievedFaq } from '@/lib/chat-types';
 export interface FaqSettings {
   /** 最多送幾題 */
   count: number;
-  /** 相似度低於這個值的不採用。2026-11-30 實測：held-out 勞動部問題的第一名約 0.70–0.86，無關問題（天氣、拉麵、護照）最高約 0.61 */
+  /** 相似度低於這個值的不採用。2026-11-30 實測（當時 held-out 不在資料庫）：held-out 勞動部問題的第一名約 0.70–0.86，無關問題（天氣、拉麵、護照）最高約 0.61 */
   minSimilarity: number;
   /** 送進 prompt 時答案最多幾個字（少數問答整頁超過一萬字） */
   maxAnswerChars: number;

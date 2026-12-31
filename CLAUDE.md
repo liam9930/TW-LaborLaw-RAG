@@ -17,7 +17,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 技術棧：Next.js 16（App Router）、React 19、Tailwind CSS 4、Supabase Postgres + pgvector、Vercel AI SDK、Vitest、部署在 Vercel。
 
 - 資料範圍：勞動基準法、勞工請假規則、最低工資法，以及 2026-11-30 加入的勞基法施行細則、性別平等工作法、勞工職業災害保險及保護法、勞工保險條例、就業保險法、勞工退休金條例（清單在 `lib/laws.ts`）；之後再擴充要先跟使用者確認
-- 第二種資料來源（2026-11-30 加入，PLAN §8 第 9 步）：勞動部常見問答，存在 `mol_faqs` 表；依問答編號固定拆分，約 30% 只當評測題目、不放進資料庫（`lib/mol-faq.ts` 的 `isHeldOut`）
+- 第二種資料來源（2026-11-30 加入，PLAN §8 第 9 步）：勞動部常見問答，存在 `mol_faqs` 表；原本約 30% 只當評測題目（held-out，`lib/mol-faq.ts` 的 `isHeldOut`），2026-12-31 起全部放進資料庫，`isHeldOut` 只用來分評測題組
 - 第三種資料來源（2026-12-01 加入，PLAN §8 第 10 步）：勞動部函釋（勞動法令查詢系統），存在 `mol_interpretations` 表；只收勞基法、施行細則、勞工請假規則、最低工資法相關、沒有標「廢」的函釋（`lib/mol-interp.ts` 的 `INTERP_SOURCE_LAWS`），擴充前要先跟使用者確認
 - 第四種資料來源（2026-12-08 加入，PLAN §8 第 14 步）：勞動部最低工資公告，人工整理在 `data/minimum-wage.json`（照勞動部「歷年最低工資/基本工資調整」頁面原文填寫，不爬網站）；每年 9–10 月勞動部公告後人工加一筆，`pnpm sync` 會在 11 月起還沒有下一年資料時印出提醒
 - 不做：其他法規的函釋、判決、法律意見
@@ -39,7 +39,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - 格式化：`pnpm format`（寫入）／`pnpm format:check`（只檢查）；Prettier 設定在 `.prettierrc`（單引號、`printWidth` 200、`prettier-plugin-tailwindcss` 排序 class）
 - CSS Lint：`pnpm lint:style`（Stylelint，設定在 `.stylelintrc.json`）
 - 同步法規：`pnpm sync`（`scripts/sync-laws.ts`，用 tsx 執行，會讀 `.env.local`）／`pnpm sync --dry-run`（只比對，不呼叫 embedding、不寫資料庫）。會寫入遠端資料庫並花 Gemini 額度，正式執行前先跟使用者確認；同步時也會更新罰則對照表 `data/penalties.json`（只更新對照表：`pnpm penalties`，不連網、不花額度）；正式同步成功後在 `sync_runs` 寫一筆紀錄，說明頁「資料版本」與頁尾的「最後核對」日期由此而來（快取一小時），沒有修法時正式同步也不花額度
-- 同步勞動部問答：`pnpm sync:faq`（`scripts/sync-mol-faq.ts`，抓勞動部網站、存原始頁面到 `data/raw/mol-faq/`、排除 held-out）／`pnpm sync:faq --dry-run`／`--cached`（用已下載的頁面）。會寫資料庫並花 embedding 額度，正式執行前先跟使用者確認
+- 同步勞動部問答：`pnpm sync:faq`（`scripts/sync-mol-faq.ts`，抓勞動部網站、存原始頁面到 `data/raw/mol-faq/`、排除整頁專區與沒有答案的頁面；列表要湊滿網站上的「共 N 筆」才繼續，要刪除問答時要加 `--allow-delete`）／`pnpm sync:faq --dry-run`／`--cached`（用已下載的頁面）。會寫資料庫並花 embedding 額度，正式執行前先跟使用者確認
 - 同步勞動部函釋：`pnpm sync:interp`（`scripts/sync-mol-interp.ts`，逐頁抓勞動法令查詢系統、每個請求間隔 1 秒，原始頁面存 `data/raw/mol-interp/`；條文與函釋清單每次重抓、函釋詳細頁用快取）／`--dry-run`／`--cached`。會寫資料庫並花 embedding 額度，正式執行前先跟使用者確認
 - 資料庫型別：`pnpm exec supabase gen types typescript --remote > lib/database.types.ts`（每次套用 migration 後重新產生）
 - 測試：`pnpm test`（Vitest 單元測試，不連資料庫；設定在 `vitest.config.mts`，測試檔放 `tests/**/*.test.ts`）／`pnpm test:watch`
@@ -93,7 +93,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 評測
 
-- 評測集在 `eval/questions.json`（「問題 → 預期條號」，格式 `"勞動基準法:42"`），題型涵蓋口語、精確條號、專有名詞、刻意查不到的問題；勞動部問答放進資料庫後，回答評測只用自擬題與 held-out 的勞動部題目（`EVAL_FAQ=off` 跑不送問答的對照組，`EVAL_WAGE=off` 跑不送最低工資公告的對照組）
+- 評測集在 `eval/questions.json`（「問題 → 預期條號」，格式 `"勞動基準法:42"`），題型涵蓋口語、精確條號、專有名詞、刻意查不到的問題；勞動部問答放進資料庫後，回答評測只用自擬題與 held-out 的勞動部題目（2026-12-31 起 held-out 也在資料庫，結果代表「問到勞動部問答時答得完不完整」，不再代表沒看過的問題）（`EVAL_FAQ=off` 跑不送問答的對照組，`EVAL_WAGE=off` 跑不送最低工資公告的對照組）
 - 出題要有根據（PLAN §6.2）：勞動部常見問答的預期條號取自勞動部答案引用的條號，每題記錄來源網址；自擬題標 `source: self`
 - 評測直接呼叫檢索函式（不經過 LLM），算 Recall@5、Recall@8、MRR，結果寫入 `eval/results/<日期>-<設定>.json`
 - 改到切分、檢索、RRF 參數或 embedding 模型時，要重跑 `pnpm eval` 並跟前一次結果比較

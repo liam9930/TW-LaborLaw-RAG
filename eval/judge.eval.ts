@@ -1,5 +1,6 @@
 /**
  * 回答內容正確性評測（PLAN.md §6.1）：held-out 的勞動部題目，網站照線上流程回答，再由評審模型對照勞動部官方答案評分。
+ * 2026-12-31 起這組問答也放進資料庫，結果代表「問到勞動部問答時答得完不完整」；之前的結果檔代表「沒看過的問題」，兩者不能直接比較。
  *
  *   pnpm eval judge
  *   EVAL_LABEL=<名稱> pnpm eval judge   結果檔名加上這次改動的名稱
@@ -73,7 +74,7 @@ it(
     const questions = (JSON.parse(await readFile('eval/questions.json', 'utf8')) as EvalQuestion[]).filter(
       (question) => question.source === 'mol' && question.expected.length > 0 && isHeldOut(question.molId ?? ''),
     );
-    const entries = await loadFaqEntries(createPageLoader('eval/.cache/mol-faq', 'offline'));
+    const entries = await loadFaqEntries(createPageLoader('eval/.cache/mol-faq', 'offline'), { complete: false });
     const reference = new Map(entries.map((entry) => [entry.id, entry.answer]));
     const missing = questions.filter((question) => !reference.has(question.molId ?? ''));
     if (missing.length > 0) throw new Error(`缺少官方答案：${missing.map((question) => question.molId).join(', ')}（先跑 pnpm eval:questions）`);

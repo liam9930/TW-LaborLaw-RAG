@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildFaqRecords, buildFaqSearchText, FAQ_EMBED_ANSWER_CHARS, HELD_OUT_PERCENT, isHeldOut, planFaqSync, type MolFaqEntry } from '@/lib/mol-faq';
+import { buildFaqRecords, buildFaqSearchText, FAQ_EMBED_ANSWER_CHARS, HELD_OUT_PERCENT, isHeldOut, parseFaqListTotal, planFaqSync, type MolFaqEntry } from '@/lib/mol-faq';
 
 const entry = (id: string, answer = '答案內容'): MolFaqEntry => ({
   id,
@@ -10,6 +10,16 @@ const entry = (id: string, answer = '答案內容'): MolFaqEntry => ({
   answer,
   updated: '2026-04-15',
   published: null,
+});
+
+describe('parseFaqListTotal', () => {
+  it('讀出列表頁的「共 N 筆資料」', () => {
+    expect(parseFaqListTotal('<div class="total">\n  共\n  <span>158</span>筆資料，第\n  <span>1/4</span>頁')).toBe(158);
+  });
+
+  it('格式不符時回傳 null', () => {
+    expect(parseFaqListTotal('<div>沒有總數</div>')).toBeNull();
+  });
 });
 
 describe('isHeldOut', () => {
@@ -36,15 +46,13 @@ describe('buildFaqRecords', () => {
   const kept = Array.from({ length: 50 }, (_, index) => String(9000 + index)).find((id) => !isHeldOut(id)) ?? '';
   const held = Array.from({ length: 50 }, (_, index) => String(9000 + index)).find(isHeldOut) ?? '';
 
-  it('排除 held-out、常見問答專區、沒有答案的頁面', () => {
+  it('排除常見問答專區、沒有答案的頁面；held-out 那組也放進資料庫', () => {
     const { records, excluded } = buildFaqRecords([entry(kept), entry(held), entry('7086'), entry('9999', '  ')]);
-    expect(records.map((record) => record.id)).toEqual([kept]);
-    expect(excluded).toEqual(
-      expect.arrayContaining([
-        { id: held, reason: 'held-out' },
-        { id: '7086', reason: 'omnibus' },
-      ]),
-    );
+    expect(records.map((record) => record.id)).toEqual([kept, held]);
+    expect(excluded).toEqual([
+      { id: '7086', reason: 'omnibus' },
+      { id: '9999', reason: 'empty' },
+    ]);
   });
 
   it('補上分類、次分類與勞動部網址', () => {
