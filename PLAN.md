@@ -892,7 +892,7 @@ tests/                     # chunk、RRF、條號解析等單元測試
 - [x] 第 3 步加上截圖示範動畫（2026-12-29 使用者決定：只放導覽第 3 步、演到整理成問題、一直重播）：純 CSS（`app/components/screenshot-demo.ts`），減少動態效果時改成靜態圖
 - [x] 點擊引導（2026-12-29 使用者決定）：driver.js 動作步驟（`advanceOn: click`）、引導手指（`app/components/tour-finger.ts`）、示範題逐字打出（`Chat.tsx` 的 `typeDemo`）；流程與步驟數在 `lib/tour.ts`（有測試）
 
-**完成條件**：桌機與手機寬度都能從頁首、提示文字開始導覽，照手指點完 6 步，框線與手指對準元素，示範題不花額度；已有對話時重開導覽不會多送題目；lint、typecheck、test、format:check、lint:style 都通過；使用者確認。
+**完成條件**：桌機與手機寬度都能從頁首、提示文字開始導覽，照手指點完 6 步，框線與手指對準元素，示範題不花額度；已有對話時重開導覽不會多送題目；lint、typecheck、test、format:check、lint:style 都通過；使用者確認。 ✅（2026-12-31 使用者確認）
 
 ### 第 16 步：問到勞動部常見問答時直接顯示原文（2026-12-31 使用者決定）
 
