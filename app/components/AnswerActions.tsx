@@ -48,7 +48,12 @@ export function AnswerActions({ copyText, stopped, onRetry }: { copyText: string
           重新回答
         </button>
       )}
-      <button type="button" onClick={() => void copy()} className="flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-xl px-2.5 text-sm text-primary-strong hover:bg-background">
+      <button
+        type="button"
+        data-tour="copy"
+        onClick={() => void copy()}
+        className="flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-xl px-2.5 text-sm text-primary-strong hover:bg-background"
+      >
         {copyState === 'copied' ? <CheckIcon /> : <CopyIcon />}
         <span aria-live="polite">{copyState === 'copied' ? '已複製' : copyState === 'failed' ? '無法複製' : '複製回答'}</span>
       </button>

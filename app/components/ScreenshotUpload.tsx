@@ -66,6 +66,7 @@ export function ScreenshotUpload({ note, disabled, onConfirm }: { note: string; 
         onClick={() => fileInput.current?.click()}
         disabled={disabled || state.kind === 'reading'}
         aria-label={state.kind === 'reading' ? '正在整理截圖' : '上傳截圖提問'}
+        data-tour="screenshot"
         title="上傳截圖提問，例如和主管的對話、公司公告；輸入框裡的文字會當作補充說明"
         className="flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 rounded-xl px-2.5 text-sm text-primary-strong hover:bg-background disabled:opacity-40"
       >
