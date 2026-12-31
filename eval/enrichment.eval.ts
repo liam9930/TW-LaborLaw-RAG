@@ -9,6 +9,7 @@
  *
  * 公平比較：資料庫裡的勞動部問答不含 held-out（lib/mol-faq.ts 的 isHeldOut），用那些問答出的評測題目會直接命中補進去的問題，
  * 所以主要看自擬題與 held-out 的勞動部題目；其餘勞動部題目另列，僅供參考。
+ * 2026-12-31 起 held-out 也放進資料庫，這個試驗已經沒辦法公平比較（結果只留 2026-12-03 那次），執行時會直接停下。
  */
 import { createHash } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
@@ -83,7 +84,7 @@ it('條文檢索文字擴充', async () => {
 
   const faqs = await supabase.from('mol_faqs').select('id, question, answer');
   if (faqs.error) throw new Error(`讀取問答失敗：${faqs.error.message}`);
-  if (faqs.data.some((faq) => isHeldOut(faq.id))) throw new Error('資料庫裡有 held-out 的問答，評測不公平');
+  if (faqs.data.some((faq) => isHeldOut(faq.id))) throw new Error('資料庫裡有 held-out 的問答（2026-12-31 起全部放進去），這個試驗沒辦法公平比較');
   const faqQuestions = new Map<string, string[]>();
   for (const faq of faqs.data) for (const key of faqCitedKeys(faq.answer)) faqQuestions.set(key, [...(faqQuestions.get(key) ?? []), faq.question]);
 

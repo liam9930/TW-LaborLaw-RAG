@@ -11,6 +11,7 @@
  *   EVAL_THINKING=medium EVAL_MAX_OUTPUT_TOKENS=4096 pnpm eval answers   回答用指定的思考檔位與輸出上限（思考 token 也算在上限內，要一起調高）
  *
  * 勞動部問答放進資料庫後（第 9 步），只用自擬題與 held-out 的勞動部題目；其餘勞動部題目的答案就在資料庫裡，會直接找到自己的答案。
+ * 2026-12-31 起 held-out 也放進資料庫，這組題目同樣會找到自己的答案；之前的結果檔不能直接比較（PLAN.md §6.1）。
  *
  * 每題只檢索一次，各模型用同一份條文回答，結果寫入 eval/results/<日期>-answers[-<EVAL_LABEL>].json。
  * 「內容正確性」程式抓不到，結果檔保留完整回答供人工抽查。

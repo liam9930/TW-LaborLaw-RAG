@@ -104,6 +104,12 @@ export function parseFaqLinks(html: string, categoryPath: string): MolFaqLink[] 
   return links;
 }
 
+/** 列表頁上「共 N 筆資料」的 N；找不到時回傳 null。 */
+export function parseFaqListTotal(html: string): number | null {
+  const total = /共\s*<span>(\d+)<\/span>\s*筆資料/.exec(html)?.[1];
+  return total === undefined ? null : Number(total);
+}
+
 /** 解析單題頁面的問題、答案與日期。 */
 export function parseFaqPage(html: string): MolFaqPage {
   const question = /<th[^>]*>問題<\/th>\s*<td>([\s\S]*?)<\/td>/.exec(html)?.[1];
@@ -117,11 +123,15 @@ export function parseFaqPage(html: string): MolFaqPage {
   };
 }
 
-/** 不放進資料庫、只當評測題目（held-out）的比例（PLAN.md §8 第 9 步，2026-11-30 使用者決定）。 */
+/**
+ * 原本不放進資料庫、只當評測題目（held-out）的比例（PLAN.md §8 第 9 步，2026-11-30 使用者決定）。
+ * 2026-12-31 使用者決定全部問答都放進資料庫，這個拆分只剩「評測題目分組」的用途：
+ * 這組題目的評測結果在那之前代表「沒看過的問題」，之後代表「問到勞動部問答」（PLAN.md §6.1）。
+ */
 export const HELD_OUT_PERCENT = 30;
 
 /**
- * 依問答編號固定拆分：編號的 FNV-1a 雜湊除以 100 的餘數小於 HELD_OUT_PERCENT 的只當評測題目。
+ * 依問答編號固定拆分：編號的 FNV-1a 雜湊除以 100 的餘數小於 HELD_OUT_PERCENT 的是 held-out 那組評測題目。
  * 同一個編號永遠落在同一邊，新增問答也不會讓舊問答換邊。
  */
 export function isHeldOut(id: string): boolean {
@@ -156,16 +166,15 @@ export function buildFaqSearchText(subcategory: string | null, question: string,
   return [`勞動部常見問答${subcategory ? `｜${subcategory}` : ''}`, `問題：${question}`, `答案：${answer.slice(0, FAQ_EMBED_ANSWER_CHARS)}`].join('\n');
 }
 
-export type FaqExcludeReason = 'held-out' | 'omnibus' | 'empty';
+export type FaqExcludeReason = 'omnibus' | 'empty';
 
-/** 要放進資料庫的問答：排除 held-out、常見問答專區（整頁多題）、沒有答案的頁面。 */
+/** 要放進資料庫的問答：排除常見問答專區（整頁多題）、沒有答案的頁面。held-out 那組也放進去（2026-12-31 使用者決定）。 */
 export function buildFaqRecords(entries: readonly MolFaqEntry[]): { records: MolFaqRecord[]; excluded: { id: string; reason: FaqExcludeReason }[] } {
   const records: MolFaqRecord[] = [];
   const excluded: { id: string; reason: FaqExcludeReason }[] = [];
   for (const entry of entries) {
     if (OMNIBUS_IDS.has(entry.id)) excluded.push({ id: entry.id, reason: 'omnibus' });
     else if (entry.answer.trim() === '') excluded.push({ id: entry.id, reason: 'empty' });
-    else if (isHeldOut(entry.id)) excluded.push({ id: entry.id, reason: 'held-out' });
     else {
       const subcategory = MOL_SUBCATEGORIES[entry.subcategoryId] ?? null;
       records.push({
