@@ -81,6 +81,8 @@ export interface ArticlesData {
   wages?: WageNotice[];
   /** 是否在回答下方顯示固定的「下一步」區塊（只有 LLM 回答才顯示；條號直查、查不到、熱門問題不顯示） */
   showNextSteps?: boolean;
+  /** 這則回答是直接顯示的勞動部問答原文（PLAN.md §8 第 16 步）；前端顯示「勞動部原文」標示與「請小鵲依條文回答」按鈕 */
+  faqDirect?: boolean;
 }
 
 export type ChatUIMessage = UIMessage<never, { articles: ArticlesData }>;

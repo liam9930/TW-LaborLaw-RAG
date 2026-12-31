@@ -89,8 +89,11 @@ export async function retrieve(question: string, settings: RetrievalSettings): P
   return combineResults(await fetchSources(question, settings), settings);
 }
 
-/** 勞動部問答的向量檢索（PLAN.md §8 第 9 步）：呼叫 match_faqs_vector，依相似度排序（還沒套門檻）。 */
-async function searchFaqRows(embedding: readonly number[], matchCount: number): Promise<FaqRow[]> {
+/**
+ * 勞動部問答的向量檢索（PLAN.md §8 第 9 步）：呼叫 match_faqs_vector，依相似度排序（還沒套門檻）。
+ * 也給「直接顯示問答原文」判斷用（lib/rag.ts，PLAN.md §8 第 16 步）。
+ */
+export async function searchFaqRows(embedding: readonly number[], matchCount: number): Promise<FaqRow[]> {
   const { data, error } = await createAdminClient().rpc('match_faqs_vector', { query_embedding: toPgVector(embedding), match_count: matchCount });
   if (error) throw new Error(`問答檢索失敗：${error.message}`);
   return data.map((row) => ({

@@ -346,6 +346,8 @@ export function Chat({ popularQuestions }: { popularQuestions: readonly string[]
               streaming={busy && last}
               stopped={stoppedIds.has(message.id)}
               onRetry={last ? retry : undefined}
+              // 直接顯示勞動部問答原文的回答：同一個問題再問一次就是追問，照一般流程由小鵲依條文回答（PLAN.md §8 第 16 步）
+              onAskWithArticles={last && previous?.role === 'user' ? () => ask(messageText(previous)) : undefined}
               enterAt={last ? enterAt : undefined}
             />
           );

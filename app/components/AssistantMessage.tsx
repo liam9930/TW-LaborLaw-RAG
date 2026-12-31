@@ -30,8 +30,8 @@ function messageArticles(message: ChatUIMessage): ArticlesData {
 /** 引用檢查後的一則回答：本文、這一輪的來源，以及引用整理（lib/answer-sources.ts，和熱門問題靜態頁共用）。 */
 export function analyzeMessage(message: ChatUIMessage) {
   const text = messageText(message);
-  const { articles, officialLinks, showNextSteps, faqs = [], interps = [], wages = [] } = messageArticles(message);
-  return { text, articles, faqs, interps, wages, officialLinks, showNextSteps, ...analyzeAnswer(text, articles, faqs, interps, wages) };
+  const { articles, officialLinks, showNextSteps, faqDirect = false, faqs = [], interps = [], wages = [] } = messageArticles(message);
+  return { text, articles, faqs, interps, wages, officialLinks, showNextSteps, faqDirect, ...analyzeAnswer(text, articles, faqs, interps, wages) };
 }
 
 /** 一則回答的卡片區 id，小鵲的提示「送來 N 張條文卡」點了會捲到這裡 */
@@ -88,6 +88,7 @@ function Delivered({ index, revealed, cardId, onHighlight, children }: { index: 
 
 /**
  * 一則回答：本文（條號標籤經過引用檢查）+ 引用卡片。
+ * 直接顯示勞動部問答原文的回答（PLAN.md §8 第 16 步）在本文上方標「勞動部常見問答原文」，最後一則另有「請小鵲依條文回答」。
  * 串流期間只顯示本文；完成後卡片區捲進畫面時，卡片依序落下（PLAN.md §8 第 11 步）。整題查不到時用虛線框。
  */
 export function AssistantMessage({
@@ -96,6 +97,7 @@ export function AssistantMessage({
   streaming,
   stopped,
   onRetry,
+  onAskWithArticles,
   enterAt,
 }: {
   message: ChatUIMessage;
@@ -103,6 +105,8 @@ export function AssistantMessage({
   streaming: boolean;
   stopped: boolean;
   onRetry?: () => void;
+  /** 直接顯示原文的回答：改請小鵲依條文回答（照一般提問走 LLM） */
+  onAskWithArticles?: () => void;
   enterAt?: number;
 }) {
   const {
@@ -113,6 +117,7 @@ export function AssistantMessage({
     wages,
     officialLinks,
     showNextSteps,
+    faqDirect,
     faqCitations,
     citedFaqs,
     interpCitations,
@@ -186,8 +191,17 @@ export function AssistantMessage({
     <li className="flex items-start gap-2 sm:gap-3">
       <AnswerAvatar />
       <div className="flex min-w-0 flex-1 flex-col gap-4 rounded-2xl rounded-tl-sm border border-line bg-surface px-4 py-4 sm:px-5">
+        {faqDirect && <p className="w-fit rounded bg-sky-100 px-1.5 text-xs text-sky-900 dark:bg-sky-900/50 dark:text-sky-100">勞動部常見問答原文</p>}
         {answer}
         {actions}
+        {faqDirect && onAskWithArticles && !streaming && (
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <button type="button" onClick={onAskWithArticles} className="min-h-11 rounded-xl border border-line px-3 text-sm text-primary-strong disabled:opacity-40">
+              請小鵲依條文回答
+            </button>
+            <p className="text-xs text-muted">小鵲會依現行條文重新整理一次回答</p>
+          </div>
+        )}
         {!streaming && (
           <div ref={sourcesRef} id={sourcesId(message.id)} className="flex scroll-mt-6 flex-col gap-4">
             {cited.length > 0 && (

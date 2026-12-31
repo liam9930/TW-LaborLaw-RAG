@@ -1,8 +1,10 @@
+import { faqCitedKeys } from '@/lib/article-enrichment';
 import { articleKey, parseArticleOnlyQuery } from '@/lib/article-ref';
 import { isLongQuestion } from '@/lib/chat-request';
 import type { RetrievedArticle, RetrievedFaq, RetrievedInterp, WageNotice } from '@/lib/chat-types';
 import { toTaipeiDate } from '@/lib/data-version';
 import { FAQ_SETTINGS, type FaqSettings } from '@/lib/faq';
+import { FAQ_DIRECT_SETTINGS, formatDirectFaqReply, lawsAmendedAfter, pickDirectFaq } from '@/lib/faq-direct';
 import { INTERP_SETTINGS, type InterpSettings } from '@/lib/interp';
 import { citationName, findLaw, LAWS } from '@/lib/laws';
 import { selectWageNotices, wantsMinimumWage } from '@/lib/minimum-wage';
@@ -10,7 +12,7 @@ import { MINIMUM_WAGES } from '@/lib/minimum-wage-data';
 import { selectPenalties, wantsPenalties } from '@/lib/penalties';
 import { PENALTY_INDEX } from '@/lib/penalties-data';
 import { buildSystemPrompt, buildUserPrompt, formatAmbiguousArticleReply, formatArticleReply, NOT_FOUND_PHRASE, NOT_FOUND_REPLY } from '@/lib/prompt';
-import { findArticle, retrieveWithSupplements } from '@/lib/retrieve';
+import { findArticle, retrieveWithSupplements, searchFaqRows } from '@/lib/retrieve';
 import { RETRIEVAL_SETTINGS } from '@/lib/retrieval-settings';
 import type { StageTimer } from '@/lib/stage-timer';
 
@@ -18,8 +20,11 @@ import type { StageTimer } from '@/lib/stage-timer';
 export type AnswerPlan =
   | {
       kind: 'direct';
-      /** budget：全站當天的 LLM 額度用完（Route Handler 依檢索結果改成直接回覆，卡片照樣顯示） */
-      reason: 'article-lookup' | 'article-ambiguous' | 'article-missing' | 'not-found' | 'popular' | 'budget';
+      /**
+       * budget：全站當天的 LLM 額度用完（Route Handler 依檢索結果改成直接回覆，卡片照樣顯示）
+       * faq-direct：問到勞動部常見問答，直接顯示原文（PLAN.md §8 第 16 步）
+       */
+      reason: 'article-lookup' | 'article-ambiguous' | 'article-missing' | 'not-found' | 'popular' | 'budget' | 'faq-direct';
       articles: RetrievedArticle[];
       reply: string;
       faqs?: RetrievedFaq[];
@@ -41,6 +46,11 @@ export interface PlanOptions {
   today?: string;
   /** 記錄各階段耗時（Route Handler 寫進 chat_usage log） */
   timer?: StageTimer;
+  /**
+   * 問到勞動部常見問答時直接顯示原文（PLAN.md §8 第 16 步）：Route Handler 只在對話第一題時傳。
+   * lawModified 讀各法規的最後修正日期（「法規已修正」提醒用），只在真的要直接顯示時才呼叫。
+   */
+  directFaq?: { lawModified: () => Promise<ReadonlyMap<string, string | null>> };
 }
 
 /** Route Handler 與回答評測共用：決定這一題要怎麼回答。 */
@@ -79,6 +89,14 @@ export async function planAnswer(question: string, options: PlanOptions = {}): P
     return { kind: 'direct', reason: 'not-found', articles: [], reply: NOT_FOUND_REPLY };
   }
 
+  // 問到勞動部常見問答（第一名過門檻、明顯贏過第二名）：直接顯示原文，不呼叫 LLM（PLAN.md §8 第 16 步）
+  // 用整句向量的前兩名判斷（和門檻評測一樣）：勞動部的問題常是一題裡問兩件事（「期限為何？可否分期？」），拆成小題就對不上
+  if (options.directFaq) {
+    const picked = pickDirectFaq(await searchFaqRows(embedding, 2), FAQ_DIRECT_SETTINGS);
+    options.timer?.mark('faqDirect');
+    if (picked) return planDirectFaq({ ...picked, label: 'A' }, articles, await options.directFaq.lawModified());
+  }
+
   // 3. 長問題或問到合不合法時，補上檢索結果對應的罰則條文（PLAN.md §8 第 8 步）
   if (wantsPenalties(question, isLongQuestion(question))) {
     const penaltyKeys = selectPenalties(
@@ -95,6 +113,17 @@ export async function planAnswer(question: string, options: PlanOptions = {}): P
   const wages = options.minimumWage !== false && wantsMinimumWage(question, articleKeys) ? selectWageNotices(MINIMUM_WAGES, today) : [];
 
   return { kind: 'llm', articles, faqs, interps, wages, system: buildSystemPrompt(), prompt: buildUserPrompt(question, articles, faqs, interps, wages, today), embedding };
+}
+
+/**
+ * 直接顯示問答原文：卡片是官方答案引用的現行條文（從資料庫取，不讓 LLM 產生）；答案沒寫條號、或條號都查不到時，改用這一輪檢索到的條文。
+ * 官方答案引用的法規在問答更新後修正過時，回覆加一行提醒。
+ */
+async function planDirectFaq(faq: RetrievedFaq, retrieved: RetrievedArticle[], lawModified: ReadonlyMap<string, string | null>): Promise<AnswerPlan> {
+  const keys = faqCitedKeys(faq.answer);
+  const cited = await fetchArticlesByKey(keys);
+  const amended = lawsAmendedAfter(keys, faq.updated, lawModified).map((name) => ({ name, modifiedAt: lawModified.get(name) ?? '' }));
+  return { kind: 'direct', reason: 'faq-direct', articles: cited.length > 0 ? cited : retrieved, reply: formatDirectFaqReply(faq, amended), faqs: [faq] };
 }
 
 /** 依 articleKey（「勞動基準法:79」）取出條文。 */
