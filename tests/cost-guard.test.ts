@@ -1,6 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import type { RetrievedArticle, RetrievedFaq, RetrievedInterp } from '@/lib/chat-types';
-import { answerCacheKey, clientIp, dailyLlmLimit, DEFAULT_DAILY_LLM_LIMIT, hashIp, rateLimitReply, shouldUseAnswerCache, type AnswerCacheSources } from '@/lib/cost-guard';
+import {
+  answerCacheKey,
+  clientIp,
+  dailyLlmLimit,
+  DEFAULT_DAILY_LLM_LIMIT,
+  hashIp,
+  isSpendingCapError,
+  rateLimitReply,
+  shouldUseAnswerCache,
+  SPENDING_CAP_REPLY,
+  type AnswerCacheSources,
+} from '@/lib/cost-guard';
 
 const article = (articleNo: string, content = `第 ${articleNo} 條內容`): RetrievedArticle => ({
   lawName: '勞動基準法',
@@ -122,5 +133,33 @@ describe('rateLimitReply', () => {
   it('每分鐘與每天的上限回不同訊息', () => {
     expect(rateLimitReply('minute')).toContain('一分鐘');
     expect(rateLimitReply('day')).toContain('明天');
+  });
+});
+
+describe('isSpendingCapError', () => {
+  const capMessage = 'Your project has exceeded its monthly spending cap. Please go to AI Studio to manage your project spend cap.';
+
+  it('API 錯誤的訊息提到花費上限', () => {
+    expect(isSpendingCapError(new Error(capMessage))).toBe(true);
+    expect(isSpendingCapError(new Error('Your project is temporarily rate-limited to prevent exceeding its monthly spending cap.'))).toBe(true);
+  });
+
+  it('重試後失敗：原本的錯誤包在 lastError、errors 裡', () => {
+    const apiError = Object.assign(new Error('Too Many Requests'), { responseBody: JSON.stringify({ error: { message: capMessage } }) });
+    const retryError = Object.assign(new Error('Failed after 3 attempts.'), { lastError: apiError, errors: [apiError, apiError, apiError] });
+    expect(isSpendingCapError(retryError)).toBe(true);
+    expect(isSpendingCapError(Object.assign(new Error('wrapped'), { cause: new Error(capMessage) }))).toBe(true);
+  });
+
+  it('一般的速率限制、其他錯誤不算', () => {
+    expect(isSpendingCapError(new Error('Resource has been exhausted (e.g. check quota).'))).toBe(false);
+    expect(isSpendingCapError(new Error('The model is overloaded. Please try again later.'))).toBe(false);
+    expect(isSpendingCapError(null)).toBe(false);
+    expect(isSpendingCapError('timeout')).toBe(false);
+  });
+
+  it('回覆和每日額度用完一樣，引導使用者看條文、改用條號查詢', () => {
+    expect(SPENDING_CAP_REPLY).toContain('檢索到的相關條文');
+    expect(SPENDING_CAP_REPLY).toContain('條號查詢');
   });
 });
